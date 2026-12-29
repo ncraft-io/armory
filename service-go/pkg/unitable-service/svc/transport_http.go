@@ -11,11 +11,11 @@ package svc
 import (
 	"bytes"
 	"compress/gzip"
-	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -48,6 +48,8 @@ const contentType = "application/json; charset=utf-8"
 var (
 	_ = fmt.Sprint
 	_ = bytes.Compare
+	_ = gzip.NewReader
+	_ = url.ParseQuery
 	_ = strconv.Atoi
 	_ = httptransport.NewServer
 	_ = ioutil.NopCloser
@@ -76,7 +78,7 @@ func init() {
 // RegisterHttpHandler register a set of endpoints available on predefined paths to the router.
 func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopentracing.Tracer, logger log.Logger) {
 	serverOptions := []httptransport.ServerOption{
-		httptransport.ServerBefore(headersToContext, queryToContext),
+		httptransport.ServerBefore(nhttp.RequestToContext, headersToContext, queryToContext),
 		httptransport.ServerErrorEncoder(errorEncoder),
 		httptransport.ServerErrorLogger(logger),
 		httptransport.ServerAfter(httptransport.SetContentType(contentType)),
@@ -84,7 +86,18 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 
 	addTracerOption := func(methodName string) []httptransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, methodName, logger)))
+			// Trace only the operation and trace propagation headers. Even rejected
+			// requests may contain credentials in the URL or arbitrary headers.
+			trace := opentracing.HTTPToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, httptransport.ServerBefore(func(ctx context.Context, r *http.Request) context.Context {
+				safe := &http.Request{Method: r.Method, URL: &url.URL{Path: "/" + methodName}, Header: make(http.Header)}
+				for _, key := range []string{"Traceparent", "Tracestate", "Uber-Trace-Id", "B3", "X-B3-Traceid", "X-B3-Spanid", "X-B3-Sampled"} {
+					if v := r.Header.Get(key); v != "" {
+						safe.Header.Set(key, v)
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -386,24 +399,11 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 		))
 }
 
-// ErrorEncoder writes the error to the ResponseWriter, by default a content
-// type of application/json, a body of json with key "error" and the value
-// error.Error(), and a status code of 500. If the error implements Headerer,
-// the provided headers will be applied to the response. If the error
-// implements json.Marshaler, and the marshaling succeeds, the JSON encoded
-// form of the error will be used. If the error implements StatusCoder, the
-// provided StatusCode will be used instead of 500.
+// Only public core errors may be included in the response.
 func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
-	var e *core.Error
-	if core.IsError(err) {
-		if ce, ok := err.(*core.Error); ok {
-			e = ce
-		} else if ce, ok = errors.Unwrap(err).(*core.Error); ok {
-			e = ce
-		}
-	}
+	e := core.AsError(err)
 	if e == nil {
-		e = core.NewErrorFrom(500, "%s", err.Error())
+		e = core.NewErrorFrom(500, "operation failed")
 	}
 
 	w.Header().Set("Content-Type", contentType)
@@ -437,7 +437,7 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 		jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(response)
 		if marshalErr != nil {
-			logs.Warnw("failed to marshal the error response to json", "error", marshalErr)
+			logs.Warnw("failed to marshal error response")
 		} else {
 			body = jsonBody
 		}
@@ -445,12 +445,6 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 		if sc, ok := err.(httptransport.StatusCoder); ok {
 			code = sc.StatusCode()
 		}
-		if marshaler, ok := err.(json.Marshaler); ok {
-			if jsonBody, marshalErr := marshaler.MarshalJSON(); marshalErr == nil {
-				body = jsonBody
-			}
-		}
-
 		if jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(e); marshalErr == nil {
 			body = jsonBody
 		}
@@ -458,6 +452,16 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 	w.WriteHeader(code)
 	w.Write(body)
+}
+
+// Allocate through the field so the type always matches the generated API,
+// including its package aliases. Report whether the pointer was initially nil.
+func initHTTPParam[T any](dst **T) bool {
+	if *dst != nil {
+		return false
+	}
+	*dst = new(T)
+	return true
 }
 
 // Server Decode
@@ -468,59 +472,32 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 func DecodeHTTPListDatabasesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListDatabasesRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListDatabasesRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -528,20 +505,16 @@ func DecodeHTTPListDatabasesZeroRequest(_ context.Context, r *http.Request) (int
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -549,28 +522,28 @@ func DecodeHTTPListDatabasesZeroRequest(_ context.Context, r *http.Request) (int
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -582,50 +555,54 @@ func DecodeHTTPListDatabasesZeroRequest(_ context.Context, r *http.Request) (int
 func DecodeHTTPCreateTableZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateTableRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "table") ||
+			strings.HasPrefix(strings.ToLower(key), "table.") ||
+			strings.HasPrefix(strings.ToLower(key), "table[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateTableRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Table = &unitable.Table{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Table); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Table) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -633,23 +610,7 @@ func DecodeHTTPCreateTableZeroRequest(_ context.Context, r *http.Request) (inter
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
-	}
-
-	tableInitialized := false
-	if req.Table == nil {
-		tableInitialized = true
-		req.Table = &unitable.Table{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Table, "table")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if tableInitialized {
-				req.Table = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -661,50 +622,54 @@ func DecodeHTTPCreateTableZeroRequest(_ context.Context, r *http.Request) (inter
 func DecodeHTTPUpdateTableZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateTableRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "table") ||
+			strings.HasPrefix(strings.ToLower(key), "table.") ||
+			strings.HasPrefix(strings.ToLower(key), "table[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateTableRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Table = &unitable.Table{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Table); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Table) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -712,33 +677,17 @@ func DecodeHTTPUpdateTableZeroRequest(_ context.Context, r *http.Request) (inter
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Force, "force")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the force  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	tableInitialized := false
-	if req.Table == nil {
-		tableInitialized = true
-		req.Table = &unitable.Table{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Table, "table")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if tableInitialized {
-				req.Table = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -750,49 +699,26 @@ func DecodeHTTPUpdateTableZeroRequest(_ context.Context, r *http.Request) (inter
 func DecodeHTTPGetTableZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetTableRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetTableRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -800,12 +726,12 @@ func DecodeHTTPGetTableZeroRequest(_ context.Context, r *http.Request) (interfac
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -817,49 +743,26 @@ func DecodeHTTPGetTableZeroRequest(_ context.Context, r *http.Request) (interfac
 func DecodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListTablesRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListTablesRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -867,14 +770,10 @@ func DecodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -882,20 +781,16 @@ func DecodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request) (interf
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -903,28 +798,28 @@ func DecodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request) (interf
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -936,49 +831,26 @@ func DecodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPDeleteTableZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.DeleteTableRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to DeleteTableRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -986,17 +858,17 @@ func DecodeHTTPDeleteTableZeroRequest(_ context.Context, r *http.Request) (inter
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Force, "force")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the force  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1008,49 +880,26 @@ func DecodeHTTPDeleteTableZeroRequest(_ context.Context, r *http.Request) (inter
 func DecodeHTTPSyncTableZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.SyncTableRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to SyncTableRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1058,12 +907,12 @@ func DecodeHTTPSyncTableZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1075,79 +924,67 @@ func DecodeHTTPSyncTableZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPCreateColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "column") ||
+			strings.HasPrefix(strings.ToLower(key), "column.") ||
+			strings.HasPrefix(strings.ToLower(key), "column[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Column = &unitable.Column{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Column); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Column) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	columnInitialized := false
-	if req.Column == nil {
-		columnInitialized = true
-		req.Column = &unitable.Column{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Column, "column")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if columnInitialized {
-				req.Column = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the column  query parameter")
-		}
-	}
-
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1159,84 +996,72 @@ func DecodeHTTPCreateColumnZeroRequest(_ context.Context, r *http.Request) (inte
 func DecodeHTTPUpdateColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "column") ||
+			strings.HasPrefix(strings.ToLower(key), "column.") ||
+			strings.HasPrefix(strings.ToLower(key), "column[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Column = &unitable.Column{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Column); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Column) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	columnInitialized := false
-	if req.Column == nil {
-		columnInitialized = true
-		req.Column = &unitable.Column{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Column, "column")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if columnInitialized {
-				req.Column = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the column  query parameter")
-		}
-	}
-
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1248,49 +1073,26 @@ func DecodeHTTPUpdateColumnZeroRequest(_ context.Context, r *http.Request) (inte
 func DecodeHTTPGetColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1298,17 +1100,17 @@ func DecodeHTTPGetColumnZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1320,49 +1122,26 @@ func DecodeHTTPGetColumnZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPDeleteColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.DeleteColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to DeleteColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1370,17 +1149,17 @@ func DecodeHTTPDeleteColumnZeroRequest(_ context.Context, r *http.Request) (inte
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1392,49 +1171,26 @@ func DecodeHTTPDeleteColumnZeroRequest(_ context.Context, r *http.Request) (inte
 func DecodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListColumnsRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListColumnsRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1442,14 +1198,10 @@ func DecodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request) (inter
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1457,20 +1209,16 @@ func DecodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request) (inter
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1478,33 +1226,33 @@ func DecodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request) (inter
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1516,68 +1264,67 @@ func DecodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request) (inter
 func DecodeHTTPBatchCreateColumnsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchCreateColumnsRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "columns") ||
+			strings.HasPrefix(strings.ToLower(key), "columns.") ||
+			strings.HasPrefix(strings.ToLower(key), "columns[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchCreateColumnsRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Columns = []*unitable.Column{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Columns); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Columns) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Columns, "columns")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the columns  query parameter")
-	}
-
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1589,68 +1336,67 @@ func DecodeHTTPBatchCreateColumnsZeroRequest(_ context.Context, r *http.Request)
 func DecodeHTTPBatchUpdateColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchUpdateColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "columns") ||
+			strings.HasPrefix(strings.ToLower(key), "columns.") ||
+			strings.HasPrefix(strings.ToLower(key), "columns[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchUpdateColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Columns = []*unitable.Column{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Columns); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Columns) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Columns, "columns")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the columns  query parameter")
-	}
-
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1662,49 +1408,26 @@ func DecodeHTTPBatchUpdateColumnZeroRequest(_ context.Context, r *http.Request) 
 func DecodeHTTPBatchDeleteColumnZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchDeleteColumnRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchDeleteColumnRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1712,17 +1435,17 @@ func DecodeHTTPBatchDeleteColumnZeroRequest(_ context.Context, r *http.Request) 
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Ids, "ids")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the ids  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1734,50 +1457,54 @@ func DecodeHTTPBatchDeleteColumnZeroRequest(_ context.Context, r *http.Request) 
 func DecodeHTTPCreateRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "row") ||
+			strings.HasPrefix(strings.ToLower(key), "row.") ||
+			strings.HasPrefix(strings.ToLower(key), "row[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Row = &core.Object{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Row); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Row) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1785,28 +1512,12 @@ func DecodeHTTPCreateRowZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
-	}
-
-	rowInitialized := false
-	if req.Row == nil {
-		rowInitialized = true
-		req.Row = &core.Object{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Row, "row")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if rowInitialized {
-				req.Row = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the row  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1818,50 +1529,72 @@ func DecodeHTTPCreateRowZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPUpdateRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+	// A present write mask must round-trip exactly. A second value, a
+	// different spelling or an empty path cannot turn into an omitted mask.
+	for key, masks := range values {
+		normalized := strings.ToLower(strings.ReplaceAll(key, "_", ""))
+		if normalized != "updatemask" && !strings.HasPrefix(normalized, "updatemask.") && !strings.HasPrefix(normalized, "updatemask[") {
+			continue
+		}
+		if key != "update_mask" || len(masks) != 1 || masks[0] == "" || strings.ContainsAny(masks[0], "{}") {
+			return nil, core.NewInvalidArgumentError("invalid update mask")
+		}
+		seen := make(map[string]bool)
+		for _, path := range strings.Split(masks[0], ",") {
+			if path == "" || path != strings.TrimSpace(path) || strings.HasPrefix(path, ".") || strings.HasSuffix(path, ".") || strings.Contains(path, "..") || seen[path] {
+				return nil, core.NewInvalidArgumentError("invalid update mask")
+			}
+			seen[path] = true
+		}
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "row") ||
+			strings.HasPrefix(strings.ToLower(key), "row.") ||
+			strings.HasPrefix(strings.ToLower(key), "row[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Row = &core.Object{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Row); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Row) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1869,33 +1602,29 @@ func DecodeHTTPUpdateRowZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	rowInitialized := false
-	if req.Row == nil {
-		rowInitialized = true
-		req.Row = &core.Object{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Row, "row")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if rowInitialized {
-				req.Row = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the row  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	updateMaskInitialized := initHTTPParam(&req.UpdateMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.UpdateMask, "update_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if updateMaskInitialized {
+				req.UpdateMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
 	}
 
 	return &req, nil
@@ -1907,49 +1636,26 @@ func DecodeHTTPUpdateRowZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPGetRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1957,17 +1663,17 @@ func DecodeHTTPGetRowZeroRequest(_ context.Context, r *http.Request) (interface{
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1979,49 +1685,26 @@ func DecodeHTTPGetRowZeroRequest(_ context.Context, r *http.Request) (interface{
 func DecodeHTTPBatchGetRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchGetRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchGetRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2029,17 +1712,17 @@ func DecodeHTTPBatchGetRowZeroRequest(_ context.Context, r *http.Request) (inter
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Ids, "ids")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the ids  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2051,49 +1734,26 @@ func DecodeHTTPBatchGetRowZeroRequest(_ context.Context, r *http.Request) (inter
 func DecodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.DeleteRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to DeleteRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2101,17 +1761,17 @@ func DecodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2123,49 +1783,26 @@ func DecodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPListRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2173,14 +1810,10 @@ func DecodeHTTPListRowZeroRequest(_ context.Context, r *http.Request) (interface
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2188,20 +1821,16 @@ func DecodeHTTPListRowZeroRequest(_ context.Context, r *http.Request) (interface
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2209,38 +1838,38 @@ func DecodeHTTPListRowZeroRequest(_ context.Context, r *http.Request) (interface
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Query, "query")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the query  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2252,49 +1881,26 @@ func DecodeHTTPListRowZeroRequest(_ context.Context, r *http.Request) (interface
 func DecodeHTTPGetRowStatZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetRowStatRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetRowStatRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2302,22 +1908,22 @@ func DecodeHTTPGetRowStatZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Stats, "stats")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the stats  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2329,49 +1935,26 @@ func DecodeHTTPGetRowStatZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ExportRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ExportRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2379,14 +1962,10 @@ func DecodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2394,25 +1973,21 @@ func DecodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request) (interfa
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filename, "filename")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filename  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2420,33 +1995,33 @@ func DecodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request) (interfa
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2458,49 +2033,26 @@ func DecodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPExportRowOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ExportRowRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ExportRowRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2508,14 +2060,10 @@ func DecodeHTTPExportRowOneRequest(_ context.Context, r *http.Request) (interfac
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2523,25 +2071,21 @@ func DecodeHTTPExportRowOneRequest(_ context.Context, r *http.Request) (interfac
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Filename, "filename")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filename  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -2549,33 +2093,33 @@ func DecodeHTTPExportRowOneRequest(_ context.Context, r *http.Request) (interfac
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2587,50 +2131,54 @@ func DecodeHTTPExportRowOneRequest(_ context.Context, r *http.Request) (interfac
 func DecodeHTTPBatchCreateRowsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchCreateRowsRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "rows") ||
+			strings.HasPrefix(strings.ToLower(key), "rows.") ||
+			strings.HasPrefix(strings.ToLower(key), "rows[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchCreateRowsRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Rows = []*core.Object{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Rows); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Rows) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2638,17 +2186,12 @@ func DecodeHTTPBatchCreateRowsZeroRequest(_ context.Context, r *http.Request) (i
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Rows, "rows")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the rows  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2660,50 +2203,72 @@ func DecodeHTTPBatchCreateRowsZeroRequest(_ context.Context, r *http.Request) (i
 func DecodeHTTPBatchUpdateRowsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchUpdateRowsRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+	// A present write mask must round-trip exactly. A second value, a
+	// different spelling or an empty path cannot turn into an omitted mask.
+	for key, masks := range values {
+		normalized := strings.ToLower(strings.ReplaceAll(key, "_", ""))
+		if normalized != "updatemask" && !strings.HasPrefix(normalized, "updatemask.") && !strings.HasPrefix(normalized, "updatemask[") {
+			continue
+		}
+		if key != "update_mask" || len(masks) != 1 || masks[0] == "" || strings.ContainsAny(masks[0], "{}") {
+			return nil, core.NewInvalidArgumentError("invalid update mask")
+		}
+		seen := make(map[string]bool)
+		for _, path := range strings.Split(masks[0], ",") {
+			if path == "" || path != strings.TrimSpace(path) || strings.HasPrefix(path, ".") || strings.HasSuffix(path, ".") || strings.Contains(path, "..") || seen[path] {
+				return nil, core.NewInvalidArgumentError("invalid update mask")
+			}
+			seen[path] = true
+		}
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "rows") ||
+			strings.HasPrefix(strings.ToLower(key), "rows.") ||
+			strings.HasPrefix(strings.ToLower(key), "rows[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchUpdateRowsRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Rows = []*core.Object{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Rows); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Rows) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2711,17 +2276,24 @@ func DecodeHTTPBatchUpdateRowsZeroRequest(_ context.Context, r *http.Request) (i
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Rows, "rows")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the rows  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	updateMaskInitialized := initHTTPParam(&req.UpdateMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.UpdateMask, "update_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if updateMaskInitialized {
+				req.UpdateMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
 	}
 
 	return &req, nil
@@ -2733,49 +2305,26 @@ func DecodeHTTPBatchUpdateRowsZeroRequest(_ context.Context, r *http.Request) (i
 func DecodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchDeleteRowsRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchDeleteRowsRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2783,17 +2332,17 @@ func DecodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request) (i
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Ids, "ids")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the ids  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the table  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2805,50 +2354,54 @@ func DecodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request) (i
 func DecodeHTTPCreateDbQueryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateDbQueryRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "query") ||
+			strings.HasPrefix(strings.ToLower(key), "query.") ||
+			strings.HasPrefix(strings.ToLower(key), "query[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateDbQueryRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Query = &unitable.DbQuery{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Query); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Query) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2856,23 +2409,7 @@ func DecodeHTTPCreateDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
-	}
-
-	queryInitialized := false
-	if req.Query == nil {
-		queryInitialized = true
-		req.Query = &unitable.DbQuery{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Query, "query")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if queryInitialized {
-				req.Query = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the query  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2884,50 +2421,54 @@ func DecodeHTTPCreateDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 func DecodeHTTPUpdateDbQueryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateDbQueryRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "query") ||
+			strings.HasPrefix(strings.ToLower(key), "query.") ||
+			strings.HasPrefix(strings.ToLower(key), "query[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateDbQueryRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Query = &unitable.DbQuery{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Query); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Query) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -2935,28 +2476,12 @@ func DecodeHTTPUpdateDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	queryInitialized := false
-	if req.Query == nil {
-		queryInitialized = true
-		req.Query = &unitable.DbQuery{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Query, "query")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if queryInitialized {
-				req.Query = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the query  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -2968,49 +2493,26 @@ func DecodeHTTPUpdateDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 func DecodeHTTPGetDbQueryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetDbQueryRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetDbQueryRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -3018,17 +2520,17 @@ func DecodeHTTPGetDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Effective, "effective")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the effective  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -3040,49 +2542,26 @@ func DecodeHTTPGetDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListDbQueriesRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListDbQueriesRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -3090,19 +2569,15 @@ func DecodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request) (int
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Effective, "effective")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the effective  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -3110,20 +2585,16 @@ func DecodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request) (int
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -3131,28 +2602,28 @@ func DecodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request) (int
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -3164,49 +2635,26 @@ func DecodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request) (int
 func DecodeHTTPDeleteDbQueryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.DeleteDbQueryRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to DeleteDbQueryRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -3214,12 +2662,12 @@ func DecodeHTTPDeleteDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -3231,50 +2679,54 @@ func DecodeHTTPDeleteDbQueryZeroRequest(_ context.Context, r *http.Request) (int
 func DecodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.RunDbQueryRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "parameters") ||
+			strings.HasPrefix(strings.ToLower(key), "parameters.") ||
+			strings.HasPrefix(strings.ToLower(key), "parameters[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to RunDbQueryRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Parameters = &core.Object{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.Parameters); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Parameters) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -3282,14 +2734,10 @@ func DecodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Database, "database")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the database  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -3297,25 +2745,21 @@ func DecodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -3323,44 +2767,28 @@ func DecodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
-	}
-
-	parametersInitialized := false
-	if req.Parameters == nil {
-		parametersInitialized = true
-		req.Parameters = &core.Object{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.Parameters, "parameters")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if parametersInitialized {
-				req.Parameters = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the parameters  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -3369,6 +2797,10 @@ func DecodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request) (interf
 // EncodeHTTPGenericResponse is a transport/http.EncodeResponseFunc that encodes
 // the response as JSON to the response writer. Primarily useful in a server.
 func EncodeHTTPGenericResponse(ctx context.Context, w http.ResponseWriter, response interface{}) error {
+	if writer, ok := nhttp.BoundResponseWriter(ctx, response); ok {
+		return writer.WriteHttpResponse(ctx, w)
+	}
+
 	if writer, ok := response.(nhttp.ResponseWriter); ok {
 		return writer.WriteHttpResponse(ctx, w)
 	}

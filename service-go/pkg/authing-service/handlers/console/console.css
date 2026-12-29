@@ -1,0 +1,100 @@
+:root{font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:#192f3d;background:#f4f7f9;--teal:#006e62;--edge:#dce4e8}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}header,.brand,#account,nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#122e3a;color:white;justify-content:space-between;padding:15px max(5vw,20px)}
+.brand{font-size:21px;font-weight:650}.brand b{display:grid;place-items:center;width:34px;height:34px;color:#123438;background:#70e2ca;border-radius:10px}
+.brand span{font-size:14px;color:#c1d6dc;border-left:1px solid #42606c;padding-left:14px}
+main{max-width:1200px;margin:auto;padding:28px 24px 80px}nav{border-bottom:1px solid var(--edge);gap:3px;margin-bottom:25px;overflow:auto;flex-wrap:nowrap}
+nav:empty,#message:empty{display:none}h1{font-size:26px;letter-spacing:-.6px;margin:6px 0 18px}h2{font-size:17px;margin:0 0 14px}
+section{background:white;border:1px solid var(--edge);border-radius:14px;padding:22px;margin-bottom:18px;overflow:auto}
+p,small{color:#516979;overflow-wrap:anywhere}p{margin:7px 0 15px}
+form,.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px;align-items:end}
+.columns{align-items:start;grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}
+label{display:grid;gap:5px;font-size:14px;color:#385262}
+input,textarea,select,button{border-radius:7px;font:inherit;border:1px solid #cbd8dd;background:white;color:inherit;padding:9px 12px;min-width:0}
+input,textarea,select{width:100%}textarea{font:14px/1.6 ui-monospace,monospace;min-height:175px;resize:vertical}
+button{cursor:pointer;font-weight:550;white-space:nowrap;color:#225365}button:hover{background:#e8f4f3}
+button.primary{background:var(--teal);color:white;border-color:transparent}button.primary:hover{background:#01574e}button:disabled{opacity:.5;cursor:default}
+button.warn{color:#a2392a}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:4px 4px 0 0;padding:11px 15px}
+nav .active{color:var(--teal);border-color:var(--teal);background:#e0f2ee}
+table{border-collapse:collapse;width:100%;font-size:14px}thead{color:#526773;background:#f4f7f9}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--edge);white-space:nowrap}td button,li button{font-size:13px;padding:4px 9px;margin-right:6px}
+ul{list-style:none;padding-left:18px;border-left:1px solid var(--edge)}li{margin:8px 0}
+#message{padding:12px 16px;margin-bottom:14px;border-radius:8px;color:#126055;background:#d8f1ee;overflow-wrap:anywhere}#message.error{background:#fae8e1;color:#8c2e24}
+.signin{max-width:445px;margin:6vh auto;padding:32px;box-shadow:0 8px 40px #122e3a08}.signin form{grid-template-columns:1fr}
+.bar{margin:12px 0}.bar input,.bar select{max-width:240px}img{width:190px;display:block;margin:auto}
+@media(max-width:700px){main{padding:18px 14px}section{padding:16px}.columns{grid-template-columns:1fr}header{padding:14px}.signin{margin:3vh auto}}
+/* Agent credentials and data policy editor */
+nav{flex-wrap:wrap}nav button{flex:none}
+h3{font-size:16px;margin:15px 0 10px;overflow-wrap:anywhere}
+dialog{width:min(540px,calc(100vw - 32px));max-height:90vh;overflow:auto;border:0;border-radius:16px;box-shadow:0 14px 45px #122e3a40;padding:24px;color:inherit}
+dialog::backdrop{background:#0e223077}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel-heading h2,.agent-card h3{margin:0}
+dialog form{grid-template-columns:1fr;margin:16px 0 0}
+pre{font:13px/1.6 ui-monospace,monospace;background:#f4f7f9;border-radius:9px;padding:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.form-error{color:#932b1b}
+.form-error:empty{display:none}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;margin-bottom:18px}
+.agent-card{border:1px solid var(--edge);border-radius:12px;padding:18px}
+.attention{color:#985106}
+.metadata{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;font-size:14px}
+.metadata dt{color:#516979}
+.metadata dd{margin:0;overflow-wrap:anywhere}
+button.warn{white-space:normal}
+@media(max-width:700px){
+  nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr));gap:4px}
+  nav:not(:has(button:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav button{white-space:normal;padding:8px 6px;font-size:14px}
+  dialog{padding:18px}.agent-card{padding:12px}
+}
+.draft-fields,.operand-pair,.constant:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.operand-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.constant:not([hidden]){margin:12px 0}
+.data-rule{border-top:1px solid var(--edge);margin:16px 0}
+.condition{padding:16px;background:#f4f7f9;border-radius:10px}
+.condition-body:not(:empty){margin-top:12px}
+.condition-child{border-left:2px solid #a1caca;padding-left:14px;margin:16px 0}
+.condition-child>button{margin-top:10px}
+.field-grid{overflow:auto}
+.field-grid input{width:18px;height:18px;accent-color:var(--teal)}
+.field-grid th:not(:first-child),.field-grid td:not(:first-child){text-align:center}
+details{margin:16px 0;overflow:auto}
+summary{cursor:pointer;color:var(--teal)}
+.preview{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+.preview label:has(textarea){grid-column:1/-1}
+dialog.wide{width:min(840px,calc(100vw - 32px))}
+dialog.wide textarea{min-height:48vh}
+@media(max-width:700px){.operand-pair,.preview{grid-template-columns:minmax(0,1fr)}.condition{padding:10px}.condition-child{padding-left:6px}}
+
+@media(max-width:700px){
+  .field-grid table{table-layout:fixed;font-size:13px}
+  .field-grid th,.field-grid td{white-space:normal;padding:10px 2px;overflow-wrap:anywhere}
+  .field-grid th:first-child{width:32%}
+}
+
+/* Scoped administration, decision review and account security */
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #0b8a7b;outline-offset:3px}
+nav button{font-size:14px;padding:10px 13px}
+nav button.active{font-weight:650}
+.signin>button{margin-top:12px;width:100%}
+.signin h2{font-size:22px}
+.dialog-error{margin-top:14px}
+.ruleset,.rule-group,.policy-editor,.policy-summary{min-width:0}
+.policy-editor{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.policy-editor .rule-group{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid var(--edge)}
+.policy-editor h3{margin:0 0 8px}
+.policy-editor textarea{min-height:64px!important}
+.rule-row{display:flex;gap:12px;align-items:end;margin-bottom:12px}
+.rule-row label{min-width:0;flex:1}
+.rule-row button{flex:none}
+.policy-summary p{margin:8px 0;font-size:14px}
+.secrets{font-size:15px;user-select:all}
+label:has(textarea[name=connectionIds]){grid-column:1/-1}
+button:disabled{cursor:default}
+@media(max-width:700px) {
+  .policy-editor{grid-template-columns:1fr}
+  .rule-row{display:grid;grid-template-columns:1fr;gap:8px;background:#f4f7f9;border-radius:10px;padding:12px}
+  nav button{padding:8px}
+  .metadata{grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+}

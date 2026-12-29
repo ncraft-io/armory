@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "service": "armory.file.v1.File",
+  "methods": [
+    {
+      "rpc": "/armory.file.v1.File/batch_create_file",
+      "requirement": "system:files/write",
+      "capabilities": [],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "files",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "files",
+          "type": "mojo.core.Array\u003carmory.file.BinaryFile\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.name",
+          "numbers": [
+            1,
+            1
+          ],
+          "jsonPath": "files.name",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.mine_type",
+          "numbers": [
+            1,
+            2
+          ],
+          "jsonPath": "files.mineType",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.url",
+          "numbers": [
+            1,
+            3
+          ],
+          "jsonPath": "files.url",
+          "type": "mojo.core.Url",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.size",
+          "numbers": [
+            1,
+            4
+          ],
+          "jsonPath": "files.size",
+          "type": "mojo.core.Int64",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.content",
+          "numbers": [
+            1,
+            20
+          ],
+          "jsonPath": "files.content",
+          "type": "mojo.core.Bytes",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "files.create_time",
+          "numbers": [
+            1,
+            100
+          ],
+          "jsonPath": "files.createTime",
+          "type": "mojo.core.Timestamp",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "binaryFiles",
+          "type": "mojo.core.Array\u003carmory.file.BinaryFile\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.name",
+          "numbers": [
+            1,
+            1
+          ],
+          "jsonPath": "binaryFiles.name",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.mine_type",
+          "numbers": [
+            1,
+            2
+          ],
+          "jsonPath": "binaryFiles.mineType",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.url",
+          "numbers": [
+            1,
+            3
+          ],
+          "jsonPath": "binaryFiles.url",
+          "type": "mojo.core.Url",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.size",
+          "numbers": [
+            1,
+            4
+          ],
+          "jsonPath": "binaryFiles.size",
+          "type": "mojo.core.Int64",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.content",
+          "numbers": [
+            1,
+            20
+          ],
+          "jsonPath": "binaryFiles.content",
+          "type": "mojo.core.Bytes",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "binary_files.create_time",
+          "numbers": [
+            1,
+            100
+          ],
+          "jsonPath": "binaryFiles.createTime",
+          "type": "mojo.core.Timestamp",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        }
+      ]
+    },
+    {
+      "rpc": "/armory.file.v1.File/create_file",
+      "requirement": "system:files/write",
+      "capabilities": [],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "file",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "file",
+          "type": "armory.file.BinaryFile",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.name",
+          "numbers": [
+            1,
+            1
+          ],
+          "jsonPath": "file.name",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.mine_type",
+          "numbers": [
+            1,
+            2
+          ],
+          "jsonPath": "file.mineType",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.url",
+          "numbers": [
+            1,
+            3
+          ],
+          "jsonPath": "file.url",
+          "type": "mojo.core.Url",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.size",
+          "numbers": [
+            1,
+            4
+          ],
+          "jsonPath": "file.size",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.content",
+          "numbers": [
+            1,
+            20
+          ],
+          "jsonPath": "file.content",
+          "type": "mojo.core.Bytes",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "file.create_time",
+          "numbers": [
+            1,
+            100
+          ],
+          "jsonPath": "file.createTime",
+          "type": "mojo.core.Timestamp",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "name",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "name",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "mine_type",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "mineType",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "url",
+          "numbers": [
+            3
+          ],
+          "jsonPath": "url",
+          "type": "mojo.core.Url",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "size",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "content",
+          "numbers": [
+            20
+          ],
+          "jsonPath": "content",
+          "type": "mojo.core.Bytes",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "create_time",
+          "numbers": [
+            100
+          ],
+          "jsonPath": "createTime",
+          "type": "mojo.core.Timestamp",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        }
+      ]
+    },
+    {
+      "rpc": "/armory.file.v1.File/download_file",
+      "requirement": "file.download",
+      "capabilities": [
+        "download",
+        "fields",
+        "rows"
+      ],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "record_id",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "recordId",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.record_id",
+          "registered": true
+        },
+        {
+          "direction": "request",
+          "path": "version",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "version",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.version",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "record_id",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "recordId",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.record_id",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "version",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "version",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.version",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "media_type",
+          "numbers": [
+            3
+          ],
+          "jsonPath": "mediaType",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.media_type",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "size",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.size",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "url",
+          "numbers": [
+            5
+          ],
+          "jsonPath": "url",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.url",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "content",
+          "numbers": [
+            6
+          ],
+          "jsonPath": "content",
+          "type": "mojo.core.Bytes",
+          "many": false,
+          "sensitive": false,
+          "key": "file.content",
+          "registered": true
+        }
+      ]
+    },
+    {
+      "rpc": "/armory.file.v1.File/get_file",
+      "requirement": "system:files/read",
+      "capabilities": [],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "name",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "name",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "name",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "name",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "mine_type",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "mineType",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "url",
+          "numbers": [
+            3
+          ],
+          "jsonPath": "url",
+          "type": "mojo.core.Url",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "size",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "content",
+          "numbers": [
+            20
+          ],
+          "jsonPath": "content",
+          "type": "mojo.core.Bytes",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "create_time",
+          "numbers": [
+            100
+          ],
+          "jsonPath": "createTime",
+          "type": "mojo.core.Timestamp",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        }
+      ]
+    },
+    {
+      "rpc": "/armory.file.v1.File/preview_file",
+      "requirement": "file.preview",
+      "capabilities": [
+        "fields",
+        "preview",
+        "rows"
+      ],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "record_id",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "recordId",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.record_id",
+          "registered": true
+        },
+        {
+          "direction": "request",
+          "path": "version",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "version",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.version",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "record_id",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "recordId",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.record_id",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "version",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "version",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.version",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "media_type",
+          "numbers": [
+            3
+          ],
+          "jsonPath": "mediaType",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.media_type",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "size",
+          "type": "mojo.core.Int64",
+          "many": false,
+          "sensitive": false,
+          "key": "file.size",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "url",
+          "numbers": [
+            5
+          ],
+          "jsonPath": "url",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "key": "file.url",
+          "registered": true
+        },
+        {
+          "direction": "response",
+          "path": "content",
+          "numbers": [
+            6
+          ],
+          "jsonPath": "content",
+          "type": "mojo.core.Bytes",
+          "many": false,
+          "sensitive": false,
+          "key": "file.content",
+          "registered": true
+        }
+      ]
+    }
+  ]
+}

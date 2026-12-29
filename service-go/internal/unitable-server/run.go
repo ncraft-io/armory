@@ -52,15 +52,23 @@ var _ nclient.Config
 
 const FullServiceName = "armory.unitable.v1.Unitable"
 
+func ValidateIAM(service pb.UnitableServer) error {
+	_, err := svc.BindIAM(service, nil)
+	return err
+}
+
 func NewEndpoints(options map[string]interface{}, services ...pb.UnitableServer) svc.Endpoints {
 	// Business domain.
 	var service pb.UnitableServer
+	var provider interface{}
 	{
 		if len(services) > 0 {
 			service = services[0]
 		} else {
 			service = handlers.NewService()
 		}
+		provider = service
+		// Keep the original IAM provider even when business wrappers replace the service.
 		// Wrap Service with middlewares. See handlers/middlewares.go
 		service = handlers.WrapService(service, options)
 	}
@@ -138,6 +146,8 @@ func NewEndpoints(options map[string]interface{}, services ...pb.UnitableServer)
 
 	// Wrap selected Endpoints with middlewares. See handlers/middlewares.go
 	endpoints = handlers.WrapEndpoints(endpoints, options)
+
+	endpoints = svc.SecureEndpoints(endpoints, provider, options)
 
 	return endpoints
 }
@@ -263,6 +273,12 @@ func Run(cfg nserver.Config) {
 		}
 		started = append(started, service)
 	}
+
+	if err := ValidateIAM(service); err != nil {
+		logs.Errorw("invalid IAM configuration", "service", FullServiceName, "error", err)
+		return
+	}
+
 	endpoints := RegisterService(cfg, r, s, service)
 
 	// Bind all listeners before accepting requests; roll back on any bind error.

@@ -1,6 +1,8 @@
 package synchro
 
 import (
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 	"sync"
 
 	"github.com/mojo-lang/mojo/go/pkg/mojo/db"
@@ -22,7 +24,7 @@ func GetDataDB(name string) *db.DB {
 		cfgs := &DataDBCfg{}
 		err := config.Get("dataDB").Scan(cfgs)
 		if err != nil {
-			logs.Errorw("failed to get the data db config", "error", err.Error())
+			logs.Errorw("failed to get the data db config")
 			panic("failed to get the data db config")
 		}
 		defaultDB = cfgs.Default
@@ -34,6 +36,9 @@ func GetDataDB(name string) *db.DB {
 			if d == nil {
 				panic("create the db failed")
 			}
+
+			// GORM interpolates row values into statement logs, even on failure.
+			d.DB = d.DB.Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)})
 
 			// use these options when creating tables
 			if cfg.Driver == db.MysqlDriverName {
@@ -54,7 +59,7 @@ func GetDataDB(name string) *db.DB {
 			}
 			ds[k] = d
 
-			logs.Infow("init the database ok", "driver", cfg.Driver, "dsn", cfg.Dsn)
+			logs.Infow("init the database ok", "driver", cfg.Driver)
 		}
 	})
 

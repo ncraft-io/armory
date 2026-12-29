@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "service": "armory.unitable.v1.Unitable",
+  "methods": [
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_create_columns",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables/{table}/columns:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_create_rows",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.create"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_delete_column",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/tables/{table}/columns:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_delete_rows",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.delete"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_get_row",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_update_column",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/tables/{table}/columns:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/batch_update_rows",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/create_column",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables/{table}/columns"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/create_db_query",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/queries"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.database/query.create"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/create_row",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables/{table}/rows"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.create"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/create_table",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.database/table.create"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/delete_column",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/tables/{table}/columns/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/delete_db_query",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/queries/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.query/delete"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/delete_row",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.delete"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/delete_table",
+      "http": [
+        "DELETE /armory/unitable/v1/databases/{database}/tables/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table_id/schema.delete"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/export_row",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows:export",
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows:export/{filename}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.export"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/get_column",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/columns/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/get_db_query",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/queries/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.query/read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/get_row",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/get_row_stat",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows:stat"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.stat"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/get_table",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table_id/schema.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/list_columns",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/columns"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/list_databases",
+      "http": [
+        "GET /armory/unitable/v1/databases"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:unitable/discover"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/list_db_queries",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/queries"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.database/query.list"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/list_row",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables/{table}/rows"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.read"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/list_tables",
+      "http": [
+        "GET /armory/unitable/v1/databases/{database}/tables"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.database/table.list"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/run_db_query",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/queries/{id}:run"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.query/run"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/sync_table",
+      "http": [
+        "POST /armory/unitable/v1/databases/{database}/tables/{id}:sync"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table_id/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/update_column",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/tables/{table}/columns/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/schema.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/update_db_query",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/queries/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.query/update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/update_row",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table/row.update"
+    },
+    {
+      "rpc": "/armory.unitable.v1.Unitable/update_table",
+      "http": [
+        "PUT /armory/unitable/v1/databases/{database}/tables/{id}"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "unitable.table_id/schema.update"
+    }
+  ]
+}

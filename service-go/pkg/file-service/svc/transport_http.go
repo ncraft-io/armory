@@ -11,11 +11,11 @@ package svc
 import (
 	"bytes"
 	"compress/gzip"
-	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -48,6 +48,8 @@ const contentType = "application/json; charset=utf-8"
 var (
 	_ = fmt.Sprint
 	_ = bytes.Compare
+	_ = gzip.NewReader
+	_ = url.ParseQuery
 	_ = strconv.Atoi
 	_ = httptransport.NewServer
 	_ = ioutil.NopCloser
@@ -59,6 +61,7 @@ var (
 
 var (
 	_ = file.BinaryFile{}
+	_ = file.RecordContent{}
 )
 
 var cfg *nhttp.Config
@@ -78,7 +81,18 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 
 	addTracerOption := func(methodName string) []httptransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, methodName, logger)))
+			// Trace only the operation and trace propagation headers. Even rejected
+			// requests may contain credentials in the URL or arbitrary headers.
+			trace := opentracing.HTTPToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, httptransport.ServerBefore(func(ctx context.Context, r *http.Request) context.Context {
+				safe := &http.Request{Method: r.Method, URL: &url.URL{Path: "/" + methodName}, Header: make(http.Header)}
+				for _, key := range []string{"Traceparent", "Tracestate", "Uber-Trace-Id", "B3", "X-B3-Traceid", "X-B3-Spanid", "X-B3-Sampled"} {
+					if v := r.Header.Get(key); v != "" {
+						safe.Header.Set(key, v)
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -117,26 +131,47 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 			addTracerOption("batch_create_file")...,
 		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "batch_create_file", logger)))...,
 		))
+
+	router.Methods("GET").Path("/armory/file/v1/records/{record_id}/versions/{version}/preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewFileEndpoint,
+			DecodeHTTPPreviewFileZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_file")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_file", logger)))...,
+		))
+	router.Methods("HEAD").Path("/armory/file/v1/records/{record_id}/versions/{version}/preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewFileEndpoint,
+			DecodeHTTPPreviewFileOneRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_file")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_file", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/file/v1/records/{record_id}/versions/{version}/download").Handler(
+		httptransport.NewServer(
+			endpoints.DownloadFileEndpoint,
+			DecodeHTTPDownloadFileZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("download_file")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "download_file", logger)))...,
+		))
+	router.Methods("HEAD").Path("/armory/file/v1/records/{record_id}/versions/{version}/download").Handler(
+		httptransport.NewServer(
+			endpoints.DownloadFileEndpoint,
+			DecodeHTTPDownloadFileOneRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("download_file")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "download_file", logger)))...,
+		))
 }
 
-// ErrorEncoder writes the error to the ResponseWriter, by default a content
-// type of application/json, a body of json with key "error" and the value
-// error.Error(), and a status code of 500. If the error implements Headerer,
-// the provided headers will be applied to the response. If the error
-// implements json.Marshaler, and the marshaling succeeds, the JSON encoded
-// form of the error will be used. If the error implements StatusCoder, the
-// provided StatusCode will be used instead of 500.
+// Only public core errors may be included in the response.
 func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
-	var e *core.Error
-	if core.IsError(err) {
-		if ce, ok := err.(*core.Error); ok {
-			e = ce
-		} else if ce, ok = errors.Unwrap(err).(*core.Error); ok {
-			e = ce
-		}
-	}
+	e := core.AsError(err)
 	if e == nil {
-		e = core.NewErrorFrom(500, "%s", err.Error())
+		e = core.NewErrorFrom(500, "operation failed")
 	}
 
 	w.Header().Set("Content-Type", contentType)
@@ -170,7 +205,7 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 		jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(response)
 		if marshalErr != nil {
-			logs.Warnw("failed to marshal the error response to json", "error", marshalErr)
+			logs.Warnw("failed to marshal error response")
 		} else {
 			body = jsonBody
 		}
@@ -178,12 +213,6 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 		if sc, ok := err.(httptransport.StatusCoder); ok {
 			code = sc.StatusCode()
 		}
-		if marshaler, ok := err.(json.Marshaler); ok {
-			if jsonBody, marshalErr := marshaler.MarshalJSON(); marshalErr == nil {
-				body = jsonBody
-			}
-		}
-
 		if jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(e); marshalErr == nil {
 			body = jsonBody
 		}
@@ -191,6 +220,16 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 	w.WriteHeader(code)
 	w.Write(body)
+}
+
+// Allocate through the field so the type always matches the generated API,
+// including its package aliases. Report whether the pointer was initially nil.
+func initHTTPParam[T any](dst **T) bool {
+	if *dst != nil {
+		return false
+	}
+	*dst = new(T)
+	return true
 }
 
 // Server Decode
@@ -201,49 +240,26 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 func DecodeHTTPGetFileZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetFileRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetFileRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -251,7 +267,7 @@ func DecodeHTTPGetFileZeroRequest(_ context.Context, r *http.Request) (interface
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Name, "name")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the name  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -263,49 +279,26 @@ func DecodeHTTPGetFileZeroRequest(_ context.Context, r *http.Request) (interface
 func DecodeHTTPGetFileOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetFileRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetFileRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -313,7 +306,7 @@ func DecodeHTTPGetFileOneRequest(_ context.Context, r *http.Request) (interface{
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Name, "name")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the name  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -325,70 +318,58 @@ func DecodeHTTPGetFileOneRequest(_ context.Context, r *http.Request) (interface{
 func DecodeHTTPCreateFileZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateFileRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "file") ||
+			strings.HasPrefix(strings.ToLower(key), "file.") ||
+			strings.HasPrefix(strings.ToLower(key), "file[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateFileRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.File = &file.BinaryFile{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.File); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.File) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
-
-	fileInitialized := false
-	if req.File == nil {
-		fileInitialized = true
-		req.File = &file.BinaryFile{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.File, "file")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if fileInitialized {
-				req.File = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the file  query parameter")
-		}
-	}
 
 	return &req, nil
 }
@@ -399,58 +380,233 @@ func DecodeHTTPCreateFileZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPBatchCreateFileZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchCreateFileRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "files") ||
+			strings.HasPrefix(strings.ToLower(key), "files.") ||
+			strings.HasPrefix(strings.ToLower(key), "files[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchCreateFileRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Files = []*file.BinaryFile{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Files); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Files) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
 
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Files, "files")
+	return &req, nil
+}
+
+// DecodeHTTPPreviewFileZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_file request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewFileZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewFileRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.RecordId, "record_id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the files  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Version, "version")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewFileOneRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_file request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewFileOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewFileRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.RecordId, "record_id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Version, "version")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDownloadFileZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded download_file request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDownloadFileZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DownloadFileRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.RecordId, "record_id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Version, "version")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDownloadFileOneRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded download_file request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDownloadFileOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DownloadFileRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.RecordId, "record_id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Version, "version")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil

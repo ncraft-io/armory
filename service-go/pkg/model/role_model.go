@@ -120,7 +120,7 @@ func (m *Role) List(ctx context.Context, q *query.Query) ([]*entity.Role, error)
 			return nil, err
 		}
 		tx = q.Apply(tx, query.Fields{
-			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "policies": {Type: query.FieldTypeJSON, Repeated: true}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false},
+			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "policies": {Type: query.FieldTypeJSON, Repeated: true}, "policy_ids": {Type: query.FieldTypeString, Repeated: true}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false},
 		})
 	}
 	if err := tx.Find(&values).Error; err != nil {

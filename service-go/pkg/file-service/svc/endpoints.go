@@ -24,6 +24,7 @@ import (
 
 var (
 	_ = file.BinaryFile{}
+	_ = file.RecordContent{}
 )
 
 // Endpoints collects all of the endpoints that compose an add service. It's
@@ -43,6 +44,8 @@ type Endpoints struct {
 	GetFileEndpoint         endpoint.Endpoint
 	CreateFileEndpoint      endpoint.Endpoint
 	BatchCreateFileEndpoint endpoint.Endpoint
+	PreviewFileEndpoint     endpoint.Endpoint
+	DownloadFileEndpoint    endpoint.Endpoint
 }
 
 // Endpoints
@@ -69,6 +72,22 @@ func (e Endpoints) BatchCreateFile(ctx context.Context, in *pb.BatchCreateFileRe
 		return nil, err
 	}
 	return response.(*pb.BatchCreateFileResponse), nil
+}
+
+func (e Endpoints) PreviewFile(ctx context.Context, in *pb.PreviewFileRequest) (*file.RecordContent, error) {
+	response, err := e.PreviewFileEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*file.RecordContent), nil
+}
+
+func (e Endpoints) DownloadFile(ctx context.Context, in *pb.DownloadFileRequest) (*file.RecordContent, error) {
+	response, err := e.DownloadFileEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*file.RecordContent), nil
 }
 
 // Make Endpoints
@@ -106,6 +125,28 @@ func MakeBatchCreateFileEndpoint(s pb.FileServer) endpoint.Endpoint {
 	}
 }
 
+func MakePreviewFileEndpoint(s pb.FileServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewFileRequest)
+		v, err := s.PreviewFile(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDownloadFileEndpoint(s pb.FileServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DownloadFileRequest)
+		v, err := s.DownloadFile(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
 // WrapAllExcept wraps each Endpoint field of struct Endpoints with a
 // go-kit/kit/endpoint.Middleware.
 // Use this for applying a set of middlewares to every endpoint in the service.
@@ -116,6 +157,8 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		"get_file":          struct{}{},
 		"create_file":       struct{}{},
 		"batch_create_file": struct{}{},
+		"preview_file":      struct{}{},
+		"download_file":     struct{}{},
 	}
 
 	for _, ex := range excluded {
@@ -135,6 +178,12 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		if inc == "batch_create_file" {
 			e.BatchCreateFileEndpoint = middleware(e.BatchCreateFileEndpoint)
 		}
+		if inc == "preview_file" {
+			e.PreviewFileEndpoint = middleware(e.PreviewFileEndpoint)
+		}
+		if inc == "download_file" {
+			e.DownloadFileEndpoint = middleware(e.DownloadFileEndpoint)
+		}
 	}
 }
 
@@ -152,6 +201,8 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		"get_file":          struct{}{},
 		"create_file":       struct{}{},
 		"batch_create_file": struct{}{},
+		"preview_file":      struct{}{},
+		"download_file":     struct{}{},
 	}
 
 	for _, ex := range excluded {
@@ -170,6 +221,12 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		}
 		if inc == "batch_create_file" {
 			e.BatchCreateFileEndpoint = middleware("batch_create_file", e.BatchCreateFileEndpoint)
+		}
+		if inc == "preview_file" {
+			e.PreviewFileEndpoint = middleware("preview_file", e.PreviewFileEndpoint)
+		}
+		if inc == "download_file" {
+			e.DownloadFileEndpoint = middleware("download_file", e.DownloadFileEndpoint)
 		}
 	}
 }

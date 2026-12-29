@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "asOf": "2026-12-29",
+  "companies": [{"id":"A","domain":"d1"},{"id":"B","domain":"d1"}],
+  "users": [
+    {"id":"zhang","domain":"d1","role":"employee"},
+    {"id":"li","domain":"d1","role":"employee"},
+    {"id":"other","domain":"d2","role":"employee"},
+    {"id":"platform","domain":"d1","role":"platform_admin"},
+    {"id":"organization","domain":"d1","role":"organization_admin"}
+  ],
+  "assignments": [
+    {"id":"A-01","user":"zhang","company":"A","discipline":"结构","primary":true},
+    {"id":"A-02","user":"li","company":"A","discipline":"结构","primary":true},
+    {"id":"B-01","user":"zhang","company":"B","discipline":"结构","primary":true},
+    {"id":"A-03","user":"zhang","company":"A","discipline":"结构","primary":false,"until":"2027-01-01"},
+    {"id":"A-04","user":"organization","company":"A","primary":true}
+  ],
+  "connections": [
+    {"id":"agent-1","assignment":"A-01","app":"norms","channel":"mcp"},
+    {"id":"agent-2","assignment":"A-01","app":"norms","channel":"mcp"}
+  ],
+  "editions": [
+    {"id":"甲","primary":"结构","applies":["结构"],"model":true},
+    {"id":"乙","primary":"建筑","applies":["建筑","结构"],"model":false},
+    {"id":"丙","primary":"建筑","applies":["建筑"],"model":true},
+    {"id":"丁","primary":"通用","applies":["建筑","结构","电气"],"model":true},
+    {"id":"戊","primary":"通用","applies":["建筑","给排水"],"model":true}
+  ],
+  "expected":{"human":["甲","乙","丁"],"agent":["甲","丁"]}
+}

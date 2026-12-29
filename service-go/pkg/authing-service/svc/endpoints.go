@@ -26,9 +26,78 @@ import (
 var (
 	_ = auth.User{}
 	_ = core.Null{}
+	_ = auth.ActivateAccountInput{}
 	_ = auth.LogonUser{}
 	_ = core.Ordering{}
 	_ = core.FieldMask{}
+	_ = auth.ChangePasswordInput{}
+	_ = auth.SignInInput{}
+	_ = auth.AccessDecision{}
+	_ = auth.Role{}
+	_ = auth.Policy{}
+	_ = auth.Binding{}
+	_ = auth.Resource{}
+	_ = auth.Group{}
+	_ = auth.IdentityDomain{}
+	_ = auth.OrgUnit{}
+	_ = auth.Employee{}
+	_ = auth.Position{}
+	_ = auth.Assignment{}
+	_ = auth.Application{}
+	_ = auth.Admission{}
+	_ = auth.Delegation{}
+	_ = auth.AttributeDefinition{}
+	_ = auth.DirectorySnapshot{}
+	_ = auth.DirectoryScope{}
+	_ = auth.ScopePreview{}
+	_ = auth.CompanyExit{}
+	_ = auth.ImportBatch{}
+	_ = auth.ImportReport{}
+	_ = auth.ApplicationEntry{}
+	_ = auth.BeginAuthenticationInput{}
+	_ = auth.AuthenticationStep{}
+	_ = auth.VerifyAuthenticationInput{}
+	_ = auth.CompleteAuthenticationInput{}
+	_ = auth.CancelAuthenticationInput{}
+	_ = auth.SessionDirectory{}
+	_ = auth.RevokeSessionInput{}
+	_ = auth.WorkItemInput{}
+	_ = auth.WorkItem{}
+	_ = auth.StepUpTarget{}
+	_ = auth.StepUpChallenge{}
+	_ = auth.StepUpInput{}
+	_ = auth.StepUpProof{}
+	_ = auth.AgentAccessInput{}
+	_ = auth.AgentDirectory{}
+	_ = auth.IssueAgentInput{}
+	_ = auth.IssuedAgent{}
+	_ = auth.RevokeAgentInput{}
+	_ = auth.ProbeAgentInput{}
+	_ = auth.AgentProbe{}
+	_ = auth.DataPolicyDraft{}
+	_ = auth.DataPolicyState{}
+	_ = auth.DataPolicyTarget{}
+	_ = auth.DataPreviewInput{}
+	_ = auth.DataPreview{}
+	_ = auth.KnowledgeRequest{}
+	_ = auth.KnowledgeGrant{}
+	_ = auth.VerificationCodeInput{}
+	_ = auth.SecurityFactorInput{}
+	_ = auth.RecoveryCodesInput{}
+	_ = auth.RecoveryCodes{}
+	_ = auth.RecoveryApproval{}
+	_ = auth.DirectoryMoment{}
+	_ = auth.DirectoryChange{}
+	_ = auth.DirectoryChangeResult{}
+	_ = auth.CatalogInspection{}
+	_ = auth.CatalogImpact{}
+	_ = auth.PolicyChange{}
+	_ = auth.PolicySimulation{}
+	_ = auth.AuditQuery{}
+	_ = auth.AuditPage{}
+	_ = auth.AuditCleanup{}
+	_ = auth.SecurityResult{}
+	_ = auth.AgentBatch{}
 )
 
 // Endpoints collects all of the endpoints that compose an add service. It's
@@ -45,16 +114,107 @@ var (
 // single type that implements the Service interface. For example, you might
 // construct individual endpoints using transport/http.NewClient, combine them into an Endpoints, and return it to the caller as a Service.
 type Endpoints struct {
-	CreateUserEndpoint       endpoint.Endpoint
-	BatchCreateUsersEndpoint endpoint.Endpoint
-	UpdateUserEndpoint       endpoint.Endpoint
-	ActiveUserEndpoint       endpoint.Endpoint
-	GetUserEndpoint          endpoint.Endpoint
-	ListUserEndpoint         endpoint.Endpoint
-	DeleteUserEndpoint       endpoint.Endpoint
-	UpdatePasswordEndpoint   endpoint.Endpoint
-	LoginEndpoint            endpoint.Endpoint
-	LogoutEndpoint           endpoint.Endpoint
+	CreateUserEndpoint              endpoint.Endpoint
+	BatchCreateUsersEndpoint        endpoint.Endpoint
+	UpdateUserEndpoint              endpoint.Endpoint
+	ActivateAccountEndpoint         endpoint.Endpoint
+	GetUserEndpoint                 endpoint.Endpoint
+	ListUserEndpoint                endpoint.Endpoint
+	DeleteUserEndpoint              endpoint.Endpoint
+	ChangePasswordEndpoint          endpoint.Endpoint
+	SignInEndpoint                  endpoint.Endpoint
+	LogoutEndpoint                  endpoint.Endpoint
+	SetUserStatusEndpoint           endpoint.Endpoint
+	RefreshSessionEndpoint          endpoint.Endpoint
+	GetCurrentUserEndpoint          endpoint.Endpoint
+	CheckAccessEndpoint             endpoint.Endpoint
+	CreateRoleEndpoint              endpoint.Endpoint
+	UpdateRoleEndpoint              endpoint.Endpoint
+	GetRoleEndpoint                 endpoint.Endpoint
+	ListRolesEndpoint               endpoint.Endpoint
+	DeleteRoleEndpoint              endpoint.Endpoint
+	CreatePolicyEndpoint            endpoint.Endpoint
+	UpdatePolicyEndpoint            endpoint.Endpoint
+	GetPolicyEndpoint               endpoint.Endpoint
+	ListPoliciesEndpoint            endpoint.Endpoint
+	DeletePolicyEndpoint            endpoint.Endpoint
+	CreateBindingEndpoint           endpoint.Endpoint
+	UpdateBindingEndpoint           endpoint.Endpoint
+	GetBindingEndpoint              endpoint.Endpoint
+	ListBindingsEndpoint            endpoint.Endpoint
+	DeleteBindingEndpoint           endpoint.Endpoint
+	CreateResourceEndpoint          endpoint.Endpoint
+	UpdateResourceEndpoint          endpoint.Endpoint
+	GetResourceEndpoint             endpoint.Endpoint
+	ListResourcesEndpoint           endpoint.Endpoint
+	DeleteResourceEndpoint          endpoint.Endpoint
+	CreateGroupEndpoint             endpoint.Endpoint
+	UpdateGroupEndpoint             endpoint.Endpoint
+	GetGroupEndpoint                endpoint.Endpoint
+	ListGroupsEndpoint              endpoint.Endpoint
+	DeleteGroupEndpoint             endpoint.Endpoint
+	SaveIdentityDomainEndpoint      endpoint.Endpoint
+	SaveOrgUnitEndpoint             endpoint.Endpoint
+	SaveEmployeeEndpoint            endpoint.Endpoint
+	SavePositionEndpoint            endpoint.Endpoint
+	SaveAssignmentEndpoint          endpoint.Endpoint
+	SaveApplicationEndpoint         endpoint.Endpoint
+	SaveAdmissionEndpoint           endpoint.Endpoint
+	SaveDelegationEndpoint          endpoint.Endpoint
+	SaveAttributeDefinitionEndpoint endpoint.Endpoint
+	GetDirectoryEndpoint            endpoint.Endpoint
+	GetMyDirectoryEndpoint          endpoint.Endpoint
+	PreviewScopeEndpoint            endpoint.Endpoint
+	LeaveCompanyEndpoint            endpoint.Endpoint
+	PreviewUsersEndpoint            endpoint.Endpoint
+	ImportUsersEndpoint             endpoint.Endpoint
+	EnterApplicationEndpoint        endpoint.Endpoint
+	BeginAuthenticationEndpoint     endpoint.Endpoint
+	VerifyAuthenticationEndpoint    endpoint.Endpoint
+	CompleteAuthenticationEndpoint  endpoint.Endpoint
+	CancelAuthenticationEndpoint    endpoint.Endpoint
+	GetMySessionsEndpoint           endpoint.Endpoint
+	RevokeSessionEndpoint           endpoint.Endpoint
+	SwitchCompanyEndpoint           endpoint.Endpoint
+	OpenWorkItemEndpoint            endpoint.Endpoint
+	ClaimWorkItemEndpoint           endpoint.Endpoint
+	ReleaseWorkItemEndpoint         endpoint.Endpoint
+	SubmitWorkItemEndpoint          endpoint.Endpoint
+	GetWorkItemEndpoint             endpoint.Endpoint
+	BeginStepUpEndpoint             endpoint.Endpoint
+	VerifyStepUpEndpoint            endpoint.Endpoint
+	PreviewAgentAccessEndpoint      endpoint.Endpoint
+	SetAgentAccessEndpoint          endpoint.Endpoint
+	ListMyAgentsEndpoint            endpoint.Endpoint
+	IssueAgentEndpoint              endpoint.Endpoint
+	RotateAgentEndpoint             endpoint.Endpoint
+	RevokeAgentEndpoint             endpoint.Endpoint
+	RevokeAllCredentialsEndpoint    endpoint.Endpoint
+	ProbeAgentEndpoint              endpoint.Endpoint
+	SaveDataPolicyEndpoint          endpoint.Endpoint
+	GetDataPolicyEndpoint           endpoint.Endpoint
+	PreviewDataPolicyEndpoint       endpoint.Endpoint
+	PublishDataPolicyEndpoint       endpoint.Endpoint
+	DisableDataPolicyEndpoint       endpoint.Endpoint
+	ResolveKnowledgeEndpoint        endpoint.Endpoint
+	ResolveKnowledgeAgentEndpoint   endpoint.Endpoint
+	DelegateKnowledgeTaskEndpoint   endpoint.Endpoint
+	ResolveKnowledgeTaskEndpoint    endpoint.Endpoint
+	SendCodeEndpoint                endpoint.Endpoint
+	BeginSecurityFactorEndpoint     endpoint.Endpoint
+	IssueRecoveryCodesEndpoint      endpoint.Endpoint
+	ApproveRecoveryEndpoint         endpoint.Endpoint
+	ManagedDirectoryEndpoint        endpoint.Endpoint
+	DirectoryHistoryEndpoint        endpoint.Endpoint
+	PreviewDirectoryChangeEndpoint  endpoint.Endpoint
+	ApplyDirectoryChangeEndpoint    endpoint.Endpoint
+	InspectCatalogEndpoint          endpoint.Endpoint
+	RevisePolicyEndpoint            endpoint.Endpoint
+	SimulatePolicyEndpoint          endpoint.Endpoint
+	QueryAuditEndpoint              endpoint.Endpoint
+	ExportAuditEndpoint             endpoint.Endpoint
+	PurgeAuditEndpoint              endpoint.Endpoint
+	BatchRevokeAgentsEndpoint       endpoint.Endpoint
 }
 
 // Endpoints
@@ -83,8 +243,8 @@ func (e Endpoints) UpdateUser(ctx context.Context, in *pb.UpdateUserRequest) (*c
 	return response.(*core.Null), nil
 }
 
-func (e Endpoints) ActiveUser(ctx context.Context, in *pb.ActiveUserRequest) (*auth.LogonUser, error) {
-	response, err := e.ActiveUserEndpoint(ctx, in)
+func (e Endpoints) ActivateAccount(ctx context.Context, in *pb.ActivateAccountRequest) (*auth.LogonUser, error) {
+	response, err := e.ActivateAccountEndpoint(ctx, in)
 	if err != nil {
 		return nil, err
 	}
@@ -115,16 +275,16 @@ func (e Endpoints) DeleteUser(ctx context.Context, in *pb.DeleteUserRequest) (*c
 	return response.(*core.Null), nil
 }
 
-func (e Endpoints) UpdatePassword(ctx context.Context, in *pb.UpdatePasswordRequest) (*core.Null, error) {
-	response, err := e.UpdatePasswordEndpoint(ctx, in)
+func (e Endpoints) ChangePassword(ctx context.Context, in *pb.ChangePasswordRequest) (*core.Null, error) {
+	response, err := e.ChangePasswordEndpoint(ctx, in)
 	if err != nil {
 		return nil, err
 	}
 	return response.(*core.Null), nil
 }
 
-func (e Endpoints) Login(ctx context.Context, in *pb.LoginRequest) (*auth.LogonUser, error) {
-	response, err := e.LoginEndpoint(ctx, in)
+func (e Endpoints) SignIn(ctx context.Context, in *pb.SignInRequest) (*auth.LogonUser, error) {
+	response, err := e.SignInEndpoint(ctx, in)
 	if err != nil {
 		return nil, err
 	}
@@ -137,6 +297,734 @@ func (e Endpoints) Logout(ctx context.Context, in *pb.LogoutRequest) (*core.Null
 		return nil, err
 	}
 	return response.(*core.Null), nil
+}
+
+func (e Endpoints) SetUserStatus(ctx context.Context, in *pb.SetUserStatusRequest) (*auth.User, error) {
+	response, err := e.SetUserStatusEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.User), nil
+}
+
+func (e Endpoints) RefreshSession(ctx context.Context, in *pb.RefreshSessionRequest) (*auth.LogonUser, error) {
+	response, err := e.RefreshSessionEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.LogonUser), nil
+}
+
+func (e Endpoints) GetCurrentUser(ctx context.Context, in *pb.GetCurrentUserRequest) (*auth.User, error) {
+	response, err := e.GetCurrentUserEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.User), nil
+}
+
+func (e Endpoints) CheckAccess(ctx context.Context, in *pb.CheckAccessRequest) (*auth.AccessDecision, error) {
+	response, err := e.CheckAccessEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AccessDecision), nil
+}
+
+func (e Endpoints) CreateRole(ctx context.Context, in *pb.CreateRoleRequest) (*auth.Role, error) {
+	response, err := e.CreateRoleEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Role), nil
+}
+
+func (e Endpoints) UpdateRole(ctx context.Context, in *pb.UpdateRoleRequest) (*auth.Role, error) {
+	response, err := e.UpdateRoleEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Role), nil
+}
+
+func (e Endpoints) GetRole(ctx context.Context, in *pb.GetRoleRequest) (*auth.Role, error) {
+	response, err := e.GetRoleEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Role), nil
+}
+
+func (e Endpoints) ListRoles(ctx context.Context, in *pb.ListRolesRequest) (*pb.ListRolesResponse, error) {
+	response, err := e.ListRolesEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*pb.ListRolesResponse), nil
+}
+
+func (e Endpoints) DeleteRole(ctx context.Context, in *pb.DeleteRoleRequest) (*core.Null, error) {
+	response, err := e.DeleteRoleEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) CreatePolicy(ctx context.Context, in *pb.CreatePolicyRequest) (*auth.Policy, error) {
+	response, err := e.CreatePolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Policy), nil
+}
+
+func (e Endpoints) UpdatePolicy(ctx context.Context, in *pb.UpdatePolicyRequest) (*auth.Policy, error) {
+	response, err := e.UpdatePolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Policy), nil
+}
+
+func (e Endpoints) GetPolicy(ctx context.Context, in *pb.GetPolicyRequest) (*auth.Policy, error) {
+	response, err := e.GetPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Policy), nil
+}
+
+func (e Endpoints) ListPolicies(ctx context.Context, in *pb.ListPoliciesRequest) (*pb.ListPoliciesResponse, error) {
+	response, err := e.ListPoliciesEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*pb.ListPoliciesResponse), nil
+}
+
+func (e Endpoints) DeletePolicy(ctx context.Context, in *pb.DeletePolicyRequest) (*core.Null, error) {
+	response, err := e.DeletePolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) CreateBinding(ctx context.Context, in *pb.CreateBindingRequest) (*auth.Binding, error) {
+	response, err := e.CreateBindingEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Binding), nil
+}
+
+func (e Endpoints) UpdateBinding(ctx context.Context, in *pb.UpdateBindingRequest) (*auth.Binding, error) {
+	response, err := e.UpdateBindingEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Binding), nil
+}
+
+func (e Endpoints) GetBinding(ctx context.Context, in *pb.GetBindingRequest) (*auth.Binding, error) {
+	response, err := e.GetBindingEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Binding), nil
+}
+
+func (e Endpoints) ListBindings(ctx context.Context, in *pb.ListBindingsRequest) (*pb.ListBindingsResponse, error) {
+	response, err := e.ListBindingsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*pb.ListBindingsResponse), nil
+}
+
+func (e Endpoints) DeleteBinding(ctx context.Context, in *pb.DeleteBindingRequest) (*core.Null, error) {
+	response, err := e.DeleteBindingEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) CreateResource(ctx context.Context, in *pb.CreateResourceRequest) (*auth.Resource, error) {
+	response, err := e.CreateResourceEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Resource), nil
+}
+
+func (e Endpoints) UpdateResource(ctx context.Context, in *pb.UpdateResourceRequest) (*auth.Resource, error) {
+	response, err := e.UpdateResourceEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Resource), nil
+}
+
+func (e Endpoints) GetResource(ctx context.Context, in *pb.GetResourceRequest) (*auth.Resource, error) {
+	response, err := e.GetResourceEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Resource), nil
+}
+
+func (e Endpoints) ListResources(ctx context.Context, in *pb.ListResourcesRequest) (*pb.ListResourcesResponse, error) {
+	response, err := e.ListResourcesEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*pb.ListResourcesResponse), nil
+}
+
+func (e Endpoints) DeleteResource(ctx context.Context, in *pb.DeleteResourceRequest) (*core.Null, error) {
+	response, err := e.DeleteResourceEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) CreateGroup(ctx context.Context, in *pb.CreateGroupRequest) (*auth.Group, error) {
+	response, err := e.CreateGroupEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Group), nil
+}
+
+func (e Endpoints) UpdateGroup(ctx context.Context, in *pb.UpdateGroupRequest) (*auth.Group, error) {
+	response, err := e.UpdateGroupEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Group), nil
+}
+
+func (e Endpoints) GetGroup(ctx context.Context, in *pb.GetGroupRequest) (*auth.Group, error) {
+	response, err := e.GetGroupEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Group), nil
+}
+
+func (e Endpoints) ListGroups(ctx context.Context, in *pb.ListGroupsRequest) (*pb.ListGroupsResponse, error) {
+	response, err := e.ListGroupsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*pb.ListGroupsResponse), nil
+}
+
+func (e Endpoints) DeleteGroup(ctx context.Context, in *pb.DeleteGroupRequest) (*core.Null, error) {
+	response, err := e.DeleteGroupEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) SaveIdentityDomain(ctx context.Context, in *pb.SaveIdentityDomainRequest) (*auth.IdentityDomain, error) {
+	response, err := e.SaveIdentityDomainEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.IdentityDomain), nil
+}
+
+func (e Endpoints) SaveOrgUnit(ctx context.Context, in *pb.SaveOrgUnitRequest) (*auth.OrgUnit, error) {
+	response, err := e.SaveOrgUnitEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.OrgUnit), nil
+}
+
+func (e Endpoints) SaveEmployee(ctx context.Context, in *pb.SaveEmployeeRequest) (*auth.Employee, error) {
+	response, err := e.SaveEmployeeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Employee), nil
+}
+
+func (e Endpoints) SavePosition(ctx context.Context, in *pb.SavePositionRequest) (*auth.Position, error) {
+	response, err := e.SavePositionEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Position), nil
+}
+
+func (e Endpoints) SaveAssignment(ctx context.Context, in *pb.SaveAssignmentRequest) (*auth.Assignment, error) {
+	response, err := e.SaveAssignmentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Assignment), nil
+}
+
+func (e Endpoints) SaveApplication(ctx context.Context, in *pb.SaveApplicationRequest) (*auth.Application, error) {
+	response, err := e.SaveApplicationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Application), nil
+}
+
+func (e Endpoints) SaveAdmission(ctx context.Context, in *pb.SaveAdmissionRequest) (*auth.Admission, error) {
+	response, err := e.SaveAdmissionEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Admission), nil
+}
+
+func (e Endpoints) SaveDelegation(ctx context.Context, in *pb.SaveDelegationRequest) (*auth.Delegation, error) {
+	response, err := e.SaveDelegationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Delegation), nil
+}
+
+func (e Endpoints) SaveAttributeDefinition(ctx context.Context, in *pb.SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error) {
+	response, err := e.SaveAttributeDefinitionEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AttributeDefinition), nil
+}
+
+func (e Endpoints) GetDirectory(ctx context.Context, in *pb.GetDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	response, err := e.GetDirectoryEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectorySnapshot), nil
+}
+
+func (e Endpoints) GetMyDirectory(ctx context.Context, in *pb.GetMyDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	response, err := e.GetMyDirectoryEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectorySnapshot), nil
+}
+
+func (e Endpoints) PreviewScope(ctx context.Context, in *pb.PreviewScopeRequest) (*auth.ScopePreview, error) {
+	response, err := e.PreviewScopeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.ScopePreview), nil
+}
+
+func (e Endpoints) LeaveCompany(ctx context.Context, in *pb.LeaveCompanyRequest) (*auth.Employee, error) {
+	response, err := e.LeaveCompanyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Employee), nil
+}
+
+func (e Endpoints) PreviewUsers(ctx context.Context, in *pb.PreviewUsersRequest) (*auth.ImportReport, error) {
+	response, err := e.PreviewUsersEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.ImportReport), nil
+}
+
+func (e Endpoints) ImportUsers(ctx context.Context, in *pb.ImportUsersRequest) (*auth.ImportReport, error) {
+	response, err := e.ImportUsersEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.ImportReport), nil
+}
+
+func (e Endpoints) EnterApplication(ctx context.Context, in *pb.EnterApplicationRequest) (*auth.LogonUser, error) {
+	response, err := e.EnterApplicationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.LogonUser), nil
+}
+
+func (e Endpoints) BeginAuthentication(ctx context.Context, in *pb.BeginAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	response, err := e.BeginAuthenticationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuthenticationStep), nil
+}
+
+func (e Endpoints) VerifyAuthentication(ctx context.Context, in *pb.VerifyAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	response, err := e.VerifyAuthenticationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuthenticationStep), nil
+}
+
+func (e Endpoints) CompleteAuthentication(ctx context.Context, in *pb.CompleteAuthenticationRequest) (*auth.LogonUser, error) {
+	response, err := e.CompleteAuthenticationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.LogonUser), nil
+}
+
+func (e Endpoints) CancelAuthentication(ctx context.Context, in *pb.CancelAuthenticationRequest) (*core.Null, error) {
+	response, err := e.CancelAuthenticationEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) GetMySessions(ctx context.Context, in *pb.GetMySessionsRequest) (*auth.SessionDirectory, error) {
+	response, err := e.GetMySessionsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.SessionDirectory), nil
+}
+
+func (e Endpoints) RevokeSession(ctx context.Context, in *pb.RevokeSessionRequest) (*core.Null, error) {
+	response, err := e.RevokeSessionEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) SwitchCompany(ctx context.Context, in *pb.SwitchCompanyRequest) (*auth.LogonUser, error) {
+	response, err := e.SwitchCompanyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.LogonUser), nil
+}
+
+func (e Endpoints) OpenWorkItem(ctx context.Context, in *pb.OpenWorkItemRequest) (*auth.WorkItem, error) {
+	response, err := e.OpenWorkItemEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.WorkItem), nil
+}
+
+func (e Endpoints) ClaimWorkItem(ctx context.Context, in *pb.ClaimWorkItemRequest) (*auth.WorkItem, error) {
+	response, err := e.ClaimWorkItemEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.WorkItem), nil
+}
+
+func (e Endpoints) ReleaseWorkItem(ctx context.Context, in *pb.ReleaseWorkItemRequest) (*auth.WorkItem, error) {
+	response, err := e.ReleaseWorkItemEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.WorkItem), nil
+}
+
+func (e Endpoints) SubmitWorkItem(ctx context.Context, in *pb.SubmitWorkItemRequest) (*auth.WorkItem, error) {
+	response, err := e.SubmitWorkItemEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.WorkItem), nil
+}
+
+func (e Endpoints) GetWorkItem(ctx context.Context, in *pb.GetWorkItemRequest) (*auth.WorkItem, error) {
+	response, err := e.GetWorkItemEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.WorkItem), nil
+}
+
+func (e Endpoints) BeginStepUp(ctx context.Context, in *pb.BeginStepUpRequest) (*auth.StepUpChallenge, error) {
+	response, err := e.BeginStepUpEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.StepUpChallenge), nil
+}
+
+func (e Endpoints) VerifyStepUp(ctx context.Context, in *pb.VerifyStepUpRequest) (*auth.StepUpProof, error) {
+	response, err := e.VerifyStepUpEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.StepUpProof), nil
+}
+
+func (e Endpoints) PreviewAgentAccess(ctx context.Context, in *pb.PreviewAgentAccessRequest) (*auth.AgentDirectory, error) {
+	response, err := e.PreviewAgentAccessEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AgentDirectory), nil
+}
+
+func (e Endpoints) SetAgentAccess(ctx context.Context, in *pb.SetAgentAccessRequest) (*auth.AgentDirectory, error) {
+	response, err := e.SetAgentAccessEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AgentDirectory), nil
+}
+
+func (e Endpoints) ListMyAgents(ctx context.Context, in *pb.ListMyAgentsRequest) (*auth.AgentDirectory, error) {
+	response, err := e.ListMyAgentsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AgentDirectory), nil
+}
+
+func (e Endpoints) IssueAgent(ctx context.Context, in *pb.IssueAgentRequest) (*auth.IssuedAgent, error) {
+	response, err := e.IssueAgentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.IssuedAgent), nil
+}
+
+func (e Endpoints) RotateAgent(ctx context.Context, in *pb.RotateAgentRequest) (*auth.IssuedAgent, error) {
+	response, err := e.RotateAgentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.IssuedAgent), nil
+}
+
+func (e Endpoints) RevokeAgent(ctx context.Context, in *pb.RevokeAgentRequest) (*core.Null, error) {
+	response, err := e.RevokeAgentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) RevokeAllCredentials(ctx context.Context, in *pb.RevokeAllCredentialsRequest) (*core.Null, error) {
+	response, err := e.RevokeAllCredentialsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
+}
+
+func (e Endpoints) ProbeAgent(ctx context.Context, in *pb.ProbeAgentRequest) (*auth.AgentProbe, error) {
+	response, err := e.ProbeAgentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AgentProbe), nil
+}
+
+func (e Endpoints) SaveDataPolicy(ctx context.Context, in *pb.SaveDataPolicyRequest) (*auth.DataPolicyState, error) {
+	response, err := e.SaveDataPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DataPolicyState), nil
+}
+
+func (e Endpoints) GetDataPolicy(ctx context.Context, in *pb.GetDataPolicyRequest) (*auth.DataPolicyState, error) {
+	response, err := e.GetDataPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DataPolicyState), nil
+}
+
+func (e Endpoints) PreviewDataPolicy(ctx context.Context, in *pb.PreviewDataPolicyRequest) (*auth.DataPreview, error) {
+	response, err := e.PreviewDataPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DataPreview), nil
+}
+
+func (e Endpoints) PublishDataPolicy(ctx context.Context, in *pb.PublishDataPolicyRequest) (*auth.DataPolicyState, error) {
+	response, err := e.PublishDataPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DataPolicyState), nil
+}
+
+func (e Endpoints) DisableDataPolicy(ctx context.Context, in *pb.DisableDataPolicyRequest) (*auth.DataPolicyState, error) {
+	response, err := e.DisableDataPolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DataPolicyState), nil
+}
+
+func (e Endpoints) ResolveKnowledge(ctx context.Context, in *pb.ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error) {
+	response, err := e.ResolveKnowledgeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.KnowledgeGrant), nil
+}
+
+func (e Endpoints) ResolveKnowledgeAgent(ctx context.Context, in *pb.ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error) {
+	response, err := e.ResolveKnowledgeAgentEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.KnowledgeGrant), nil
+}
+
+func (e Endpoints) DelegateKnowledgeTask(ctx context.Context, in *pb.DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	response, err := e.DelegateKnowledgeTaskEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.KnowledgeGrant), nil
+}
+
+func (e Endpoints) ResolveKnowledgeTask(ctx context.Context, in *pb.ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	response, err := e.ResolveKnowledgeTaskEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.KnowledgeGrant), nil
+}
+
+func (e Endpoints) SendCode(ctx context.Context, in *pb.SendCodeRequest) (*auth.AuthenticationStep, error) {
+	response, err := e.SendCodeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuthenticationStep), nil
+}
+
+func (e Endpoints) BeginSecurityFactor(ctx context.Context, in *pb.BeginSecurityFactorRequest) (*auth.AuthenticationStep, error) {
+	response, err := e.BeginSecurityFactorEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuthenticationStep), nil
+}
+
+func (e Endpoints) IssueRecoveryCodes(ctx context.Context, in *pb.IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error) {
+	response, err := e.IssueRecoveryCodesEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.RecoveryCodes), nil
+}
+
+func (e Endpoints) ApproveRecovery(ctx context.Context, in *pb.ApproveRecoveryRequest) (*auth.RecoveryCodes, error) {
+	response, err := e.ApproveRecoveryEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.RecoveryCodes), nil
+}
+
+func (e Endpoints) ManagedDirectory(ctx context.Context, in *pb.ManagedDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	response, err := e.ManagedDirectoryEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectorySnapshot), nil
+}
+
+func (e Endpoints) DirectoryHistory(ctx context.Context, in *pb.DirectoryHistoryRequest) (*auth.DirectorySnapshot, error) {
+	response, err := e.DirectoryHistoryEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectorySnapshot), nil
+}
+
+func (e Endpoints) PreviewDirectoryChange(ctx context.Context, in *pb.PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	response, err := e.PreviewDirectoryChangeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectoryChangeResult), nil
+}
+
+func (e Endpoints) ApplyDirectoryChange(ctx context.Context, in *pb.ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	response, err := e.ApplyDirectoryChangeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.DirectoryChangeResult), nil
+}
+
+func (e Endpoints) InspectCatalog(ctx context.Context, in *pb.InspectCatalogRequest) (*auth.CatalogImpact, error) {
+	response, err := e.InspectCatalogEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.CatalogImpact), nil
+}
+
+func (e Endpoints) RevisePolicy(ctx context.Context, in *pb.RevisePolicyRequest) (*auth.Policy, error) {
+	response, err := e.RevisePolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.Policy), nil
+}
+
+func (e Endpoints) SimulatePolicy(ctx context.Context, in *pb.SimulatePolicyRequest) (*auth.AccessDecision, error) {
+	response, err := e.SimulatePolicyEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AccessDecision), nil
+}
+
+func (e Endpoints) QueryAudit(ctx context.Context, in *pb.QueryAuditRequest) (*auth.AuditPage, error) {
+	response, err := e.QueryAuditEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuditPage), nil
+}
+
+func (e Endpoints) ExportAudit(ctx context.Context, in *pb.ExportAuditRequest) (*auth.AuditPage, error) {
+	response, err := e.ExportAuditEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.AuditPage), nil
+}
+
+func (e Endpoints) PurgeAudit(ctx context.Context, in *pb.PurgeAuditRequest) (*auth.SecurityResult, error) {
+	response, err := e.PurgeAuditEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.SecurityResult), nil
+}
+
+func (e Endpoints) BatchRevokeAgents(ctx context.Context, in *pb.BatchRevokeAgentsRequest) (*auth.SecurityResult, error) {
+	response, err := e.BatchRevokeAgentsEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.SecurityResult), nil
 }
 
 // Make Endpoints
@@ -174,10 +1062,10 @@ func MakeUpdateUserEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	}
 }
 
-func MakeActiveUserEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+func MakeActivateAccountEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
-		req := request.(*pb.ActiveUserRequest)
-		v, err := s.ActiveUser(ctx, req)
+		req := request.(*pb.ActivateAccountRequest)
+		v, err := s.ActivateAccount(ctx, req)
 		if err != nil {
 			return nil, err
 		}
@@ -218,10 +1106,10 @@ func MakeDeleteUserEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	}
 }
 
-func MakeUpdatePasswordEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+func MakeChangePasswordEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
-		req := request.(*pb.UpdatePasswordRequest)
-		v, err := s.UpdatePassword(ctx, req)
+		req := request.(*pb.ChangePasswordRequest)
+		v, err := s.ChangePassword(ctx, req)
 		if err != nil {
 			return nil, err
 		}
@@ -229,10 +1117,10 @@ func MakeUpdatePasswordEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	}
 }
 
-func MakeLoginEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+func MakeSignInEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
-		req := request.(*pb.LoginRequest)
-		v, err := s.Login(ctx, req)
+		req := request.(*pb.SignInRequest)
+		v, err := s.SignIn(ctx, req)
 		if err != nil {
 			return nil, err
 		}
@@ -251,6 +1139,1007 @@ func MakeLogoutEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	}
 }
 
+func MakeSetUserStatusEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SetUserStatusRequest)
+		v, err := s.SetUserStatus(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRefreshSessionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RefreshSessionRequest)
+		v, err := s.RefreshSession(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetCurrentUserEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetCurrentUserRequest)
+		v, err := s.GetCurrentUser(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCheckAccessEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CheckAccessRequest)
+		v, err := s.CheckAccess(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCreateRoleEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CreateRoleRequest)
+		v, err := s.CreateRole(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeUpdateRoleEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.UpdateRoleRequest)
+		v, err := s.UpdateRole(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetRoleEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetRoleRequest)
+		v, err := s.GetRole(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListRolesEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListRolesRequest)
+		v, err := s.ListRoles(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDeleteRoleEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DeleteRoleRequest)
+		v, err := s.DeleteRole(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCreatePolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CreatePolicyRequest)
+		v, err := s.CreatePolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeUpdatePolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.UpdatePolicyRequest)
+		v, err := s.UpdatePolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetPolicyRequest)
+		v, err := s.GetPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListPoliciesEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListPoliciesRequest)
+		v, err := s.ListPolicies(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDeletePolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DeletePolicyRequest)
+		v, err := s.DeletePolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCreateBindingEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CreateBindingRequest)
+		v, err := s.CreateBinding(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeUpdateBindingEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.UpdateBindingRequest)
+		v, err := s.UpdateBinding(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetBindingEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetBindingRequest)
+		v, err := s.GetBinding(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListBindingsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListBindingsRequest)
+		v, err := s.ListBindings(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDeleteBindingEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DeleteBindingRequest)
+		v, err := s.DeleteBinding(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCreateResourceEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CreateResourceRequest)
+		v, err := s.CreateResource(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeUpdateResourceEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.UpdateResourceRequest)
+		v, err := s.UpdateResource(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetResourceEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetResourceRequest)
+		v, err := s.GetResource(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListResourcesEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListResourcesRequest)
+		v, err := s.ListResources(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDeleteResourceEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DeleteResourceRequest)
+		v, err := s.DeleteResource(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCreateGroupEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CreateGroupRequest)
+		v, err := s.CreateGroup(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeUpdateGroupEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.UpdateGroupRequest)
+		v, err := s.UpdateGroup(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetGroupEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetGroupRequest)
+		v, err := s.GetGroup(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListGroupsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListGroupsRequest)
+		v, err := s.ListGroups(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDeleteGroupEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DeleteGroupRequest)
+		v, err := s.DeleteGroup(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveIdentityDomainEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveIdentityDomainRequest)
+		v, err := s.SaveIdentityDomain(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveOrgUnitEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveOrgUnitRequest)
+		v, err := s.SaveOrgUnit(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveEmployeeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveEmployeeRequest)
+		v, err := s.SaveEmployee(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSavePositionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SavePositionRequest)
+		v, err := s.SavePosition(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveAssignmentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveAssignmentRequest)
+		v, err := s.SaveAssignment(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveApplicationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveApplicationRequest)
+		v, err := s.SaveApplication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveAdmissionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveAdmissionRequest)
+		v, err := s.SaveAdmission(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveDelegationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveDelegationRequest)
+		v, err := s.SaveDelegation(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveAttributeDefinitionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveAttributeDefinitionRequest)
+		v, err := s.SaveAttributeDefinition(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetDirectoryEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetDirectoryRequest)
+		v, err := s.GetDirectory(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetMyDirectoryEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetMyDirectoryRequest)
+		v, err := s.GetMyDirectory(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePreviewScopeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewScopeRequest)
+		v, err := s.PreviewScope(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeLeaveCompanyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.LeaveCompanyRequest)
+		v, err := s.LeaveCompany(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePreviewUsersEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewUsersRequest)
+		v, err := s.PreviewUsers(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeImportUsersEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ImportUsersRequest)
+		v, err := s.ImportUsers(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeEnterApplicationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.EnterApplicationRequest)
+		v, err := s.EnterApplication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeBeginAuthenticationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.BeginAuthenticationRequest)
+		v, err := s.BeginAuthentication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeVerifyAuthenticationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.VerifyAuthenticationRequest)
+		v, err := s.VerifyAuthentication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCompleteAuthenticationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CompleteAuthenticationRequest)
+		v, err := s.CompleteAuthentication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeCancelAuthenticationEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.CancelAuthenticationRequest)
+		v, err := s.CancelAuthentication(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetMySessionsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetMySessionsRequest)
+		v, err := s.GetMySessions(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRevokeSessionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RevokeSessionRequest)
+		v, err := s.RevokeSession(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSwitchCompanyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SwitchCompanyRequest)
+		v, err := s.SwitchCompany(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeOpenWorkItemEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.OpenWorkItemRequest)
+		v, err := s.OpenWorkItem(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeClaimWorkItemEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ClaimWorkItemRequest)
+		v, err := s.ClaimWorkItem(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeReleaseWorkItemEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ReleaseWorkItemRequest)
+		v, err := s.ReleaseWorkItem(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSubmitWorkItemEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SubmitWorkItemRequest)
+		v, err := s.SubmitWorkItem(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetWorkItemEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetWorkItemRequest)
+		v, err := s.GetWorkItem(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeBeginStepUpEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.BeginStepUpRequest)
+		v, err := s.BeginStepUp(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeVerifyStepUpEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.VerifyStepUpRequest)
+		v, err := s.VerifyStepUp(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePreviewAgentAccessEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewAgentAccessRequest)
+		v, err := s.PreviewAgentAccess(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSetAgentAccessEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SetAgentAccessRequest)
+		v, err := s.SetAgentAccess(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeListMyAgentsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ListMyAgentsRequest)
+		v, err := s.ListMyAgents(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeIssueAgentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.IssueAgentRequest)
+		v, err := s.IssueAgent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRotateAgentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RotateAgentRequest)
+		v, err := s.RotateAgent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRevokeAgentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RevokeAgentRequest)
+		v, err := s.RevokeAgent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRevokeAllCredentialsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RevokeAllCredentialsRequest)
+		v, err := s.RevokeAllCredentials(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeProbeAgentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ProbeAgentRequest)
+		v, err := s.ProbeAgent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSaveDataPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SaveDataPolicyRequest)
+		v, err := s.SaveDataPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeGetDataPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetDataPolicyRequest)
+		v, err := s.GetDataPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePreviewDataPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewDataPolicyRequest)
+		v, err := s.PreviewDataPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePublishDataPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PublishDataPolicyRequest)
+		v, err := s.PublishDataPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDisableDataPolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DisableDataPolicyRequest)
+		v, err := s.DisableDataPolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeResolveKnowledgeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ResolveKnowledgeRequest)
+		v, err := s.ResolveKnowledge(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeResolveKnowledgeAgentEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ResolveKnowledgeAgentRequest)
+		v, err := s.ResolveKnowledgeAgent(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDelegateKnowledgeTaskEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DelegateKnowledgeTaskRequest)
+		v, err := s.DelegateKnowledgeTask(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeResolveKnowledgeTaskEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ResolveKnowledgeTaskRequest)
+		v, err := s.ResolveKnowledgeTask(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSendCodeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SendCodeRequest)
+		v, err := s.SendCode(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeBeginSecurityFactorEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.BeginSecurityFactorRequest)
+		v, err := s.BeginSecurityFactor(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeIssueRecoveryCodesEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.IssueRecoveryCodesRequest)
+		v, err := s.IssueRecoveryCodes(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeApproveRecoveryEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ApproveRecoveryRequest)
+		v, err := s.ApproveRecovery(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeManagedDirectoryEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ManagedDirectoryRequest)
+		v, err := s.ManagedDirectory(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeDirectoryHistoryEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.DirectoryHistoryRequest)
+		v, err := s.DirectoryHistory(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePreviewDirectoryChangeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PreviewDirectoryChangeRequest)
+		v, err := s.PreviewDirectoryChange(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeApplyDirectoryChangeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ApplyDirectoryChangeRequest)
+		v, err := s.ApplyDirectoryChange(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeInspectCatalogEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.InspectCatalogRequest)
+		v, err := s.InspectCatalog(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeRevisePolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.RevisePolicyRequest)
+		v, err := s.RevisePolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeSimulatePolicyEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.SimulatePolicyRequest)
+		v, err := s.SimulatePolicy(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeQueryAuditEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.QueryAuditRequest)
+		v, err := s.QueryAudit(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeExportAuditEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ExportAuditRequest)
+		v, err := s.ExportAudit(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakePurgeAuditEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.PurgeAuditRequest)
+		v, err := s.PurgeAudit(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeBatchRevokeAgentsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.BatchRevokeAgentsRequest)
+		v, err := s.BatchRevokeAgents(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
 // WrapAllExcept wraps each Endpoint field of struct Endpoints with a
 // go-kit/kit/endpoint.Middleware.
 // Use this for applying a set of middlewares to every endpoint in the service.
@@ -258,16 +2147,107 @@ func MakeLogoutEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 // WrapAllExcept(middleware, "Status", "Ping")
 func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...string) {
 	included := map[string]struct{}{
-		"create_user":        struct{}{},
-		"batch_create_users": struct{}{},
-		"update_user":        struct{}{},
-		"active_user":        struct{}{},
-		"get_user":           struct{}{},
-		"list_user":          struct{}{},
-		"delete_user":        struct{}{},
-		"update_password":    struct{}{},
-		"login":              struct{}{},
-		"logout":             struct{}{},
+		"create_user":               struct{}{},
+		"batch_create_users":        struct{}{},
+		"update_user":               struct{}{},
+		"activate_account":          struct{}{},
+		"get_user":                  struct{}{},
+		"list_user":                 struct{}{},
+		"delete_user":               struct{}{},
+		"change_password":           struct{}{},
+		"sign_in":                   struct{}{},
+		"logout":                    struct{}{},
+		"set_user_status":           struct{}{},
+		"refresh_session":           struct{}{},
+		"get_current_user":          struct{}{},
+		"check_access":              struct{}{},
+		"create_role":               struct{}{},
+		"update_role":               struct{}{},
+		"get_role":                  struct{}{},
+		"list_roles":                struct{}{},
+		"delete_role":               struct{}{},
+		"create_policy":             struct{}{},
+		"update_policy":             struct{}{},
+		"get_policy":                struct{}{},
+		"list_policies":             struct{}{},
+		"delete_policy":             struct{}{},
+		"create_binding":            struct{}{},
+		"update_binding":            struct{}{},
+		"get_binding":               struct{}{},
+		"list_bindings":             struct{}{},
+		"delete_binding":            struct{}{},
+		"create_resource":           struct{}{},
+		"update_resource":           struct{}{},
+		"get_resource":              struct{}{},
+		"list_resources":            struct{}{},
+		"delete_resource":           struct{}{},
+		"create_group":              struct{}{},
+		"update_group":              struct{}{},
+		"get_group":                 struct{}{},
+		"list_groups":               struct{}{},
+		"delete_group":              struct{}{},
+		"save_identity_domain":      struct{}{},
+		"save_org_unit":             struct{}{},
+		"save_employee":             struct{}{},
+		"save_position":             struct{}{},
+		"save_assignment":           struct{}{},
+		"save_application":          struct{}{},
+		"save_admission":            struct{}{},
+		"save_delegation":           struct{}{},
+		"save_attribute_definition": struct{}{},
+		"get_directory":             struct{}{},
+		"get_my_directory":          struct{}{},
+		"preview_scope":             struct{}{},
+		"leave_company":             struct{}{},
+		"preview_users":             struct{}{},
+		"import_users":              struct{}{},
+		"enter_application":         struct{}{},
+		"begin_authentication":      struct{}{},
+		"verify_authentication":     struct{}{},
+		"complete_authentication":   struct{}{},
+		"cancel_authentication":     struct{}{},
+		"get_my_sessions":           struct{}{},
+		"revoke_session":            struct{}{},
+		"switch_company":            struct{}{},
+		"open_work_item":            struct{}{},
+		"claim_work_item":           struct{}{},
+		"release_work_item":         struct{}{},
+		"submit_work_item":          struct{}{},
+		"get_work_item":             struct{}{},
+		"begin_step_up":             struct{}{},
+		"verify_step_up":            struct{}{},
+		"preview_agent_access":      struct{}{},
+		"set_agent_access":          struct{}{},
+		"list_my_agents":            struct{}{},
+		"issue_agent":               struct{}{},
+		"rotate_agent":              struct{}{},
+		"revoke_agent":              struct{}{},
+		"revoke_all_credentials":    struct{}{},
+		"probe_agent":               struct{}{},
+		"save_data_policy":          struct{}{},
+		"get_data_policy":           struct{}{},
+		"preview_data_policy":       struct{}{},
+		"publish_data_policy":       struct{}{},
+		"disable_data_policy":       struct{}{},
+		"resolve_knowledge":         struct{}{},
+		"resolve_knowledge_agent":   struct{}{},
+		"delegate_knowledge_task":   struct{}{},
+		"resolve_knowledge_task":    struct{}{},
+		"send_code":                 struct{}{},
+		"begin_security_factor":     struct{}{},
+		"issue_recovery_codes":      struct{}{},
+		"approve_recovery":          struct{}{},
+		"managed_directory":         struct{}{},
+		"directory_history":         struct{}{},
+		"preview_directory_change":  struct{}{},
+		"apply_directory_change":    struct{}{},
+		"inspect_catalog":           struct{}{},
+		"revise_policy":             struct{}{},
+		"simulate_policy":           struct{}{},
+		"query_audit":               struct{}{},
+		"export_audit":              struct{}{},
+		"purge_audit":               struct{}{},
+		"batch_revoke_agents":       struct{}{},
 	}
 
 	for _, ex := range excluded {
@@ -287,8 +2267,8 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		if inc == "update_user" {
 			e.UpdateUserEndpoint = middleware(e.UpdateUserEndpoint)
 		}
-		if inc == "active_user" {
-			e.ActiveUserEndpoint = middleware(e.ActiveUserEndpoint)
+		if inc == "activate_account" {
+			e.ActivateAccountEndpoint = middleware(e.ActivateAccountEndpoint)
 		}
 		if inc == "get_user" {
 			e.GetUserEndpoint = middleware(e.GetUserEndpoint)
@@ -299,14 +2279,287 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		if inc == "delete_user" {
 			e.DeleteUserEndpoint = middleware(e.DeleteUserEndpoint)
 		}
-		if inc == "update_password" {
-			e.UpdatePasswordEndpoint = middleware(e.UpdatePasswordEndpoint)
+		if inc == "change_password" {
+			e.ChangePasswordEndpoint = middleware(e.ChangePasswordEndpoint)
 		}
-		if inc == "login" {
-			e.LoginEndpoint = middleware(e.LoginEndpoint)
+		if inc == "sign_in" {
+			e.SignInEndpoint = middleware(e.SignInEndpoint)
 		}
 		if inc == "logout" {
 			e.LogoutEndpoint = middleware(e.LogoutEndpoint)
+		}
+		if inc == "set_user_status" {
+			e.SetUserStatusEndpoint = middleware(e.SetUserStatusEndpoint)
+		}
+		if inc == "refresh_session" {
+			e.RefreshSessionEndpoint = middleware(e.RefreshSessionEndpoint)
+		}
+		if inc == "get_current_user" {
+			e.GetCurrentUserEndpoint = middleware(e.GetCurrentUserEndpoint)
+		}
+		if inc == "check_access" {
+			e.CheckAccessEndpoint = middleware(e.CheckAccessEndpoint)
+		}
+		if inc == "create_role" {
+			e.CreateRoleEndpoint = middleware(e.CreateRoleEndpoint)
+		}
+		if inc == "update_role" {
+			e.UpdateRoleEndpoint = middleware(e.UpdateRoleEndpoint)
+		}
+		if inc == "get_role" {
+			e.GetRoleEndpoint = middleware(e.GetRoleEndpoint)
+		}
+		if inc == "list_roles" {
+			e.ListRolesEndpoint = middleware(e.ListRolesEndpoint)
+		}
+		if inc == "delete_role" {
+			e.DeleteRoleEndpoint = middleware(e.DeleteRoleEndpoint)
+		}
+		if inc == "create_policy" {
+			e.CreatePolicyEndpoint = middleware(e.CreatePolicyEndpoint)
+		}
+		if inc == "update_policy" {
+			e.UpdatePolicyEndpoint = middleware(e.UpdatePolicyEndpoint)
+		}
+		if inc == "get_policy" {
+			e.GetPolicyEndpoint = middleware(e.GetPolicyEndpoint)
+		}
+		if inc == "list_policies" {
+			e.ListPoliciesEndpoint = middleware(e.ListPoliciesEndpoint)
+		}
+		if inc == "delete_policy" {
+			e.DeletePolicyEndpoint = middleware(e.DeletePolicyEndpoint)
+		}
+		if inc == "create_binding" {
+			e.CreateBindingEndpoint = middleware(e.CreateBindingEndpoint)
+		}
+		if inc == "update_binding" {
+			e.UpdateBindingEndpoint = middleware(e.UpdateBindingEndpoint)
+		}
+		if inc == "get_binding" {
+			e.GetBindingEndpoint = middleware(e.GetBindingEndpoint)
+		}
+		if inc == "list_bindings" {
+			e.ListBindingsEndpoint = middleware(e.ListBindingsEndpoint)
+		}
+		if inc == "delete_binding" {
+			e.DeleteBindingEndpoint = middleware(e.DeleteBindingEndpoint)
+		}
+		if inc == "create_resource" {
+			e.CreateResourceEndpoint = middleware(e.CreateResourceEndpoint)
+		}
+		if inc == "update_resource" {
+			e.UpdateResourceEndpoint = middleware(e.UpdateResourceEndpoint)
+		}
+		if inc == "get_resource" {
+			e.GetResourceEndpoint = middleware(e.GetResourceEndpoint)
+		}
+		if inc == "list_resources" {
+			e.ListResourcesEndpoint = middleware(e.ListResourcesEndpoint)
+		}
+		if inc == "delete_resource" {
+			e.DeleteResourceEndpoint = middleware(e.DeleteResourceEndpoint)
+		}
+		if inc == "create_group" {
+			e.CreateGroupEndpoint = middleware(e.CreateGroupEndpoint)
+		}
+		if inc == "update_group" {
+			e.UpdateGroupEndpoint = middleware(e.UpdateGroupEndpoint)
+		}
+		if inc == "get_group" {
+			e.GetGroupEndpoint = middleware(e.GetGroupEndpoint)
+		}
+		if inc == "list_groups" {
+			e.ListGroupsEndpoint = middleware(e.ListGroupsEndpoint)
+		}
+		if inc == "delete_group" {
+			e.DeleteGroupEndpoint = middleware(e.DeleteGroupEndpoint)
+		}
+		if inc == "save_identity_domain" {
+			e.SaveIdentityDomainEndpoint = middleware(e.SaveIdentityDomainEndpoint)
+		}
+		if inc == "save_org_unit" {
+			e.SaveOrgUnitEndpoint = middleware(e.SaveOrgUnitEndpoint)
+		}
+		if inc == "save_employee" {
+			e.SaveEmployeeEndpoint = middleware(e.SaveEmployeeEndpoint)
+		}
+		if inc == "save_position" {
+			e.SavePositionEndpoint = middleware(e.SavePositionEndpoint)
+		}
+		if inc == "save_assignment" {
+			e.SaveAssignmentEndpoint = middleware(e.SaveAssignmentEndpoint)
+		}
+		if inc == "save_application" {
+			e.SaveApplicationEndpoint = middleware(e.SaveApplicationEndpoint)
+		}
+		if inc == "save_admission" {
+			e.SaveAdmissionEndpoint = middleware(e.SaveAdmissionEndpoint)
+		}
+		if inc == "save_delegation" {
+			e.SaveDelegationEndpoint = middleware(e.SaveDelegationEndpoint)
+		}
+		if inc == "save_attribute_definition" {
+			e.SaveAttributeDefinitionEndpoint = middleware(e.SaveAttributeDefinitionEndpoint)
+		}
+		if inc == "get_directory" {
+			e.GetDirectoryEndpoint = middleware(e.GetDirectoryEndpoint)
+		}
+		if inc == "get_my_directory" {
+			e.GetMyDirectoryEndpoint = middleware(e.GetMyDirectoryEndpoint)
+		}
+		if inc == "preview_scope" {
+			e.PreviewScopeEndpoint = middleware(e.PreviewScopeEndpoint)
+		}
+		if inc == "leave_company" {
+			e.LeaveCompanyEndpoint = middleware(e.LeaveCompanyEndpoint)
+		}
+		if inc == "preview_users" {
+			e.PreviewUsersEndpoint = middleware(e.PreviewUsersEndpoint)
+		}
+		if inc == "import_users" {
+			e.ImportUsersEndpoint = middleware(e.ImportUsersEndpoint)
+		}
+		if inc == "enter_application" {
+			e.EnterApplicationEndpoint = middleware(e.EnterApplicationEndpoint)
+		}
+		if inc == "begin_authentication" {
+			e.BeginAuthenticationEndpoint = middleware(e.BeginAuthenticationEndpoint)
+		}
+		if inc == "verify_authentication" {
+			e.VerifyAuthenticationEndpoint = middleware(e.VerifyAuthenticationEndpoint)
+		}
+		if inc == "complete_authentication" {
+			e.CompleteAuthenticationEndpoint = middleware(e.CompleteAuthenticationEndpoint)
+		}
+		if inc == "cancel_authentication" {
+			e.CancelAuthenticationEndpoint = middleware(e.CancelAuthenticationEndpoint)
+		}
+		if inc == "get_my_sessions" {
+			e.GetMySessionsEndpoint = middleware(e.GetMySessionsEndpoint)
+		}
+		if inc == "revoke_session" {
+			e.RevokeSessionEndpoint = middleware(e.RevokeSessionEndpoint)
+		}
+		if inc == "switch_company" {
+			e.SwitchCompanyEndpoint = middleware(e.SwitchCompanyEndpoint)
+		}
+		if inc == "open_work_item" {
+			e.OpenWorkItemEndpoint = middleware(e.OpenWorkItemEndpoint)
+		}
+		if inc == "claim_work_item" {
+			e.ClaimWorkItemEndpoint = middleware(e.ClaimWorkItemEndpoint)
+		}
+		if inc == "release_work_item" {
+			e.ReleaseWorkItemEndpoint = middleware(e.ReleaseWorkItemEndpoint)
+		}
+		if inc == "submit_work_item" {
+			e.SubmitWorkItemEndpoint = middleware(e.SubmitWorkItemEndpoint)
+		}
+		if inc == "get_work_item" {
+			e.GetWorkItemEndpoint = middleware(e.GetWorkItemEndpoint)
+		}
+		if inc == "begin_step_up" {
+			e.BeginStepUpEndpoint = middleware(e.BeginStepUpEndpoint)
+		}
+		if inc == "verify_step_up" {
+			e.VerifyStepUpEndpoint = middleware(e.VerifyStepUpEndpoint)
+		}
+		if inc == "preview_agent_access" {
+			e.PreviewAgentAccessEndpoint = middleware(e.PreviewAgentAccessEndpoint)
+		}
+		if inc == "set_agent_access" {
+			e.SetAgentAccessEndpoint = middleware(e.SetAgentAccessEndpoint)
+		}
+		if inc == "list_my_agents" {
+			e.ListMyAgentsEndpoint = middleware(e.ListMyAgentsEndpoint)
+		}
+		if inc == "issue_agent" {
+			e.IssueAgentEndpoint = middleware(e.IssueAgentEndpoint)
+		}
+		if inc == "rotate_agent" {
+			e.RotateAgentEndpoint = middleware(e.RotateAgentEndpoint)
+		}
+		if inc == "revoke_agent" {
+			e.RevokeAgentEndpoint = middleware(e.RevokeAgentEndpoint)
+		}
+		if inc == "revoke_all_credentials" {
+			e.RevokeAllCredentialsEndpoint = middleware(e.RevokeAllCredentialsEndpoint)
+		}
+		if inc == "probe_agent" {
+			e.ProbeAgentEndpoint = middleware(e.ProbeAgentEndpoint)
+		}
+		if inc == "save_data_policy" {
+			e.SaveDataPolicyEndpoint = middleware(e.SaveDataPolicyEndpoint)
+		}
+		if inc == "get_data_policy" {
+			e.GetDataPolicyEndpoint = middleware(e.GetDataPolicyEndpoint)
+		}
+		if inc == "preview_data_policy" {
+			e.PreviewDataPolicyEndpoint = middleware(e.PreviewDataPolicyEndpoint)
+		}
+		if inc == "publish_data_policy" {
+			e.PublishDataPolicyEndpoint = middleware(e.PublishDataPolicyEndpoint)
+		}
+		if inc == "disable_data_policy" {
+			e.DisableDataPolicyEndpoint = middleware(e.DisableDataPolicyEndpoint)
+		}
+		if inc == "resolve_knowledge" {
+			e.ResolveKnowledgeEndpoint = middleware(e.ResolveKnowledgeEndpoint)
+		}
+		if inc == "resolve_knowledge_agent" {
+			e.ResolveKnowledgeAgentEndpoint = middleware(e.ResolveKnowledgeAgentEndpoint)
+		}
+		if inc == "delegate_knowledge_task" {
+			e.DelegateKnowledgeTaskEndpoint = middleware(e.DelegateKnowledgeTaskEndpoint)
+		}
+		if inc == "resolve_knowledge_task" {
+			e.ResolveKnowledgeTaskEndpoint = middleware(e.ResolveKnowledgeTaskEndpoint)
+		}
+		if inc == "send_code" {
+			e.SendCodeEndpoint = middleware(e.SendCodeEndpoint)
+		}
+		if inc == "begin_security_factor" {
+			e.BeginSecurityFactorEndpoint = middleware(e.BeginSecurityFactorEndpoint)
+		}
+		if inc == "issue_recovery_codes" {
+			e.IssueRecoveryCodesEndpoint = middleware(e.IssueRecoveryCodesEndpoint)
+		}
+		if inc == "approve_recovery" {
+			e.ApproveRecoveryEndpoint = middleware(e.ApproveRecoveryEndpoint)
+		}
+		if inc == "managed_directory" {
+			e.ManagedDirectoryEndpoint = middleware(e.ManagedDirectoryEndpoint)
+		}
+		if inc == "directory_history" {
+			e.DirectoryHistoryEndpoint = middleware(e.DirectoryHistoryEndpoint)
+		}
+		if inc == "preview_directory_change" {
+			e.PreviewDirectoryChangeEndpoint = middleware(e.PreviewDirectoryChangeEndpoint)
+		}
+		if inc == "apply_directory_change" {
+			e.ApplyDirectoryChangeEndpoint = middleware(e.ApplyDirectoryChangeEndpoint)
+		}
+		if inc == "inspect_catalog" {
+			e.InspectCatalogEndpoint = middleware(e.InspectCatalogEndpoint)
+		}
+		if inc == "revise_policy" {
+			e.RevisePolicyEndpoint = middleware(e.RevisePolicyEndpoint)
+		}
+		if inc == "simulate_policy" {
+			e.SimulatePolicyEndpoint = middleware(e.SimulatePolicyEndpoint)
+		}
+		if inc == "query_audit" {
+			e.QueryAuditEndpoint = middleware(e.QueryAuditEndpoint)
+		}
+		if inc == "export_audit" {
+			e.ExportAuditEndpoint = middleware(e.ExportAuditEndpoint)
+		}
+		if inc == "purge_audit" {
+			e.PurgeAuditEndpoint = middleware(e.PurgeAuditEndpoint)
+		}
+		if inc == "batch_revoke_agents" {
+			e.BatchRevokeAgentsEndpoint = middleware(e.BatchRevokeAgentsEndpoint)
 		}
 	}
 }
@@ -322,16 +2575,107 @@ type LabeledMiddleware func(string, endpoint.Endpoint) endpoint.Endpoint
 // functionality.
 func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoint) endpoint.Endpoint, excluded ...string) {
 	included := map[string]struct{}{
-		"create_user":        struct{}{},
-		"batch_create_users": struct{}{},
-		"update_user":        struct{}{},
-		"active_user":        struct{}{},
-		"get_user":           struct{}{},
-		"list_user":          struct{}{},
-		"delete_user":        struct{}{},
-		"update_password":    struct{}{},
-		"login":              struct{}{},
-		"logout":             struct{}{},
+		"create_user":               struct{}{},
+		"batch_create_users":        struct{}{},
+		"update_user":               struct{}{},
+		"activate_account":          struct{}{},
+		"get_user":                  struct{}{},
+		"list_user":                 struct{}{},
+		"delete_user":               struct{}{},
+		"change_password":           struct{}{},
+		"sign_in":                   struct{}{},
+		"logout":                    struct{}{},
+		"set_user_status":           struct{}{},
+		"refresh_session":           struct{}{},
+		"get_current_user":          struct{}{},
+		"check_access":              struct{}{},
+		"create_role":               struct{}{},
+		"update_role":               struct{}{},
+		"get_role":                  struct{}{},
+		"list_roles":                struct{}{},
+		"delete_role":               struct{}{},
+		"create_policy":             struct{}{},
+		"update_policy":             struct{}{},
+		"get_policy":                struct{}{},
+		"list_policies":             struct{}{},
+		"delete_policy":             struct{}{},
+		"create_binding":            struct{}{},
+		"update_binding":            struct{}{},
+		"get_binding":               struct{}{},
+		"list_bindings":             struct{}{},
+		"delete_binding":            struct{}{},
+		"create_resource":           struct{}{},
+		"update_resource":           struct{}{},
+		"get_resource":              struct{}{},
+		"list_resources":            struct{}{},
+		"delete_resource":           struct{}{},
+		"create_group":              struct{}{},
+		"update_group":              struct{}{},
+		"get_group":                 struct{}{},
+		"list_groups":               struct{}{},
+		"delete_group":              struct{}{},
+		"save_identity_domain":      struct{}{},
+		"save_org_unit":             struct{}{},
+		"save_employee":             struct{}{},
+		"save_position":             struct{}{},
+		"save_assignment":           struct{}{},
+		"save_application":          struct{}{},
+		"save_admission":            struct{}{},
+		"save_delegation":           struct{}{},
+		"save_attribute_definition": struct{}{},
+		"get_directory":             struct{}{},
+		"get_my_directory":          struct{}{},
+		"preview_scope":             struct{}{},
+		"leave_company":             struct{}{},
+		"preview_users":             struct{}{},
+		"import_users":              struct{}{},
+		"enter_application":         struct{}{},
+		"begin_authentication":      struct{}{},
+		"verify_authentication":     struct{}{},
+		"complete_authentication":   struct{}{},
+		"cancel_authentication":     struct{}{},
+		"get_my_sessions":           struct{}{},
+		"revoke_session":            struct{}{},
+		"switch_company":            struct{}{},
+		"open_work_item":            struct{}{},
+		"claim_work_item":           struct{}{},
+		"release_work_item":         struct{}{},
+		"submit_work_item":          struct{}{},
+		"get_work_item":             struct{}{},
+		"begin_step_up":             struct{}{},
+		"verify_step_up":            struct{}{},
+		"preview_agent_access":      struct{}{},
+		"set_agent_access":          struct{}{},
+		"list_my_agents":            struct{}{},
+		"issue_agent":               struct{}{},
+		"rotate_agent":              struct{}{},
+		"revoke_agent":              struct{}{},
+		"revoke_all_credentials":    struct{}{},
+		"probe_agent":               struct{}{},
+		"save_data_policy":          struct{}{},
+		"get_data_policy":           struct{}{},
+		"preview_data_policy":       struct{}{},
+		"publish_data_policy":       struct{}{},
+		"disable_data_policy":       struct{}{},
+		"resolve_knowledge":         struct{}{},
+		"resolve_knowledge_agent":   struct{}{},
+		"delegate_knowledge_task":   struct{}{},
+		"resolve_knowledge_task":    struct{}{},
+		"send_code":                 struct{}{},
+		"begin_security_factor":     struct{}{},
+		"issue_recovery_codes":      struct{}{},
+		"approve_recovery":          struct{}{},
+		"managed_directory":         struct{}{},
+		"directory_history":         struct{}{},
+		"preview_directory_change":  struct{}{},
+		"apply_directory_change":    struct{}{},
+		"inspect_catalog":           struct{}{},
+		"revise_policy":             struct{}{},
+		"simulate_policy":           struct{}{},
+		"query_audit":               struct{}{},
+		"export_audit":              struct{}{},
+		"purge_audit":               struct{}{},
+		"batch_revoke_agents":       struct{}{},
 	}
 
 	for _, ex := range excluded {
@@ -351,8 +2695,8 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		if inc == "update_user" {
 			e.UpdateUserEndpoint = middleware("update_user", e.UpdateUserEndpoint)
 		}
-		if inc == "active_user" {
-			e.ActiveUserEndpoint = middleware("active_user", e.ActiveUserEndpoint)
+		if inc == "activate_account" {
+			e.ActivateAccountEndpoint = middleware("activate_account", e.ActivateAccountEndpoint)
 		}
 		if inc == "get_user" {
 			e.GetUserEndpoint = middleware("get_user", e.GetUserEndpoint)
@@ -363,14 +2707,287 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		if inc == "delete_user" {
 			e.DeleteUserEndpoint = middleware("delete_user", e.DeleteUserEndpoint)
 		}
-		if inc == "update_password" {
-			e.UpdatePasswordEndpoint = middleware("update_password", e.UpdatePasswordEndpoint)
+		if inc == "change_password" {
+			e.ChangePasswordEndpoint = middleware("change_password", e.ChangePasswordEndpoint)
 		}
-		if inc == "login" {
-			e.LoginEndpoint = middleware("login", e.LoginEndpoint)
+		if inc == "sign_in" {
+			e.SignInEndpoint = middleware("sign_in", e.SignInEndpoint)
 		}
 		if inc == "logout" {
 			e.LogoutEndpoint = middleware("logout", e.LogoutEndpoint)
+		}
+		if inc == "set_user_status" {
+			e.SetUserStatusEndpoint = middleware("set_user_status", e.SetUserStatusEndpoint)
+		}
+		if inc == "refresh_session" {
+			e.RefreshSessionEndpoint = middleware("refresh_session", e.RefreshSessionEndpoint)
+		}
+		if inc == "get_current_user" {
+			e.GetCurrentUserEndpoint = middleware("get_current_user", e.GetCurrentUserEndpoint)
+		}
+		if inc == "check_access" {
+			e.CheckAccessEndpoint = middleware("check_access", e.CheckAccessEndpoint)
+		}
+		if inc == "create_role" {
+			e.CreateRoleEndpoint = middleware("create_role", e.CreateRoleEndpoint)
+		}
+		if inc == "update_role" {
+			e.UpdateRoleEndpoint = middleware("update_role", e.UpdateRoleEndpoint)
+		}
+		if inc == "get_role" {
+			e.GetRoleEndpoint = middleware("get_role", e.GetRoleEndpoint)
+		}
+		if inc == "list_roles" {
+			e.ListRolesEndpoint = middleware("list_roles", e.ListRolesEndpoint)
+		}
+		if inc == "delete_role" {
+			e.DeleteRoleEndpoint = middleware("delete_role", e.DeleteRoleEndpoint)
+		}
+		if inc == "create_policy" {
+			e.CreatePolicyEndpoint = middleware("create_policy", e.CreatePolicyEndpoint)
+		}
+		if inc == "update_policy" {
+			e.UpdatePolicyEndpoint = middleware("update_policy", e.UpdatePolicyEndpoint)
+		}
+		if inc == "get_policy" {
+			e.GetPolicyEndpoint = middleware("get_policy", e.GetPolicyEndpoint)
+		}
+		if inc == "list_policies" {
+			e.ListPoliciesEndpoint = middleware("list_policies", e.ListPoliciesEndpoint)
+		}
+		if inc == "delete_policy" {
+			e.DeletePolicyEndpoint = middleware("delete_policy", e.DeletePolicyEndpoint)
+		}
+		if inc == "create_binding" {
+			e.CreateBindingEndpoint = middleware("create_binding", e.CreateBindingEndpoint)
+		}
+		if inc == "update_binding" {
+			e.UpdateBindingEndpoint = middleware("update_binding", e.UpdateBindingEndpoint)
+		}
+		if inc == "get_binding" {
+			e.GetBindingEndpoint = middleware("get_binding", e.GetBindingEndpoint)
+		}
+		if inc == "list_bindings" {
+			e.ListBindingsEndpoint = middleware("list_bindings", e.ListBindingsEndpoint)
+		}
+		if inc == "delete_binding" {
+			e.DeleteBindingEndpoint = middleware("delete_binding", e.DeleteBindingEndpoint)
+		}
+		if inc == "create_resource" {
+			e.CreateResourceEndpoint = middleware("create_resource", e.CreateResourceEndpoint)
+		}
+		if inc == "update_resource" {
+			e.UpdateResourceEndpoint = middleware("update_resource", e.UpdateResourceEndpoint)
+		}
+		if inc == "get_resource" {
+			e.GetResourceEndpoint = middleware("get_resource", e.GetResourceEndpoint)
+		}
+		if inc == "list_resources" {
+			e.ListResourcesEndpoint = middleware("list_resources", e.ListResourcesEndpoint)
+		}
+		if inc == "delete_resource" {
+			e.DeleteResourceEndpoint = middleware("delete_resource", e.DeleteResourceEndpoint)
+		}
+		if inc == "create_group" {
+			e.CreateGroupEndpoint = middleware("create_group", e.CreateGroupEndpoint)
+		}
+		if inc == "update_group" {
+			e.UpdateGroupEndpoint = middleware("update_group", e.UpdateGroupEndpoint)
+		}
+		if inc == "get_group" {
+			e.GetGroupEndpoint = middleware("get_group", e.GetGroupEndpoint)
+		}
+		if inc == "list_groups" {
+			e.ListGroupsEndpoint = middleware("list_groups", e.ListGroupsEndpoint)
+		}
+		if inc == "delete_group" {
+			e.DeleteGroupEndpoint = middleware("delete_group", e.DeleteGroupEndpoint)
+		}
+		if inc == "save_identity_domain" {
+			e.SaveIdentityDomainEndpoint = middleware("save_identity_domain", e.SaveIdentityDomainEndpoint)
+		}
+		if inc == "save_org_unit" {
+			e.SaveOrgUnitEndpoint = middleware("save_org_unit", e.SaveOrgUnitEndpoint)
+		}
+		if inc == "save_employee" {
+			e.SaveEmployeeEndpoint = middleware("save_employee", e.SaveEmployeeEndpoint)
+		}
+		if inc == "save_position" {
+			e.SavePositionEndpoint = middleware("save_position", e.SavePositionEndpoint)
+		}
+		if inc == "save_assignment" {
+			e.SaveAssignmentEndpoint = middleware("save_assignment", e.SaveAssignmentEndpoint)
+		}
+		if inc == "save_application" {
+			e.SaveApplicationEndpoint = middleware("save_application", e.SaveApplicationEndpoint)
+		}
+		if inc == "save_admission" {
+			e.SaveAdmissionEndpoint = middleware("save_admission", e.SaveAdmissionEndpoint)
+		}
+		if inc == "save_delegation" {
+			e.SaveDelegationEndpoint = middleware("save_delegation", e.SaveDelegationEndpoint)
+		}
+		if inc == "save_attribute_definition" {
+			e.SaveAttributeDefinitionEndpoint = middleware("save_attribute_definition", e.SaveAttributeDefinitionEndpoint)
+		}
+		if inc == "get_directory" {
+			e.GetDirectoryEndpoint = middleware("get_directory", e.GetDirectoryEndpoint)
+		}
+		if inc == "get_my_directory" {
+			e.GetMyDirectoryEndpoint = middleware("get_my_directory", e.GetMyDirectoryEndpoint)
+		}
+		if inc == "preview_scope" {
+			e.PreviewScopeEndpoint = middleware("preview_scope", e.PreviewScopeEndpoint)
+		}
+		if inc == "leave_company" {
+			e.LeaveCompanyEndpoint = middleware("leave_company", e.LeaveCompanyEndpoint)
+		}
+		if inc == "preview_users" {
+			e.PreviewUsersEndpoint = middleware("preview_users", e.PreviewUsersEndpoint)
+		}
+		if inc == "import_users" {
+			e.ImportUsersEndpoint = middleware("import_users", e.ImportUsersEndpoint)
+		}
+		if inc == "enter_application" {
+			e.EnterApplicationEndpoint = middleware("enter_application", e.EnterApplicationEndpoint)
+		}
+		if inc == "begin_authentication" {
+			e.BeginAuthenticationEndpoint = middleware("begin_authentication", e.BeginAuthenticationEndpoint)
+		}
+		if inc == "verify_authentication" {
+			e.VerifyAuthenticationEndpoint = middleware("verify_authentication", e.VerifyAuthenticationEndpoint)
+		}
+		if inc == "complete_authentication" {
+			e.CompleteAuthenticationEndpoint = middleware("complete_authentication", e.CompleteAuthenticationEndpoint)
+		}
+		if inc == "cancel_authentication" {
+			e.CancelAuthenticationEndpoint = middleware("cancel_authentication", e.CancelAuthenticationEndpoint)
+		}
+		if inc == "get_my_sessions" {
+			e.GetMySessionsEndpoint = middleware("get_my_sessions", e.GetMySessionsEndpoint)
+		}
+		if inc == "revoke_session" {
+			e.RevokeSessionEndpoint = middleware("revoke_session", e.RevokeSessionEndpoint)
+		}
+		if inc == "switch_company" {
+			e.SwitchCompanyEndpoint = middleware("switch_company", e.SwitchCompanyEndpoint)
+		}
+		if inc == "open_work_item" {
+			e.OpenWorkItemEndpoint = middleware("open_work_item", e.OpenWorkItemEndpoint)
+		}
+		if inc == "claim_work_item" {
+			e.ClaimWorkItemEndpoint = middleware("claim_work_item", e.ClaimWorkItemEndpoint)
+		}
+		if inc == "release_work_item" {
+			e.ReleaseWorkItemEndpoint = middleware("release_work_item", e.ReleaseWorkItemEndpoint)
+		}
+		if inc == "submit_work_item" {
+			e.SubmitWorkItemEndpoint = middleware("submit_work_item", e.SubmitWorkItemEndpoint)
+		}
+		if inc == "get_work_item" {
+			e.GetWorkItemEndpoint = middleware("get_work_item", e.GetWorkItemEndpoint)
+		}
+		if inc == "begin_step_up" {
+			e.BeginStepUpEndpoint = middleware("begin_step_up", e.BeginStepUpEndpoint)
+		}
+		if inc == "verify_step_up" {
+			e.VerifyStepUpEndpoint = middleware("verify_step_up", e.VerifyStepUpEndpoint)
+		}
+		if inc == "preview_agent_access" {
+			e.PreviewAgentAccessEndpoint = middleware("preview_agent_access", e.PreviewAgentAccessEndpoint)
+		}
+		if inc == "set_agent_access" {
+			e.SetAgentAccessEndpoint = middleware("set_agent_access", e.SetAgentAccessEndpoint)
+		}
+		if inc == "list_my_agents" {
+			e.ListMyAgentsEndpoint = middleware("list_my_agents", e.ListMyAgentsEndpoint)
+		}
+		if inc == "issue_agent" {
+			e.IssueAgentEndpoint = middleware("issue_agent", e.IssueAgentEndpoint)
+		}
+		if inc == "rotate_agent" {
+			e.RotateAgentEndpoint = middleware("rotate_agent", e.RotateAgentEndpoint)
+		}
+		if inc == "revoke_agent" {
+			e.RevokeAgentEndpoint = middleware("revoke_agent", e.RevokeAgentEndpoint)
+		}
+		if inc == "revoke_all_credentials" {
+			e.RevokeAllCredentialsEndpoint = middleware("revoke_all_credentials", e.RevokeAllCredentialsEndpoint)
+		}
+		if inc == "probe_agent" {
+			e.ProbeAgentEndpoint = middleware("probe_agent", e.ProbeAgentEndpoint)
+		}
+		if inc == "save_data_policy" {
+			e.SaveDataPolicyEndpoint = middleware("save_data_policy", e.SaveDataPolicyEndpoint)
+		}
+		if inc == "get_data_policy" {
+			e.GetDataPolicyEndpoint = middleware("get_data_policy", e.GetDataPolicyEndpoint)
+		}
+		if inc == "preview_data_policy" {
+			e.PreviewDataPolicyEndpoint = middleware("preview_data_policy", e.PreviewDataPolicyEndpoint)
+		}
+		if inc == "publish_data_policy" {
+			e.PublishDataPolicyEndpoint = middleware("publish_data_policy", e.PublishDataPolicyEndpoint)
+		}
+		if inc == "disable_data_policy" {
+			e.DisableDataPolicyEndpoint = middleware("disable_data_policy", e.DisableDataPolicyEndpoint)
+		}
+		if inc == "resolve_knowledge" {
+			e.ResolveKnowledgeEndpoint = middleware("resolve_knowledge", e.ResolveKnowledgeEndpoint)
+		}
+		if inc == "resolve_knowledge_agent" {
+			e.ResolveKnowledgeAgentEndpoint = middleware("resolve_knowledge_agent", e.ResolveKnowledgeAgentEndpoint)
+		}
+		if inc == "delegate_knowledge_task" {
+			e.DelegateKnowledgeTaskEndpoint = middleware("delegate_knowledge_task", e.DelegateKnowledgeTaskEndpoint)
+		}
+		if inc == "resolve_knowledge_task" {
+			e.ResolveKnowledgeTaskEndpoint = middleware("resolve_knowledge_task", e.ResolveKnowledgeTaskEndpoint)
+		}
+		if inc == "send_code" {
+			e.SendCodeEndpoint = middleware("send_code", e.SendCodeEndpoint)
+		}
+		if inc == "begin_security_factor" {
+			e.BeginSecurityFactorEndpoint = middleware("begin_security_factor", e.BeginSecurityFactorEndpoint)
+		}
+		if inc == "issue_recovery_codes" {
+			e.IssueRecoveryCodesEndpoint = middleware("issue_recovery_codes", e.IssueRecoveryCodesEndpoint)
+		}
+		if inc == "approve_recovery" {
+			e.ApproveRecoveryEndpoint = middleware("approve_recovery", e.ApproveRecoveryEndpoint)
+		}
+		if inc == "managed_directory" {
+			e.ManagedDirectoryEndpoint = middleware("managed_directory", e.ManagedDirectoryEndpoint)
+		}
+		if inc == "directory_history" {
+			e.DirectoryHistoryEndpoint = middleware("directory_history", e.DirectoryHistoryEndpoint)
+		}
+		if inc == "preview_directory_change" {
+			e.PreviewDirectoryChangeEndpoint = middleware("preview_directory_change", e.PreviewDirectoryChangeEndpoint)
+		}
+		if inc == "apply_directory_change" {
+			e.ApplyDirectoryChangeEndpoint = middleware("apply_directory_change", e.ApplyDirectoryChangeEndpoint)
+		}
+		if inc == "inspect_catalog" {
+			e.InspectCatalogEndpoint = middleware("inspect_catalog", e.InspectCatalogEndpoint)
+		}
+		if inc == "revise_policy" {
+			e.RevisePolicyEndpoint = middleware("revise_policy", e.RevisePolicyEndpoint)
+		}
+		if inc == "simulate_policy" {
+			e.SimulatePolicyEndpoint = middleware("simulate_policy", e.SimulatePolicyEndpoint)
+		}
+		if inc == "query_audit" {
+			e.QueryAuditEndpoint = middleware("query_audit", e.QueryAuditEndpoint)
+		}
+		if inc == "export_audit" {
+			e.ExportAuditEndpoint = middleware("export_audit", e.ExportAuditEndpoint)
+		}
+		if inc == "purge_audit" {
+			e.PurgeAuditEndpoint = middleware("purge_audit", e.PurgeAuditEndpoint)
+		}
+		if inc == "batch_revoke_agents" {
+			e.BatchRevokeAgentsEndpoint = middleware("batch_revoke_agents", e.BatchRevokeAgentsEndpoint)
 		}
 	}
 }

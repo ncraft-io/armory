@@ -391,6 +391,13 @@ func (s unitableServer) RunDbQuery(ctx context.Context, in *pb.RunDbQueryRequest
 	if in == nil {
 		return nil, core.NewInvalidArgumentError("nil request")
 	}
+	if approved := restrictedRead(ctx); approved != nil {
+		page, err := s.scopedTemplate(ctx, approved, &pb.ListRowRequest{Database: in.Database, Query: in.Id, PageSize: in.PageSize, PageToken: in.PageToken, Skip: in.Skip, Filter: in.Filter, Order: in.Order, FieldMask: in.FieldMask, Unique: in.Unique}, in.Parameters)
+		if err != nil {
+			return nil, err
+		}
+		return &pb.RunDbQueryResponse{Objects: page.Objects, TotalCount: page.TotalCount, NextPageToken: page.NextPageToken}, nil
+	}
 	var values map[string]interface{}
 	if in.Parameters != nil {
 		values = in.Parameters.ToMapInterface()

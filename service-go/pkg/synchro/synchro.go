@@ -11,7 +11,6 @@ import (
 	"github.com/ncraft-io/ncraft/go/pkg/ncraft/logs"
 
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 	"strings"
 	"sync"
 )
@@ -50,7 +49,7 @@ func (s *Synchro) GetMetaTable(tableId string, table *unitable.Table) *MetaTable
 	if tb == nil {
 		t, err := model.GetTableModel().Get(context.Background(), tableId)
 		if err != nil {
-			logs.ErrLogw("failed to get the table", "name", table, "error", err)
+			logs.ErrLogw("failed to get the table")
 			return nil
 		}
 		if len(t.GetColumns()) == 0 {
@@ -357,15 +356,13 @@ func (s *Synchro) InsertRow(ctx context.Context, table string, row *core.Object)
 	if meta == nil {
 		return 0, core.NewNotFoundError("the table %s is not exist", table)
 	}
-	logs.Debugf("the meta table is %v", meta.Table)
 
 	data, err := meta.Struct.NewOf(row)
 	if err != nil {
 		return 0, err
 	}
-	logs.Debugf("the create row is %v", data)
 
-	result := GetDataDB(meta.Table.Database).WithContext(ctx).Table(meta.Table.Name).Clauses(clause.OnConflict{UpdateAll: true}).Create(data)
+	result := GetDataDB(meta.Table.Database).WithContext(ctx).Table(meta.Table.Name).Create(data)
 	return result.RowsAffected, result.Error
 }
 
@@ -385,10 +382,10 @@ func (s *Synchro) InsertRows(ctx context.Context, table string, rows ...*core.Ob
 			if err != nil {
 				return err
 			}
-			result := tx.Table(meta.Table.Name).Clauses(clause.OnConflict{UpdateAll: true}).Create(data)
+			result := tx.Table(meta.Table.Name).Create(data)
 			if result.Error != nil {
 				// return any error will roll back
-				logs.Warnw("failed to create the row, will rollback", "row", row, "error", result.Error)
+				logs.Warnw("failed to create row, rolling back")
 				return result.Error
 			}
 			if result.RowsAffected > 0 {

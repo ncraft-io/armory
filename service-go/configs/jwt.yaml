@@ -1,0 +1,8 @@
+jwt:
+  # Armory 必须开启 JWT。JWT_KEY 至少 32 字节，所有实例使用相同的密钥。
+  enable: true
+  algorithm: HS256
+  key: "${JWT_KEY}"
+  expiredDuration: 1h        # Mojo Duration 字符串
+  ignoreTime: false
+  exceptions: []             # Armory 不使用 URL 例外；只有 SignIn 方法匿名开放

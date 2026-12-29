@@ -1,0 +1,923 @@
+{
+  "version": 1,
+  "service": "armory.auth.v1.Authing",
+  "methods": [
+    {
+      "rpc": "/armory.auth.v1.Authing/activate_account",
+      "http": [
+        "POST /armory/auth/v1/activations"
+      ],
+      "access": "flow",
+      "credential": "activation",
+      "requirement": "auth.activate_account",
+      "renamedFrom": "/armory.auth.v1.Authing/active_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/apply_directory_change",
+      "http": [
+        "POST /armory/auth/v1/directory:apply_change"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.apply_directory_change"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/approve_recovery",
+      "http": [
+        "POST /armory/auth/v1/recovery:approve"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.approve_recovery"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/batch_create_users",
+      "http": [
+        "POST /armory/auth/v1/domains/{domain}/users:batch",
+        "POST /armory/auth/v1/users:batch"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.batch_create_users"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/batch_revoke_agents",
+      "http": [
+        "POST /armory/auth/v1/agents:batch_revoke_agents"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.batch_revoke_agents"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/begin_authentication",
+      "http": [
+        "POST /armory/auth/v1/authentication:begin"
+      ],
+      "access": "public",
+      "credential": "none",
+      "requirement": "auth.begin_authentication"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/begin_security_factor",
+      "http": [
+        "POST /armory/auth/v1/me/security:begin"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.begin_security_factor"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/begin_step_up",
+      "http": [
+        "POST /armory/auth/v1/authentication:begin_step_up"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.begin_step_up"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/cancel_authentication",
+      "http": [
+        "POST /armory/auth/v1/authentication:cancel"
+      ],
+      "access": "flow",
+      "credential": "challenge",
+      "requirement": "auth.cancel_authentication"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/change_password",
+      "http": [
+        "POST /armory/auth/v1/password_changes"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.change_password",
+      "renamedFrom": "/armory.auth.v1.Authing/update_password"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/check_access",
+      "http": [
+        "POST /armory/auth/v1/access:check"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.check_access"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/claim_work_item",
+      "http": [
+        "POST /armory/auth/v1/work_items:claim"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:workbench/claim"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/complete_authentication",
+      "http": [
+        "POST /armory/auth/v1/authentication:complete"
+      ],
+      "access": "flow",
+      "credential": "challenge",
+      "requirement": "auth.complete_authentication"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_binding",
+      "http": [
+        "POST /armory/auth/v1/bindings"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.create_binding"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_group",
+      "http": [
+        "POST /armory/auth/v1/groups"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.create_group"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_policy",
+      "http": [
+        "POST /armory/auth/v1/policies"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.create_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_resource",
+      "http": [
+        "POST /armory/auth/v1/resources"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.create_resource"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_role",
+      "http": [
+        "POST /armory/auth/v1/roles"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.create_role"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/create_user",
+      "http": [
+        "POST /armory/auth/v1/domains/{domain}/users",
+        "POST /armory/auth/v1/users"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.create_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delegate_knowledge_task",
+      "http": [
+        "POST /armory/auth/v1/knowledge:delegate_knowledge_task"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.delegate_knowledge_task"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_binding",
+      "http": [
+        "DELETE /armory/auth/v1/bindings/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_binding"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_group",
+      "http": [
+        "DELETE /armory/auth/v1/groups/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_group"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_policy",
+      "http": [
+        "DELETE /armory/auth/v1/policies/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_resource",
+      "http": [
+        "DELETE /armory/auth/v1/resources/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_resource"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_role",
+      "http": [
+        "DELETE /armory/auth/v1/roles/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_role"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/delete_user",
+      "http": [
+        "DELETE /armory/auth/v1/users/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.delete_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/directory_history",
+      "http": [
+        "POST /armory/auth/v1/directory:history"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.directory_history"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/disable_data_policy",
+      "http": [
+        "POST /armory/auth/v1/data_policies:disable"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.disable_data_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/enter_application",
+      "http": [
+        "POST /armory/auth/v1/directory/applications:enter"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.enter_application"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/export_audit",
+      "http": [
+        "POST /armory/auth/v1/audit:export_audit"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.export_audit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_binding",
+      "http": [
+        "GET /armory/auth/v1/bindings/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_binding"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_current_user",
+      "http": [
+        "GET /armory/auth/v1/me"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.get_current_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_data_policy",
+      "http": [
+        "POST /armory/auth/v1/data_policies:get"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_data_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_directory",
+      "http": [
+        "GET /armory/auth/v1/directory"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_directory"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_group",
+      "http": [
+        "GET /armory/auth/v1/groups/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_group"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_my_directory",
+      "http": [
+        "GET /armory/auth/v1/me/directory"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.get_my_directory"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_my_sessions",
+      "http": [
+        "GET /armory/auth/v1/me/sessions"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.get_my_sessions"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_policy",
+      "http": [
+        "GET /armory/auth/v1/policies/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_resource",
+      "http": [
+        "GET /armory/auth/v1/resources/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_resource"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_role",
+      "http": [
+        "GET /armory/auth/v1/roles/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.get_role"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_user",
+      "http": [
+        "GET /armory/auth/v1/users/{id}"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.get_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/get_work_item",
+      "http": [
+        "POST /armory/auth/v1/work_items:get"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:workbench/get"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/import_users",
+      "http": [
+        "POST /armory/auth/v1/directory/users:import"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.import_users"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/inspect_catalog",
+      "http": [
+        "POST /armory/auth/v1/policies:inspect"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.inspect_catalog"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/issue_agent",
+      "http": [
+        "POST /armory/auth/v1/me/agents:issue"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.issue_agent"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/issue_recovery_codes",
+      "http": [
+        "POST /armory/auth/v1/me/security:recovery_codes"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.issue_recovery_codes"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/leave_company",
+      "http": [
+        "POST /armory/auth/v1/directory/employees:leave"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.leave_company"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_bindings",
+      "http": [
+        "GET /armory/auth/v1/bindings"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_bindings"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_groups",
+      "http": [
+        "GET /armory/auth/v1/groups"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_groups"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_my_agents",
+      "http": [
+        "GET /armory/auth/v1/me/agents"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.list_my_agents"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_policies",
+      "http": [
+        "GET /armory/auth/v1/policies"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_policies"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_resources",
+      "http": [
+        "GET /armory/auth/v1/resources"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_resources"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_roles",
+      "http": [
+        "GET /armory/auth/v1/roles"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_roles"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/list_user",
+      "http": [
+        "GET /armory/auth/v1/domains/{domain}/users",
+        "GET /armory/auth/v1/users"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.list_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/logout",
+      "http": [
+        "POST /armory/auth/v1/domains/{domain}/users:logout",
+        "POST /armory/auth/v1/users:logout"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.logout"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/managed_directory",
+      "http": [
+        "POST /armory/auth/v1/directory:managed"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.managed_directory"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/open_work_item",
+      "http": [
+        "POST /armory/auth/v1/work_items:open"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:workbench/open"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/preview_agent_access",
+      "http": [
+        "POST /armory/auth/v1/directory/agent_access:preview"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.preview_agent_access"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/preview_data_policy",
+      "http": [
+        "POST /armory/auth/v1/data_policies:preview"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.preview_data_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/preview_directory_change",
+      "http": [
+        "POST /armory/auth/v1/directory:preview_change"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.preview_directory_change"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/preview_scope",
+      "http": [
+        "POST /armory/auth/v1/directory/scope:preview"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.preview_scope"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/preview_users",
+      "http": [
+        "POST /armory/auth/v1/directory/users:preview"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.preview_users"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/probe_agent",
+      "http": [
+        "POST /armory/auth/v1/agents:probe"
+      ],
+      "access": "self",
+      "credential": "pat",
+      "requirement": "auth.probe_agent"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/publish_data_policy",
+      "http": [
+        "POST /armory/auth/v1/data_policies:publish"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.publish_data_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/purge_audit",
+      "http": [
+        "POST /armory/auth/v1/audit:purge_audit"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.purge_audit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/query_audit",
+      "http": [
+        "POST /armory/auth/v1/audit:query_audit"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.query_audit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/refresh_session",
+      "http": [
+        "POST /armory/auth/v1/sessions:refresh"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.refresh_session"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/release_work_item",
+      "http": [
+        "POST /armory/auth/v1/work_items:release"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:workbench/release"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/resolve_knowledge",
+      "http": [
+        "POST /armory/auth/v1/knowledge:resolve_knowledge"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.resolve_knowledge"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/resolve_knowledge_agent",
+      "http": [
+        "POST /armory/auth/v1/knowledge:resolve_knowledge_agent"
+      ],
+      "access": "self",
+      "credential": "pat",
+      "requirement": "auth.resolve_knowledge_agent"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/resolve_knowledge_task",
+      "http": [
+        "POST /armory/auth/v1/knowledge:resolve_knowledge_task"
+      ],
+      "access": "delegated",
+      "credential": "task",
+      "requirement": "auth.resolve_knowledge_task"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/revise_policy",
+      "http": [
+        "POST /armory/auth/v1/policies:revise"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.revise_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/revoke_agent",
+      "http": [
+        "POST /armory/auth/v1/me/agents:revoke"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.revoke_agent"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/revoke_all_credentials",
+      "http": [
+        "POST /armory/auth/v1/me/credentials:revoke_all"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.revoke_all_credentials"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/revoke_session",
+      "http": [
+        "POST /armory/auth/v1/me/sessions:revoke"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.revoke_session"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/rotate_agent",
+      "http": [
+        "POST /armory/auth/v1/me/agents:rotate"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.rotate_agent"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_admission",
+      "http": [
+        "POST /armory/auth/v1/directory/admissions:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_admission"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_application",
+      "http": [
+        "POST /armory/auth/v1/directory/applications:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_application"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_assignment",
+      "http": [
+        "POST /armory/auth/v1/directory/assignments:save"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.save_assignment"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_attribute_definition",
+      "http": [
+        "POST /armory/auth/v1/directory/attributes:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_attribute_definition"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_data_policy",
+      "http": [
+        "POST /armory/auth/v1/data_policies:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_data_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_delegation",
+      "http": [
+        "POST /armory/auth/v1/directory/delegations:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_delegation"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_employee",
+      "http": [
+        "POST /armory/auth/v1/directory/employees:save"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.save_employee"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_identity_domain",
+      "http": [
+        "POST /armory/auth/v1/directory/domains:save"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.save_identity_domain"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_org_unit",
+      "http": [
+        "POST /armory/auth/v1/directory/units:save"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.save_org_unit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/save_position",
+      "http": [
+        "POST /armory/auth/v1/directory/positions:save"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.save_position"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/send_code",
+      "http": [
+        "POST /armory/auth/v1/authentication:send_code"
+      ],
+      "access": "flow",
+      "credential": "challenge",
+      "requirement": "auth.send_code"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/set_agent_access",
+      "http": [
+        "POST /armory/auth/v1/directory/agent_access:set"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.set_agent_access"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/set_user_status",
+      "http": [
+        "PUT /armory/auth/v1/users/{id}/status"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.set_user_status"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/sign_in",
+      "http": [
+        "POST /armory/auth/v1/sessions"
+      ],
+      "access": "public",
+      "credential": "none",
+      "requirement": "auth.sign_in",
+      "renamedFrom": "/armory.auth.v1.Authing/login"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/simulate_policy",
+      "http": [
+        "POST /armory/auth/v1/policies:simulate"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.simulate_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/submit_work_item",
+      "http": [
+        "POST /armory/auth/v1/work_items:submit"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:workbench/submit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/switch_company",
+      "http": [
+        "POST /armory/auth/v1/sessions:switch_company"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.switch_company"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_binding",
+      "http": [
+        "PUT /armory/auth/v1/bindings/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.update_binding"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_group",
+      "http": [
+        "PUT /armory/auth/v1/groups/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.update_group"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_policy",
+      "http": [
+        "PUT /armory/auth/v1/policies/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.update_policy"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_resource",
+      "http": [
+        "PUT /armory/auth/v1/resources/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.update_resource"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_role",
+      "http": [
+        "PUT /armory/auth/v1/roles/{id}"
+      ],
+      "access": "admin",
+      "credential": "session",
+      "requirement": "auth.update_role"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/update_user",
+      "http": [
+        "PUT /armory/auth/v1/domains/{domain}/users/{id}",
+        "PUT /armory/auth/v1/users/{id}"
+      ],
+      "access": "delegated",
+      "credential": "session",
+      "requirement": "auth.update_user"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/verify_authentication",
+      "http": [
+        "POST /armory/auth/v1/authentication:verify"
+      ],
+      "access": "flow",
+      "credential": "challenge",
+      "requirement": "auth.verify_authentication"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/verify_step_up",
+      "http": [
+        "POST /armory/auth/v1/authentication:verify_step_up"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.verify_step_up"
+    }
+  ]
+}

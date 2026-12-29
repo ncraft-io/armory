@@ -2,7 +2,9 @@ package handlers
 
 import (
 	kitprometheus "github.com/go-kit/kit/metrics/prometheus"
-	"github.com/go-kit/kit/tracing/opentracing"
+	"github.com/ncraft-io/ncraft/go/pkg/gokit/credential"
+
+	"github.com/ncraft-io/armory/service-go/pkg/authing"
 	"github.com/ncraft-io/ncraft/go/pkg/gokit/middleware"
 	stdopentracing "github.com/opentracing/opentracing-go"
 
@@ -60,36 +62,33 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 
 	{ // get_file
 		if tracer != nil {
-			in.GetFileEndpoint = opentracing.TraceServer(tracer, "get_file")(in.GetFileEndpoint)
+			in.GetFileEndpoint = middleware.TraceServer(tracer, "get_file")(in.GetFileEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.GetFileEndpoint = middleware.Instrumenting(latency.With("method", "get_file"), count.With("method", "get_file"))(in.GetFileEndpoint)
 		}
-		//in.GetFileEndpoint = middleware.NewJWT()(in.GetFileEndpoint)
 		//if validator != nil {
 		//	in.GetFileEndpoint = validator.Validate()(in.GetFileEndpoint)
 		//}
 	}
 	{ // create_file
 		if tracer != nil {
-			in.CreateFileEndpoint = opentracing.TraceServer(tracer, "create_file")(in.CreateFileEndpoint)
+			in.CreateFileEndpoint = middleware.TraceServer(tracer, "create_file")(in.CreateFileEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.CreateFileEndpoint = middleware.Instrumenting(latency.With("method", "create_file"), count.With("method", "create_file"))(in.CreateFileEndpoint)
 		}
-		in.CreateFileEndpoint = middleware.NewJWT()(in.CreateFileEndpoint)
 		//if validator != nil {
 		//	in.CreateFileEndpoint = validator.Validate()(in.CreateFileEndpoint)
 		//}
 	}
 	{ // batch_create_file
 		if tracer != nil {
-			in.BatchCreateFileEndpoint = opentracing.TraceServer(tracer, "batch_create_file")(in.BatchCreateFileEndpoint)
+			in.BatchCreateFileEndpoint = middleware.TraceServer(tracer, "batch_create_file")(in.BatchCreateFileEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchCreateFileEndpoint = middleware.Instrumenting(latency.With("method", "batch_create_file"), count.With("method", "batch_create_file"))(in.BatchCreateFileEndpoint)
 		}
-		in.BatchCreateFileEndpoint = middleware.NewJWT()(in.BatchCreateFileEndpoint)
 		//if validator != nil {
 		//	in.BatchCreateFileEndpoint = validator.Validate()(in.BatchCreateFileEndpoint)
 		//}
@@ -101,4 +100,12 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 func WrapService(in pb.FileServer, options map[string]interface{}) pb.FileServer {
 	_ = options
 	return in
+}
+
+func (s *fileServer) IAM(options map[string]interface{}) (*credential.Enforcement, error) {
+	m, err := authing.FromOptions(options)
+	if err != nil {
+		return nil, err
+	}
+	return s.recordEnforcement(m)
 }

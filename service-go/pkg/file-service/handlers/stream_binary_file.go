@@ -53,7 +53,7 @@ func (f *StreamBinaryFile) WriteHttpResponse(ctx context.Context, w http.Respons
 	// ServeContent owns the response status, including 304/416. Once it starts
 	// writing, a transport failure must not append a JSON error to the file.
 	if err := errors.Join(input.err, output.err); err != nil {
-		logs.Warnw("file download interrupted", "file", f.Name, "error", err)
+		logs.Warnw("file download interrupted")
 	}
 	return nil
 }

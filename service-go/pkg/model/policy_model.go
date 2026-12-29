@@ -66,9 +66,12 @@ func (m *Policy) Delete(ctx context.Context, id string) (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
-// Update writes non-key fields, not including zero values, without inserting
-// a missing record or changing its primary key.
+// Update writes non-zero non-key fields. Explicitly selected columns can be
+// set to zero. Use UpdateAll to replace every non-key field.
 func (m *Policy) Update(ctx context.Context, value *entity.Policy, columns ...string) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Policy: nil record")
+	}
 	return m.update(m.DB.WithContext(ctx), value, m.keyColumn, value.Id, columns...)
 }
 
@@ -92,9 +95,12 @@ func (m *Policy) update(tx *gorm.DB, value *entity.Policy, keyColumn string, key
 	return result.RowsAffected, result.Error
 }
 
-// Update writes all non-key fields, including zero values, without inserting
+// UpdateAll writes all non-key fields, including zero values, without inserting
 // a missing record or changing its primary key.
 func (m *Policy) UpdateAll(ctx context.Context, value *entity.Policy) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Policy: nil record")
+	}
 	return m.updateAll(m.DB.WithContext(ctx), value, m.keyColumn, value.Id)
 }
 
@@ -120,7 +126,7 @@ func (m *Policy) List(ctx context.Context, q *query.Query) ([]*entity.Policy, er
 			return nil, err
 		}
 		tx = q.Apply(tx, query.Fields{
-			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "effect": {Type: query.FieldTypeJSON, Repeated: false}, "subjects": {Type: query.FieldTypeJSON, Repeated: true}, "permissions": {Type: query.FieldTypeJSON, Repeated: true}, "conditions": {Type: query.FieldTypeJSON, Repeated: true}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false},
+			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "effect": {Type: query.FieldTypeJSON, Repeated: false}, "subjects": {Type: query.FieldTypeJSON, Repeated: true}, "permissions": {Type: query.FieldTypeJSON, Repeated: true}, "conditions": {Type: query.FieldTypeJSON, Repeated: true}, "revision": {Type: query.FieldTypeInteger, Repeated: false}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false}, "disabled": {Type: query.FieldTypeBool, Repeated: false},
 		})
 	}
 	if err := tx.Find(&values).Error; err != nil {
@@ -177,6 +183,9 @@ func (m *Policy) BatchUpdate(ctx context.Context, values []*entity.Policy, colum
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Policy: nil record")
+			}
 			count, err := m.update(tx, value, m.keyColumn, value.Id, columns...)
 			if err != nil {
 				return err
@@ -198,6 +207,9 @@ func (m *Policy) BatchUpdateAll(ctx context.Context, values []*entity.Policy) (i
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Policy: nil record")
+			}
 			count, err := m.updateAll(tx, value, m.keyColumn, value.Id)
 			if err != nil {
 				return err

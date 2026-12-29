@@ -1,0 +1,10 @@
+# Replace the whole file section in a dedicated deployment.
+# Keep the object directory private, read-only and separate from legacy stores.
+file:
+  provider: records
+  records:
+    domain: d
+    application: case
+    environment: test
+    audience: archive
+    root: /srv/record-archive/objects

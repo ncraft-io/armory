@@ -6,7 +6,18 @@ import (
 	"github.com/ncraft-io/ncraft/go/pkg/ncraft/storage"
 )
 
+// RecordConfig pins this read-only file server to one application deployment.
+// Its object root must be private and separate from any legacy store.
+type RecordConfig struct {
+	Domain      string `json:"domain"`
+	Application string `json:"application"`
+	Environment string `json:"environment"`
+	Audience    string `json:"audience"`
+	Root        string `json:"root"`
+}
+
 type Config struct {
+	Records              *RecordConfig         `json:"records"`
 	RootUrl              string                `json:"rootUrl"`
 	Provider             string                `json:"provider"`
 	StaticProviderConfig *StaticProviderConfig `json:"staticProvider"`

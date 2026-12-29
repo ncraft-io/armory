@@ -1,8 +1,13 @@
 package handlers
 
 import (
+	"slices"
+
 	kitprometheus "github.com/go-kit/kit/metrics/prometheus"
-	"github.com/go-kit/kit/tracing/opentracing"
+	"github.com/ncraft-io/ncraft/go/pkg/gokit/credential"
+	"github.com/ncraft-io/ncraft/go/pkg/gokit/scope"
+
+	"github.com/ncraft-io/armory/service-go/pkg/authing"
 	"github.com/ncraft-io/ncraft/go/pkg/gokit/middleware"
 	stdopentracing "github.com/opentracing/opentracing-go"
 
@@ -64,7 +69,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 
 	{ // create_table
 		if tracer != nil {
-			in.CreateTableEndpoint = opentracing.TraceServer(tracer, "create_table")(in.CreateTableEndpoint)
+			in.CreateTableEndpoint = middleware.TraceServer(tracer, "create_table")(in.CreateTableEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.CreateTableEndpoint = middleware.Instrumenting(latency.With("method", "create_table"), count.With("method", "create_table"))(in.CreateTableEndpoint)
@@ -75,7 +80,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // update_table
 		if tracer != nil {
-			in.UpdateTableEndpoint = opentracing.TraceServer(tracer, "update_table")(in.UpdateTableEndpoint)
+			in.UpdateTableEndpoint = middleware.TraceServer(tracer, "update_table")(in.UpdateTableEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.UpdateTableEndpoint = middleware.Instrumenting(latency.With("method", "update_table"), count.With("method", "update_table"))(in.UpdateTableEndpoint)
@@ -86,7 +91,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // get_table
 		if tracer != nil {
-			in.GetTableEndpoint = opentracing.TraceServer(tracer, "get_table")(in.GetTableEndpoint)
+			in.GetTableEndpoint = middleware.TraceServer(tracer, "get_table")(in.GetTableEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.GetTableEndpoint = middleware.Instrumenting(latency.With("method", "get_table"), count.With("method", "get_table"))(in.GetTableEndpoint)
@@ -97,7 +102,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // list_tables
 		if tracer != nil {
-			in.ListTablesEndpoint = opentracing.TraceServer(tracer, "list_tables")(in.ListTablesEndpoint)
+			in.ListTablesEndpoint = middleware.TraceServer(tracer, "list_tables")(in.ListTablesEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.ListTablesEndpoint = middleware.Instrumenting(latency.With("method", "list_tables"), count.With("method", "list_tables"))(in.ListTablesEndpoint)
@@ -108,7 +113,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // delete_table
 		if tracer != nil {
-			in.DeleteTableEndpoint = opentracing.TraceServer(tracer, "delete_table")(in.DeleteTableEndpoint)
+			in.DeleteTableEndpoint = middleware.TraceServer(tracer, "delete_table")(in.DeleteTableEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.DeleteTableEndpoint = middleware.Instrumenting(latency.With("method", "delete_table"), count.With("method", "delete_table"))(in.DeleteTableEndpoint)
@@ -119,7 +124,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // sync_table
 		if tracer != nil {
-			in.SyncTableEndpoint = opentracing.TraceServer(tracer, "sync_table")(in.SyncTableEndpoint)
+			in.SyncTableEndpoint = middleware.TraceServer(tracer, "sync_table")(in.SyncTableEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.SyncTableEndpoint = middleware.Instrumenting(latency.With("method", "sync_table"), count.With("method", "sync_table"))(in.SyncTableEndpoint)
@@ -130,7 +135,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // create_column
 		if tracer != nil {
-			in.CreateColumnEndpoint = opentracing.TraceServer(tracer, "create_column")(in.CreateColumnEndpoint)
+			in.CreateColumnEndpoint = middleware.TraceServer(tracer, "create_column")(in.CreateColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.CreateColumnEndpoint = middleware.Instrumenting(latency.With("method", "create_column"), count.With("method", "create_column"))(in.CreateColumnEndpoint)
@@ -141,7 +146,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // update_column
 		if tracer != nil {
-			in.UpdateColumnEndpoint = opentracing.TraceServer(tracer, "update_column")(in.UpdateColumnEndpoint)
+			in.UpdateColumnEndpoint = middleware.TraceServer(tracer, "update_column")(in.UpdateColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.UpdateColumnEndpoint = middleware.Instrumenting(latency.With("method", "update_column"), count.With("method", "update_column"))(in.UpdateColumnEndpoint)
@@ -152,7 +157,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // get_column
 		if tracer != nil {
-			in.GetColumnEndpoint = opentracing.TraceServer(tracer, "get_column")(in.GetColumnEndpoint)
+			in.GetColumnEndpoint = middleware.TraceServer(tracer, "get_column")(in.GetColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.GetColumnEndpoint = middleware.Instrumenting(latency.With("method", "get_column"), count.With("method", "get_column"))(in.GetColumnEndpoint)
@@ -163,7 +168,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // delete_column
 		if tracer != nil {
-			in.DeleteColumnEndpoint = opentracing.TraceServer(tracer, "delete_column")(in.DeleteColumnEndpoint)
+			in.DeleteColumnEndpoint = middleware.TraceServer(tracer, "delete_column")(in.DeleteColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.DeleteColumnEndpoint = middleware.Instrumenting(latency.With("method", "delete_column"), count.With("method", "delete_column"))(in.DeleteColumnEndpoint)
@@ -174,7 +179,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // list_columns
 		if tracer != nil {
-			in.ListColumnsEndpoint = opentracing.TraceServer(tracer, "list_columns")(in.ListColumnsEndpoint)
+			in.ListColumnsEndpoint = middleware.TraceServer(tracer, "list_columns")(in.ListColumnsEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.ListColumnsEndpoint = middleware.Instrumenting(latency.With("method", "list_columns"), count.With("method", "list_columns"))(in.ListColumnsEndpoint)
@@ -185,7 +190,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_create_columns
 		if tracer != nil {
-			in.BatchCreateColumnsEndpoint = opentracing.TraceServer(tracer, "batch_create_columns")(in.BatchCreateColumnsEndpoint)
+			in.BatchCreateColumnsEndpoint = middleware.TraceServer(tracer, "batch_create_columns")(in.BatchCreateColumnsEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchCreateColumnsEndpoint = middleware.Instrumenting(latency.With("method", "batch_create_columns"), count.With("method", "batch_create_columns"))(in.BatchCreateColumnsEndpoint)
@@ -196,7 +201,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_update_column
 		if tracer != nil {
-			in.BatchUpdateColumnEndpoint = opentracing.TraceServer(tracer, "batch_update_column")(in.BatchUpdateColumnEndpoint)
+			in.BatchUpdateColumnEndpoint = middleware.TraceServer(tracer, "batch_update_column")(in.BatchUpdateColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchUpdateColumnEndpoint = middleware.Instrumenting(latency.With("method", "batch_update_column"), count.With("method", "batch_update_column"))(in.BatchUpdateColumnEndpoint)
@@ -207,7 +212,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_delete_column
 		if tracer != nil {
-			in.BatchDeleteColumnEndpoint = opentracing.TraceServer(tracer, "batch_delete_column")(in.BatchDeleteColumnEndpoint)
+			in.BatchDeleteColumnEndpoint = middleware.TraceServer(tracer, "batch_delete_column")(in.BatchDeleteColumnEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchDeleteColumnEndpoint = middleware.Instrumenting(latency.With("method", "batch_delete_column"), count.With("method", "batch_delete_column"))(in.BatchDeleteColumnEndpoint)
@@ -218,7 +223,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // create_row
 		if tracer != nil {
-			in.CreateRowEndpoint = opentracing.TraceServer(tracer, "create_row")(in.CreateRowEndpoint)
+			in.CreateRowEndpoint = middleware.TraceServer(tracer, "create_row")(in.CreateRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.CreateRowEndpoint = middleware.Instrumenting(latency.With("method", "create_row"), count.With("method", "create_row"))(in.CreateRowEndpoint)
@@ -229,7 +234,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // update_row
 		if tracer != nil {
-			in.UpdateRowEndpoint = opentracing.TraceServer(tracer, "update_row")(in.UpdateRowEndpoint)
+			in.UpdateRowEndpoint = middleware.TraceServer(tracer, "update_row")(in.UpdateRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.UpdateRowEndpoint = middleware.Instrumenting(latency.With("method", "update_row"), count.With("method", "update_row"))(in.UpdateRowEndpoint)
@@ -240,7 +245,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // get_row
 		if tracer != nil {
-			in.GetRowEndpoint = opentracing.TraceServer(tracer, "get_row")(in.GetRowEndpoint)
+			in.GetRowEndpoint = middleware.TraceServer(tracer, "get_row")(in.GetRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.GetRowEndpoint = middleware.Instrumenting(latency.With("method", "get_row"), count.With("method", "get_row"))(in.GetRowEndpoint)
@@ -251,7 +256,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // delete_row
 		if tracer != nil {
-			in.DeleteRowEndpoint = opentracing.TraceServer(tracer, "delete_row")(in.DeleteRowEndpoint)
+			in.DeleteRowEndpoint = middleware.TraceServer(tracer, "delete_row")(in.DeleteRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.DeleteRowEndpoint = middleware.Instrumenting(latency.With("method", "delete_row"), count.With("method", "delete_row"))(in.DeleteRowEndpoint)
@@ -262,7 +267,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // list_row
 		if tracer != nil {
-			in.ListRowEndpoint = opentracing.TraceServer(tracer, "list_row")(in.ListRowEndpoint)
+			in.ListRowEndpoint = middleware.TraceServer(tracer, "list_row")(in.ListRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.ListRowEndpoint = middleware.Instrumenting(latency.With("method", "list_row"), count.With("method", "list_row"))(in.ListRowEndpoint)
@@ -273,7 +278,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // export_row
 		if tracer != nil {
-			in.ExportRowEndpoint = opentracing.TraceServer(tracer, "export_row")(in.ExportRowEndpoint)
+			in.ExportRowEndpoint = middleware.TraceServer(tracer, "export_row")(in.ExportRowEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.ExportRowEndpoint = middleware.Instrumenting(latency.With("method", "export_row"), count.With("method", "export_row"))(in.ExportRowEndpoint)
@@ -284,7 +289,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_create_rows
 		if tracer != nil {
-			in.BatchCreateRowsEndpoint = opentracing.TraceServer(tracer, "batch_create_rows")(in.BatchCreateRowsEndpoint)
+			in.BatchCreateRowsEndpoint = middleware.TraceServer(tracer, "batch_create_rows")(in.BatchCreateRowsEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchCreateRowsEndpoint = middleware.Instrumenting(latency.With("method", "batch_create_rows"), count.With("method", "batch_create_rows"))(in.BatchCreateRowsEndpoint)
@@ -295,7 +300,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_update_rows
 		if tracer != nil {
-			in.BatchUpdateRowsEndpoint = opentracing.TraceServer(tracer, "batch_update_rows")(in.BatchUpdateRowsEndpoint)
+			in.BatchUpdateRowsEndpoint = middleware.TraceServer(tracer, "batch_update_rows")(in.BatchUpdateRowsEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchUpdateRowsEndpoint = middleware.Instrumenting(latency.With("method", "batch_update_rows"), count.With("method", "batch_update_rows"))(in.BatchUpdateRowsEndpoint)
@@ -306,7 +311,7 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 	}
 	{ // batch_delete_rows
 		if tracer != nil {
-			in.BatchDeleteRowsEndpoint = opentracing.TraceServer(tracer, "batch_delete_rows")(in.BatchDeleteRowsEndpoint)
+			in.BatchDeleteRowsEndpoint = middleware.TraceServer(tracer, "batch_delete_rows")(in.BatchDeleteRowsEndpoint)
 		}
 		if count != nil && latency != nil {
 			in.BatchDeleteRowsEndpoint = middleware.Instrumenting(latency.With("method", "batch_delete_rows"), count.With("method", "batch_delete_rows"))(in.BatchDeleteRowsEndpoint)
@@ -321,4 +326,45 @@ func WrapEndpoints(in svc.Endpoints, options map[string]interface{}) svc.Endpoin
 
 func WrapService(in pb.UnitableServer, options map[string]interface{}) pb.UnitableServer {
 	return in
+}
+
+func (s unitableServer) IAM(options map[string]interface{}) (*credential.Enforcement, error) {
+	m, err := authing.FromOptions(options)
+	if err != nil {
+		return nil, err
+	}
+	rules, err := m.Enforcement(authorizeOperation)
+	if err != nil {
+		return nil, err
+	}
+	attachReadScope(rules)
+	check := rules.Check
+	rules.Check = func(method credential.Method) error {
+		if method.Access == "resolver" && !validResolver(method.Requirement) {
+			return core.NewInvalidArgumentError("unsupported resource resolver")
+		}
+		mapping, capabilities, declared := svc.IAMDataRequirements(method.Name)
+		expected := map[string][]string{
+			"get_row":           {"count", "fields", "filter", "mask", "rows", "sort"},
+			"batch_get_row":     {"count", "fields", "filter", "mask", "rows", "sort"},
+			"list_row":          {"count", "fields", "filter", "mask", "query", "relation", "rows", "sort"},
+			"run_db_query":      {"count", "fields", "filter", "mask", "query", "relation", "rows", "sort"},
+			"export_row":        {"count", "export", "fields", "filter", "mask", "rows", "sort"},
+			"get_row_stat":      {"aggregate", "count", "fields", "filter", "rows"},
+			"create_row":        {"create", "fields", "mask", "rows"},
+			"batch_create_rows": {"create", "fields", "mask", "rows"},
+			"update_row":        {"fields", "mask", "rows", "update"},
+			"batch_update_rows": {"fields", "mask", "rows", "update"},
+		}[method.Name]
+		required := "unitable.columns.v2"
+		if method.Name == "get_row" || method.Name == "batch_get_row" {
+			required = "unitable.columns.v1"
+		}
+		supported := append(scope.Capabilities(), "query", "relation")
+		if declared != (expected != nil) || declared && (mapping != required || !slices.Equal(capabilities, expected) || slices.ContainsFunc(capabilities, func(k string) bool { return !slices.Contains(supported, k) })) {
+			return core.NewInvalidArgumentError("unsupported Unitable IAM capability")
+		}
+		return check(method)
+	}
+	return rules, nil
 }

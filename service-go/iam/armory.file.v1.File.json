@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "service": "armory.file.v1.File",
+  "methods": [
+    {
+      "rpc": "/armory.file.v1.File/batch_create_file",
+      "http": [
+        "POST /armory/file/v1/files:batch"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:files/write"
+    },
+    {
+      "rpc": "/armory.file.v1.File/create_file",
+      "http": [
+        "POST /armory/file/v1/files"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:files/write"
+    },
+    {
+      "rpc": "/armory.file.v1.File/download_file",
+      "http": [
+        "GET /armory/file/v1/records/{record_id}/versions/{version}/download",
+        "HEAD /armory/file/v1/records/{record_id}/versions/{version}/download"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "file.download"
+    },
+    {
+      "rpc": "/armory.file.v1.File/get_file",
+      "http": [
+        "GET /armory/file/v1/files/{name:.+}",
+        "HEAD /armory/file/v1/files/{name:.+}"
+      ],
+      "access": "resource",
+      "credential": "session",
+      "requirement": "system:files/read"
+    },
+    {
+      "rpc": "/armory.file.v1.File/preview_file",
+      "http": [
+        "GET /armory/file/v1/records/{record_id}/versions/{version}/preview",
+        "HEAD /armory/file/v1/records/{record_id}/versions/{version}/preview"
+      ],
+      "access": "resolver",
+      "credential": "session",
+      "requirement": "file.preview"
+    }
+  ]
+}

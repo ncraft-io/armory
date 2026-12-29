@@ -23,7 +23,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	path := filepath.Join(dir, "config.json")
-	body := fmt.Sprintf(`{"db":{"driver":"sqlite","dsn":%q},"dataDB":{"default":"test","dbs":{"test":{"driver":"sqlite","dsn":%q},"other":{"driver":"sqlite","dsn":%q}}}}`, filepath.Join(dir, "meta.db"), filepath.Join(dir, "data.db"), filepath.Join(dir, "other.db"))
+	body := fmt.Sprintf(`{"db":{"driver":"sqlite","dsn":%q},"dataDB":{"default":"test","dbs":{"test":{"driver":"sqlite","dsn":%q},"other":{"driver":"sqlite","dsn":%q}}}}`, filepath.Join(dir, "meta.db")+"?_pragma=busy_timeout(5000)", filepath.Join(dir, "data.db")+"?_pragma=busy_timeout(5000)", filepath.Join(dir, "other.db")+"?_pragma=busy_timeout(5000)")
 	if err := os.WriteFile(path, []byte(body), 0600); err != nil {
 		panic(err)
 	}

@@ -26,6 +26,9 @@ func (s unitableServer) GetRowStat(ctx context.Context, in *pb.GetRowStatRequest
 	if err != nil {
 		return nil, err
 	}
+	if approved := restrictedRead(ctx); approved != nil {
+		return s.statScoped(ctx, approved, in, table)
+	}
 	columns := table.ColumnIndex()
 	plans := map[string]*statPlan{}
 	expressions := in.Stats

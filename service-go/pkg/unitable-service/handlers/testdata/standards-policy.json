@@ -1,0 +1,42 @@
+{
+  "policyId": "standards",
+  "domain": "d",
+  "application": "docs",
+  "environment": "prod",
+  "resource": "table:test.scope_e2e",
+  "mapping": "unitable.columns.v1",
+  "columns": [
+    {"key": "id", "valueType": "string"},
+    {"key": "company_id", "valueType": "string"},
+    {"key": "project_id", "valueType": "string"},
+    {"key": "applicable_disciplines", "valueType": "string", "many": true},
+    {"key": "model_allowed", "valueType": "boolean"},
+    {"key": "title", "valueType": "string"},
+    {"key": "department_id", "valueType": "string"},
+    {"key": "phone", "valueType": "string"}
+  ],
+  "rules": [
+    {
+      "policyId": "lookup",
+      "read": ["id", "title"],
+      "filterFields": ["title"],
+      "sortFields": ["title"],
+      "when": {
+        "op": "and",
+        "args": [
+          {"op": "intersects", "left": {"key": "subject.disciplines"}, "right": {"key": "applicable_disciplines"}},
+          {"op": "contains", "left": {"key": "subject.project_ids"}, "right": {"constant": {"valueType": "string", "many": true, "values": ["P", "P"]}}}
+        ]
+      }
+    },
+    {
+      "policyId": "lookup",
+      "read": ["phone"],
+      "when": {"op": "contains", "left": {"key": "subject.department_ids"}, "right": {"key": "department_id"}}
+    },
+    {
+      "deny": true,
+      "when": {"op": "eq", "left": {"key": "id"}, "right": {"constant": {"valueType": "string", "values": ["8"]}}}
+    }
+  ]
+}

@@ -27,6 +27,7 @@ import (
 
 var (
 	_ = file.BinaryFile{}
+	_ = file.RecordContent{}
 )
 
 // MakeGRPCServer makes a set of endpoints available as a gRPC FileServer.
@@ -38,7 +39,16 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 
 	addTracerOption := func(methodName string) []grpctransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, methodName, logger)))
+			trace := opentracing.GRPCToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, grpctransport.ServerBefore(func(ctx context.Context, md metadata.MD) context.Context {
+				safe := metadata.MD{}
+				for _, key := range []string{"traceparent", "tracestate", "uber-trace-id", "b3", "x-b3-traceid", "x-b3-spanid", "x-b3-sampled"} {
+					if v := md.Get(key); len(v) == 1 {
+						safe.Set(key, v[0])
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -67,6 +77,20 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 			addTracerOption("batch_create_file")...,
 		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "batch_create_file", logger)))...,
 		),
+		previewFile: grpctransport.NewServer(
+			endpoints.PreviewFileEndpoint,
+			DecodeGRPCPreviewFileRequest,
+			EncodeGRPCPreviewFileResponse,
+			addTracerOption("preview_file")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_file", logger)))...,
+		),
+		downloadFile: grpctransport.NewServer(
+			endpoints.DownloadFileEndpoint,
+			DecodeGRPCDownloadFileRequest,
+			EncodeGRPCDownloadFileResponse,
+			addTracerOption("download_file")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "download_file", logger)))...,
+		),
 	}
 }
 
@@ -77,6 +101,8 @@ type grpcServer struct {
 	getFile         grpctransport.Handler
 	createFile      grpctransport.Handler
 	batchCreateFile grpctransport.Handler
+	previewFile     grpctransport.Handler
+	downloadFile    grpctransport.Handler
 }
 
 // Methods for grpcServer to implement FileServer interface
@@ -105,6 +131,22 @@ func (s *grpcServer) BatchCreateFile(ctx context.Context, req *pb.BatchCreateFil
 	return rep.(*pb.BatchCreateFileResponse), nil
 }
 
+func (s *grpcServer) PreviewFile(ctx context.Context, req *pb.PreviewFileRequest) (*file.RecordContent, error) {
+	_, rep, err := s.previewFile.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*file.RecordContent), nil
+}
+
+func (s *grpcServer) DownloadFile(ctx context.Context, req *pb.DownloadFileRequest) (*file.RecordContent, error) {
+	_, rep, err := s.downloadFile.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*file.RecordContent), nil
+}
+
 // Server Decode
 
 // DecodeGRPCGetFileRequest is a transport/grpc.DecodeRequestFunc that converts a
@@ -125,6 +167,20 @@ func DecodeGRPCCreateFileRequest(_ context.Context, grpcReq interface{}) (interf
 // gRPC BatchCreateFile request to a user-domain BatchCreateFile request. Primarily useful in a server.
 func DecodeGRPCBatchCreateFileRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
 	req := grpcReq.(*pb.BatchCreateFileRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewFileRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewFile request to a user-domain PreviewFile request. Primarily useful in a server.
+func DecodeGRPCPreviewFileRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewFileRequest)
+	return req, nil
+}
+
+// DecodeGRPCDownloadFileRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DownloadFile request to a user-domain DownloadFile request. Primarily useful in a server.
+func DecodeGRPCDownloadFileRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DownloadFileRequest)
 	return req, nil
 }
 
@@ -151,11 +207,25 @@ func EncodeGRPCBatchCreateFileResponse(_ context.Context, response interface{}) 
 	return resp, nil
 }
 
+// EncodeGRPCPreviewFileResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewFile response to a gRPC PreviewFile reply. Primarily useful in a server.
+func EncodeGRPCPreviewFileResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*file.RecordContent)
+	return resp, nil
+}
+
+// EncodeGRPCDownloadFileResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DownloadFile response to a gRPC DownloadFile reply. Primarily useful in a server.
+func EncodeGRPCDownloadFileResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*file.RecordContent)
+	return resp, nil
+}
+
 // Helpers
 
 func metadataToContext(ctx context.Context, md metadata.MD) context.Context {
 	for k, v := range md {
-		if v != nil {
+		if len(v) > 0 {
 			// The key is added both in metadata format (k) which is all lower
 			// and the http.CanonicalHeaderKey of the key so that it can be
 			// accessed in either format

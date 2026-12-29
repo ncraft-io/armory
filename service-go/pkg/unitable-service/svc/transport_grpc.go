@@ -45,7 +45,16 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 
 	addTracerOption := func(methodName string) []grpctransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, methodName, logger)))
+			trace := opentracing.GRPCToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, grpctransport.ServerBefore(func(ctx context.Context, md metadata.MD) context.Context {
+				safe := metadata.MD{}
+				for _, key := range []string{"traceparent", "tracestate", "uber-trace-id", "b3", "x-b3-traceid", "x-b3-spanid", "x-b3-sampled"} {
+					if v := md.Get(key); len(v) == 1 {
+						safe.Set(key, v[0])
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -1032,7 +1041,7 @@ func EncodeGRPCRunDbQueryResponse(_ context.Context, response interface{}) (inte
 
 func metadataToContext(ctx context.Context, md metadata.MD) context.Context {
 	for k, v := range md {
-		if v != nil {
+		if len(v) > 0 {
 			// The key is added both in metadata format (k) which is all lower
 			// and the http.CanonicalHeaderKey of the key so that it can be
 			// accessed in either format

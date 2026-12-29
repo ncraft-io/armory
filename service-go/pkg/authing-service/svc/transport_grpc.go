@@ -29,9 +29,78 @@ import (
 var (
 	_ = auth.User{}
 	_ = core.Null{}
+	_ = auth.ActivateAccountInput{}
 	_ = auth.LogonUser{}
 	_ = core.Ordering{}
 	_ = core.FieldMask{}
+	_ = auth.ChangePasswordInput{}
+	_ = auth.SignInInput{}
+	_ = auth.AccessDecision{}
+	_ = auth.Role{}
+	_ = auth.Policy{}
+	_ = auth.Binding{}
+	_ = auth.Resource{}
+	_ = auth.Group{}
+	_ = auth.IdentityDomain{}
+	_ = auth.OrgUnit{}
+	_ = auth.Employee{}
+	_ = auth.Position{}
+	_ = auth.Assignment{}
+	_ = auth.Application{}
+	_ = auth.Admission{}
+	_ = auth.Delegation{}
+	_ = auth.AttributeDefinition{}
+	_ = auth.DirectorySnapshot{}
+	_ = auth.DirectoryScope{}
+	_ = auth.ScopePreview{}
+	_ = auth.CompanyExit{}
+	_ = auth.ImportBatch{}
+	_ = auth.ImportReport{}
+	_ = auth.ApplicationEntry{}
+	_ = auth.BeginAuthenticationInput{}
+	_ = auth.AuthenticationStep{}
+	_ = auth.VerifyAuthenticationInput{}
+	_ = auth.CompleteAuthenticationInput{}
+	_ = auth.CancelAuthenticationInput{}
+	_ = auth.SessionDirectory{}
+	_ = auth.RevokeSessionInput{}
+	_ = auth.WorkItemInput{}
+	_ = auth.WorkItem{}
+	_ = auth.StepUpTarget{}
+	_ = auth.StepUpChallenge{}
+	_ = auth.StepUpInput{}
+	_ = auth.StepUpProof{}
+	_ = auth.AgentAccessInput{}
+	_ = auth.AgentDirectory{}
+	_ = auth.IssueAgentInput{}
+	_ = auth.IssuedAgent{}
+	_ = auth.RevokeAgentInput{}
+	_ = auth.ProbeAgentInput{}
+	_ = auth.AgentProbe{}
+	_ = auth.DataPolicyDraft{}
+	_ = auth.DataPolicyState{}
+	_ = auth.DataPolicyTarget{}
+	_ = auth.DataPreviewInput{}
+	_ = auth.DataPreview{}
+	_ = auth.KnowledgeRequest{}
+	_ = auth.KnowledgeGrant{}
+	_ = auth.VerificationCodeInput{}
+	_ = auth.SecurityFactorInput{}
+	_ = auth.RecoveryCodesInput{}
+	_ = auth.RecoveryCodes{}
+	_ = auth.RecoveryApproval{}
+	_ = auth.DirectoryMoment{}
+	_ = auth.DirectoryChange{}
+	_ = auth.DirectoryChangeResult{}
+	_ = auth.CatalogInspection{}
+	_ = auth.CatalogImpact{}
+	_ = auth.PolicyChange{}
+	_ = auth.PolicySimulation{}
+	_ = auth.AuditQuery{}
+	_ = auth.AuditPage{}
+	_ = auth.AuditCleanup{}
+	_ = auth.SecurityResult{}
+	_ = auth.AgentBatch{}
 )
 
 // MakeGRPCServer makes a set of endpoints available as a gRPC AuthingServer.
@@ -43,7 +112,16 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 
 	addTracerOption := func(methodName string) []grpctransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, methodName, logger)))
+			trace := opentracing.GRPCToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, grpctransport.ServerBefore(func(ctx context.Context, md metadata.MD) context.Context {
+				safe := metadata.MD{}
+				for _, key := range []string{"traceparent", "tracestate", "uber-trace-id", "b3", "x-b3-traceid", "x-b3-spanid", "x-b3-sampled"} {
+					if v := md.Get(key); len(v) == 1 {
+						safe.Set(key, v[0])
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -72,12 +150,12 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 			addTracerOption("update_user")...,
 		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_user", logger)))...,
 		),
-		activeUser: grpctransport.NewServer(
-			endpoints.ActiveUserEndpoint,
-			DecodeGRPCActiveUserRequest,
-			EncodeGRPCActiveUserResponse,
-			addTracerOption("active_user")...,
-		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "active_user", logger)))...,
+		activateAccount: grpctransport.NewServer(
+			endpoints.ActivateAccountEndpoint,
+			DecodeGRPCActivateAccountRequest,
+			EncodeGRPCActivateAccountResponse,
+			addTracerOption("activate_account")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "activate_account", logger)))...,
 		),
 		getUser: grpctransport.NewServer(
 			endpoints.GetUserEndpoint,
@@ -100,19 +178,19 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 			addTracerOption("delete_user")...,
 		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_user", logger)))...,
 		),
-		updatePassword: grpctransport.NewServer(
-			endpoints.UpdatePasswordEndpoint,
-			DecodeGRPCUpdatePasswordRequest,
-			EncodeGRPCUpdatePasswordResponse,
-			addTracerOption("update_password")...,
-		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_password", logger)))...,
+		changePassword: grpctransport.NewServer(
+			endpoints.ChangePasswordEndpoint,
+			DecodeGRPCChangePasswordRequest,
+			EncodeGRPCChangePasswordResponse,
+			addTracerOption("change_password")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "change_password", logger)))...,
 		),
-		login: grpctransport.NewServer(
-			endpoints.LoginEndpoint,
-			DecodeGRPCLoginRequest,
-			EncodeGRPCLoginResponse,
-			addTracerOption("login")...,
-		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "login", logger)))...,
+		signIn: grpctransport.NewServer(
+			endpoints.SignInEndpoint,
+			DecodeGRPCSignInRequest,
+			EncodeGRPCSignInResponse,
+			addTracerOption("sign_in")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "sign_in", logger)))...,
 		),
 		logout: grpctransport.NewServer(
 			endpoints.LogoutEndpoint,
@@ -121,6 +199,643 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 			addTracerOption("logout")...,
 		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "logout", logger)))...,
 		),
+		setUserStatus: grpctransport.NewServer(
+			endpoints.SetUserStatusEndpoint,
+			DecodeGRPCSetUserStatusRequest,
+			EncodeGRPCSetUserStatusResponse,
+			addTracerOption("set_user_status")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "set_user_status", logger)))...,
+		),
+		refreshSession: grpctransport.NewServer(
+			endpoints.RefreshSessionEndpoint,
+			DecodeGRPCRefreshSessionRequest,
+			EncodeGRPCRefreshSessionResponse,
+			addTracerOption("refresh_session")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "refresh_session", logger)))...,
+		),
+		getCurrentUser: grpctransport.NewServer(
+			endpoints.GetCurrentUserEndpoint,
+			DecodeGRPCGetCurrentUserRequest,
+			EncodeGRPCGetCurrentUserResponse,
+			addTracerOption("get_current_user")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_current_user", logger)))...,
+		),
+		checkAccess: grpctransport.NewServer(
+			endpoints.CheckAccessEndpoint,
+			DecodeGRPCCheckAccessRequest,
+			EncodeGRPCCheckAccessResponse,
+			addTracerOption("check_access")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "check_access", logger)))...,
+		),
+		createRole: grpctransport.NewServer(
+			endpoints.CreateRoleEndpoint,
+			DecodeGRPCCreateRoleRequest,
+			EncodeGRPCCreateRoleResponse,
+			addTracerOption("create_role")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "create_role", logger)))...,
+		),
+		updateRole: grpctransport.NewServer(
+			endpoints.UpdateRoleEndpoint,
+			DecodeGRPCUpdateRoleRequest,
+			EncodeGRPCUpdateRoleResponse,
+			addTracerOption("update_role")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_role", logger)))...,
+		),
+		getRole: grpctransport.NewServer(
+			endpoints.GetRoleEndpoint,
+			DecodeGRPCGetRoleRequest,
+			EncodeGRPCGetRoleResponse,
+			addTracerOption("get_role")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_role", logger)))...,
+		),
+		listRoles: grpctransport.NewServer(
+			endpoints.ListRolesEndpoint,
+			DecodeGRPCListRolesRequest,
+			EncodeGRPCListRolesResponse,
+			addTracerOption("list_roles")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_roles", logger)))...,
+		),
+		deleteRole: grpctransport.NewServer(
+			endpoints.DeleteRoleEndpoint,
+			DecodeGRPCDeleteRoleRequest,
+			EncodeGRPCDeleteRoleResponse,
+			addTracerOption("delete_role")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_role", logger)))...,
+		),
+		createPolicy: grpctransport.NewServer(
+			endpoints.CreatePolicyEndpoint,
+			DecodeGRPCCreatePolicyRequest,
+			EncodeGRPCCreatePolicyResponse,
+			addTracerOption("create_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "create_policy", logger)))...,
+		),
+		updatePolicy: grpctransport.NewServer(
+			endpoints.UpdatePolicyEndpoint,
+			DecodeGRPCUpdatePolicyRequest,
+			EncodeGRPCUpdatePolicyResponse,
+			addTracerOption("update_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_policy", logger)))...,
+		),
+		getPolicy: grpctransport.NewServer(
+			endpoints.GetPolicyEndpoint,
+			DecodeGRPCGetPolicyRequest,
+			EncodeGRPCGetPolicyResponse,
+			addTracerOption("get_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_policy", logger)))...,
+		),
+		listPolicies: grpctransport.NewServer(
+			endpoints.ListPoliciesEndpoint,
+			DecodeGRPCListPoliciesRequest,
+			EncodeGRPCListPoliciesResponse,
+			addTracerOption("list_policies")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_policies", logger)))...,
+		),
+		deletePolicy: grpctransport.NewServer(
+			endpoints.DeletePolicyEndpoint,
+			DecodeGRPCDeletePolicyRequest,
+			EncodeGRPCDeletePolicyResponse,
+			addTracerOption("delete_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_policy", logger)))...,
+		),
+		createBinding: grpctransport.NewServer(
+			endpoints.CreateBindingEndpoint,
+			DecodeGRPCCreateBindingRequest,
+			EncodeGRPCCreateBindingResponse,
+			addTracerOption("create_binding")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "create_binding", logger)))...,
+		),
+		updateBinding: grpctransport.NewServer(
+			endpoints.UpdateBindingEndpoint,
+			DecodeGRPCUpdateBindingRequest,
+			EncodeGRPCUpdateBindingResponse,
+			addTracerOption("update_binding")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_binding", logger)))...,
+		),
+		getBinding: grpctransport.NewServer(
+			endpoints.GetBindingEndpoint,
+			DecodeGRPCGetBindingRequest,
+			EncodeGRPCGetBindingResponse,
+			addTracerOption("get_binding")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_binding", logger)))...,
+		),
+		listBindings: grpctransport.NewServer(
+			endpoints.ListBindingsEndpoint,
+			DecodeGRPCListBindingsRequest,
+			EncodeGRPCListBindingsResponse,
+			addTracerOption("list_bindings")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_bindings", logger)))...,
+		),
+		deleteBinding: grpctransport.NewServer(
+			endpoints.DeleteBindingEndpoint,
+			DecodeGRPCDeleteBindingRequest,
+			EncodeGRPCDeleteBindingResponse,
+			addTracerOption("delete_binding")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_binding", logger)))...,
+		),
+		createResource: grpctransport.NewServer(
+			endpoints.CreateResourceEndpoint,
+			DecodeGRPCCreateResourceRequest,
+			EncodeGRPCCreateResourceResponse,
+			addTracerOption("create_resource")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "create_resource", logger)))...,
+		),
+		updateResource: grpctransport.NewServer(
+			endpoints.UpdateResourceEndpoint,
+			DecodeGRPCUpdateResourceRequest,
+			EncodeGRPCUpdateResourceResponse,
+			addTracerOption("update_resource")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_resource", logger)))...,
+		),
+		getResource: grpctransport.NewServer(
+			endpoints.GetResourceEndpoint,
+			DecodeGRPCGetResourceRequest,
+			EncodeGRPCGetResourceResponse,
+			addTracerOption("get_resource")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_resource", logger)))...,
+		),
+		listResources: grpctransport.NewServer(
+			endpoints.ListResourcesEndpoint,
+			DecodeGRPCListResourcesRequest,
+			EncodeGRPCListResourcesResponse,
+			addTracerOption("list_resources")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_resources", logger)))...,
+		),
+		deleteResource: grpctransport.NewServer(
+			endpoints.DeleteResourceEndpoint,
+			DecodeGRPCDeleteResourceRequest,
+			EncodeGRPCDeleteResourceResponse,
+			addTracerOption("delete_resource")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_resource", logger)))...,
+		),
+		createGroup: grpctransport.NewServer(
+			endpoints.CreateGroupEndpoint,
+			DecodeGRPCCreateGroupRequest,
+			EncodeGRPCCreateGroupResponse,
+			addTracerOption("create_group")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "create_group", logger)))...,
+		),
+		updateGroup: grpctransport.NewServer(
+			endpoints.UpdateGroupEndpoint,
+			DecodeGRPCUpdateGroupRequest,
+			EncodeGRPCUpdateGroupResponse,
+			addTracerOption("update_group")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "update_group", logger)))...,
+		),
+		getGroup: grpctransport.NewServer(
+			endpoints.GetGroupEndpoint,
+			DecodeGRPCGetGroupRequest,
+			EncodeGRPCGetGroupResponse,
+			addTracerOption("get_group")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_group", logger)))...,
+		),
+		listGroups: grpctransport.NewServer(
+			endpoints.ListGroupsEndpoint,
+			DecodeGRPCListGroupsRequest,
+			EncodeGRPCListGroupsResponse,
+			addTracerOption("list_groups")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_groups", logger)))...,
+		),
+		deleteGroup: grpctransport.NewServer(
+			endpoints.DeleteGroupEndpoint,
+			DecodeGRPCDeleteGroupRequest,
+			EncodeGRPCDeleteGroupResponse,
+			addTracerOption("delete_group")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delete_group", logger)))...,
+		),
+		saveIdentityDomain: grpctransport.NewServer(
+			endpoints.SaveIdentityDomainEndpoint,
+			DecodeGRPCSaveIdentityDomainRequest,
+			EncodeGRPCSaveIdentityDomainResponse,
+			addTracerOption("save_identity_domain")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_identity_domain", logger)))...,
+		),
+		saveOrgUnit: grpctransport.NewServer(
+			endpoints.SaveOrgUnitEndpoint,
+			DecodeGRPCSaveOrgUnitRequest,
+			EncodeGRPCSaveOrgUnitResponse,
+			addTracerOption("save_org_unit")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_org_unit", logger)))...,
+		),
+		saveEmployee: grpctransport.NewServer(
+			endpoints.SaveEmployeeEndpoint,
+			DecodeGRPCSaveEmployeeRequest,
+			EncodeGRPCSaveEmployeeResponse,
+			addTracerOption("save_employee")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_employee", logger)))...,
+		),
+		savePosition: grpctransport.NewServer(
+			endpoints.SavePositionEndpoint,
+			DecodeGRPCSavePositionRequest,
+			EncodeGRPCSavePositionResponse,
+			addTracerOption("save_position")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_position", logger)))...,
+		),
+		saveAssignment: grpctransport.NewServer(
+			endpoints.SaveAssignmentEndpoint,
+			DecodeGRPCSaveAssignmentRequest,
+			EncodeGRPCSaveAssignmentResponse,
+			addTracerOption("save_assignment")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_assignment", logger)))...,
+		),
+		saveApplication: grpctransport.NewServer(
+			endpoints.SaveApplicationEndpoint,
+			DecodeGRPCSaveApplicationRequest,
+			EncodeGRPCSaveApplicationResponse,
+			addTracerOption("save_application")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_application", logger)))...,
+		),
+		saveAdmission: grpctransport.NewServer(
+			endpoints.SaveAdmissionEndpoint,
+			DecodeGRPCSaveAdmissionRequest,
+			EncodeGRPCSaveAdmissionResponse,
+			addTracerOption("save_admission")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_admission", logger)))...,
+		),
+		saveDelegation: grpctransport.NewServer(
+			endpoints.SaveDelegationEndpoint,
+			DecodeGRPCSaveDelegationRequest,
+			EncodeGRPCSaveDelegationResponse,
+			addTracerOption("save_delegation")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_delegation", logger)))...,
+		),
+		saveAttributeDefinition: grpctransport.NewServer(
+			endpoints.SaveAttributeDefinitionEndpoint,
+			DecodeGRPCSaveAttributeDefinitionRequest,
+			EncodeGRPCSaveAttributeDefinitionResponse,
+			addTracerOption("save_attribute_definition")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_attribute_definition", logger)))...,
+		),
+		getDirectory: grpctransport.NewServer(
+			endpoints.GetDirectoryEndpoint,
+			DecodeGRPCGetDirectoryRequest,
+			EncodeGRPCGetDirectoryResponse,
+			addTracerOption("get_directory")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_directory", logger)))...,
+		),
+		getMyDirectory: grpctransport.NewServer(
+			endpoints.GetMyDirectoryEndpoint,
+			DecodeGRPCGetMyDirectoryRequest,
+			EncodeGRPCGetMyDirectoryResponse,
+			addTracerOption("get_my_directory")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_my_directory", logger)))...,
+		),
+		previewScope: grpctransport.NewServer(
+			endpoints.PreviewScopeEndpoint,
+			DecodeGRPCPreviewScopeRequest,
+			EncodeGRPCPreviewScopeResponse,
+			addTracerOption("preview_scope")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_scope", logger)))...,
+		),
+		leaveCompany: grpctransport.NewServer(
+			endpoints.LeaveCompanyEndpoint,
+			DecodeGRPCLeaveCompanyRequest,
+			EncodeGRPCLeaveCompanyResponse,
+			addTracerOption("leave_company")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "leave_company", logger)))...,
+		),
+		previewUsers: grpctransport.NewServer(
+			endpoints.PreviewUsersEndpoint,
+			DecodeGRPCPreviewUsersRequest,
+			EncodeGRPCPreviewUsersResponse,
+			addTracerOption("preview_users")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_users", logger)))...,
+		),
+		importUsers: grpctransport.NewServer(
+			endpoints.ImportUsersEndpoint,
+			DecodeGRPCImportUsersRequest,
+			EncodeGRPCImportUsersResponse,
+			addTracerOption("import_users")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "import_users", logger)))...,
+		),
+		enterApplication: grpctransport.NewServer(
+			endpoints.EnterApplicationEndpoint,
+			DecodeGRPCEnterApplicationRequest,
+			EncodeGRPCEnterApplicationResponse,
+			addTracerOption("enter_application")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "enter_application", logger)))...,
+		),
+		beginAuthentication: grpctransport.NewServer(
+			endpoints.BeginAuthenticationEndpoint,
+			DecodeGRPCBeginAuthenticationRequest,
+			EncodeGRPCBeginAuthenticationResponse,
+			addTracerOption("begin_authentication")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "begin_authentication", logger)))...,
+		),
+		verifyAuthentication: grpctransport.NewServer(
+			endpoints.VerifyAuthenticationEndpoint,
+			DecodeGRPCVerifyAuthenticationRequest,
+			EncodeGRPCVerifyAuthenticationResponse,
+			addTracerOption("verify_authentication")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "verify_authentication", logger)))...,
+		),
+		completeAuthentication: grpctransport.NewServer(
+			endpoints.CompleteAuthenticationEndpoint,
+			DecodeGRPCCompleteAuthenticationRequest,
+			EncodeGRPCCompleteAuthenticationResponse,
+			addTracerOption("complete_authentication")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "complete_authentication", logger)))...,
+		),
+		cancelAuthentication: grpctransport.NewServer(
+			endpoints.CancelAuthenticationEndpoint,
+			DecodeGRPCCancelAuthenticationRequest,
+			EncodeGRPCCancelAuthenticationResponse,
+			addTracerOption("cancel_authentication")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "cancel_authentication", logger)))...,
+		),
+		getMySessions: grpctransport.NewServer(
+			endpoints.GetMySessionsEndpoint,
+			DecodeGRPCGetMySessionsRequest,
+			EncodeGRPCGetMySessionsResponse,
+			addTracerOption("get_my_sessions")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_my_sessions", logger)))...,
+		),
+		revokeSession: grpctransport.NewServer(
+			endpoints.RevokeSessionEndpoint,
+			DecodeGRPCRevokeSessionRequest,
+			EncodeGRPCRevokeSessionResponse,
+			addTracerOption("revoke_session")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "revoke_session", logger)))...,
+		),
+		switchCompany: grpctransport.NewServer(
+			endpoints.SwitchCompanyEndpoint,
+			DecodeGRPCSwitchCompanyRequest,
+			EncodeGRPCSwitchCompanyResponse,
+			addTracerOption("switch_company")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "switch_company", logger)))...,
+		),
+		openWorkItem: grpctransport.NewServer(
+			endpoints.OpenWorkItemEndpoint,
+			DecodeGRPCOpenWorkItemRequest,
+			EncodeGRPCOpenWorkItemResponse,
+			addTracerOption("open_work_item")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "open_work_item", logger)))...,
+		),
+		claimWorkItem: grpctransport.NewServer(
+			endpoints.ClaimWorkItemEndpoint,
+			DecodeGRPCClaimWorkItemRequest,
+			EncodeGRPCClaimWorkItemResponse,
+			addTracerOption("claim_work_item")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "claim_work_item", logger)))...,
+		),
+		releaseWorkItem: grpctransport.NewServer(
+			endpoints.ReleaseWorkItemEndpoint,
+			DecodeGRPCReleaseWorkItemRequest,
+			EncodeGRPCReleaseWorkItemResponse,
+			addTracerOption("release_work_item")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "release_work_item", logger)))...,
+		),
+		submitWorkItem: grpctransport.NewServer(
+			endpoints.SubmitWorkItemEndpoint,
+			DecodeGRPCSubmitWorkItemRequest,
+			EncodeGRPCSubmitWorkItemResponse,
+			addTracerOption("submit_work_item")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "submit_work_item", logger)))...,
+		),
+		getWorkItem: grpctransport.NewServer(
+			endpoints.GetWorkItemEndpoint,
+			DecodeGRPCGetWorkItemRequest,
+			EncodeGRPCGetWorkItemResponse,
+			addTracerOption("get_work_item")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_work_item", logger)))...,
+		),
+		beginStepUp: grpctransport.NewServer(
+			endpoints.BeginStepUpEndpoint,
+			DecodeGRPCBeginStepUpRequest,
+			EncodeGRPCBeginStepUpResponse,
+			addTracerOption("begin_step_up")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "begin_step_up", logger)))...,
+		),
+		verifyStepUp: grpctransport.NewServer(
+			endpoints.VerifyStepUpEndpoint,
+			DecodeGRPCVerifyStepUpRequest,
+			EncodeGRPCVerifyStepUpResponse,
+			addTracerOption("verify_step_up")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "verify_step_up", logger)))...,
+		),
+		previewAgentAccess: grpctransport.NewServer(
+			endpoints.PreviewAgentAccessEndpoint,
+			DecodeGRPCPreviewAgentAccessRequest,
+			EncodeGRPCPreviewAgentAccessResponse,
+			addTracerOption("preview_agent_access")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_agent_access", logger)))...,
+		),
+		setAgentAccess: grpctransport.NewServer(
+			endpoints.SetAgentAccessEndpoint,
+			DecodeGRPCSetAgentAccessRequest,
+			EncodeGRPCSetAgentAccessResponse,
+			addTracerOption("set_agent_access")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "set_agent_access", logger)))...,
+		),
+		listMyAgents: grpctransport.NewServer(
+			endpoints.ListMyAgentsEndpoint,
+			DecodeGRPCListMyAgentsRequest,
+			EncodeGRPCListMyAgentsResponse,
+			addTracerOption("list_my_agents")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "list_my_agents", logger)))...,
+		),
+		issueAgent: grpctransport.NewServer(
+			endpoints.IssueAgentEndpoint,
+			DecodeGRPCIssueAgentRequest,
+			EncodeGRPCIssueAgentResponse,
+			addTracerOption("issue_agent")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "issue_agent", logger)))...,
+		),
+		rotateAgent: grpctransport.NewServer(
+			endpoints.RotateAgentEndpoint,
+			DecodeGRPCRotateAgentRequest,
+			EncodeGRPCRotateAgentResponse,
+			addTracerOption("rotate_agent")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "rotate_agent", logger)))...,
+		),
+		revokeAgent: grpctransport.NewServer(
+			endpoints.RevokeAgentEndpoint,
+			DecodeGRPCRevokeAgentRequest,
+			EncodeGRPCRevokeAgentResponse,
+			addTracerOption("revoke_agent")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "revoke_agent", logger)))...,
+		),
+		revokeAllCredentials: grpctransport.NewServer(
+			endpoints.RevokeAllCredentialsEndpoint,
+			DecodeGRPCRevokeAllCredentialsRequest,
+			EncodeGRPCRevokeAllCredentialsResponse,
+			addTracerOption("revoke_all_credentials")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "revoke_all_credentials", logger)))...,
+		),
+		probeAgent: grpctransport.NewServer(
+			endpoints.ProbeAgentEndpoint,
+			DecodeGRPCProbeAgentRequest,
+			EncodeGRPCProbeAgentResponse,
+			addTracerOption("probe_agent")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "probe_agent", logger)))...,
+		),
+		saveDataPolicy: grpctransport.NewServer(
+			endpoints.SaveDataPolicyEndpoint,
+			DecodeGRPCSaveDataPolicyRequest,
+			EncodeGRPCSaveDataPolicyResponse,
+			addTracerOption("save_data_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "save_data_policy", logger)))...,
+		),
+		getDataPolicy: grpctransport.NewServer(
+			endpoints.GetDataPolicyEndpoint,
+			DecodeGRPCGetDataPolicyRequest,
+			EncodeGRPCGetDataPolicyResponse,
+			addTracerOption("get_data_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_data_policy", logger)))...,
+		),
+		previewDataPolicy: grpctransport.NewServer(
+			endpoints.PreviewDataPolicyEndpoint,
+			DecodeGRPCPreviewDataPolicyRequest,
+			EncodeGRPCPreviewDataPolicyResponse,
+			addTracerOption("preview_data_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_data_policy", logger)))...,
+		),
+		publishDataPolicy: grpctransport.NewServer(
+			endpoints.PublishDataPolicyEndpoint,
+			DecodeGRPCPublishDataPolicyRequest,
+			EncodeGRPCPublishDataPolicyResponse,
+			addTracerOption("publish_data_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "publish_data_policy", logger)))...,
+		),
+		disableDataPolicy: grpctransport.NewServer(
+			endpoints.DisableDataPolicyEndpoint,
+			DecodeGRPCDisableDataPolicyRequest,
+			EncodeGRPCDisableDataPolicyResponse,
+			addTracerOption("disable_data_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "disable_data_policy", logger)))...,
+		),
+		resolveKnowledge: grpctransport.NewServer(
+			endpoints.ResolveKnowledgeEndpoint,
+			DecodeGRPCResolveKnowledgeRequest,
+			EncodeGRPCResolveKnowledgeResponse,
+			addTracerOption("resolve_knowledge")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "resolve_knowledge", logger)))...,
+		),
+		resolveKnowledgeAgent: grpctransport.NewServer(
+			endpoints.ResolveKnowledgeAgentEndpoint,
+			DecodeGRPCResolveKnowledgeAgentRequest,
+			EncodeGRPCResolveKnowledgeAgentResponse,
+			addTracerOption("resolve_knowledge_agent")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "resolve_knowledge_agent", logger)))...,
+		),
+		delegateKnowledgeTask: grpctransport.NewServer(
+			endpoints.DelegateKnowledgeTaskEndpoint,
+			DecodeGRPCDelegateKnowledgeTaskRequest,
+			EncodeGRPCDelegateKnowledgeTaskResponse,
+			addTracerOption("delegate_knowledge_task")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "delegate_knowledge_task", logger)))...,
+		),
+		resolveKnowledgeTask: grpctransport.NewServer(
+			endpoints.ResolveKnowledgeTaskEndpoint,
+			DecodeGRPCResolveKnowledgeTaskRequest,
+			EncodeGRPCResolveKnowledgeTaskResponse,
+			addTracerOption("resolve_knowledge_task")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "resolve_knowledge_task", logger)))...,
+		),
+		sendCode: grpctransport.NewServer(
+			endpoints.SendCodeEndpoint,
+			DecodeGRPCSendCodeRequest,
+			EncodeGRPCSendCodeResponse,
+			addTracerOption("send_code")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "send_code", logger)))...,
+		),
+		beginSecurityFactor: grpctransport.NewServer(
+			endpoints.BeginSecurityFactorEndpoint,
+			DecodeGRPCBeginSecurityFactorRequest,
+			EncodeGRPCBeginSecurityFactorResponse,
+			addTracerOption("begin_security_factor")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "begin_security_factor", logger)))...,
+		),
+		issueRecoveryCodes: grpctransport.NewServer(
+			endpoints.IssueRecoveryCodesEndpoint,
+			DecodeGRPCIssueRecoveryCodesRequest,
+			EncodeGRPCIssueRecoveryCodesResponse,
+			addTracerOption("issue_recovery_codes")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "issue_recovery_codes", logger)))...,
+		),
+		approveRecovery: grpctransport.NewServer(
+			endpoints.ApproveRecoveryEndpoint,
+			DecodeGRPCApproveRecoveryRequest,
+			EncodeGRPCApproveRecoveryResponse,
+			addTracerOption("approve_recovery")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "approve_recovery", logger)))...,
+		),
+		managedDirectory: grpctransport.NewServer(
+			endpoints.ManagedDirectoryEndpoint,
+			DecodeGRPCManagedDirectoryRequest,
+			EncodeGRPCManagedDirectoryResponse,
+			addTracerOption("managed_directory")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "managed_directory", logger)))...,
+		),
+		directoryHistory: grpctransport.NewServer(
+			endpoints.DirectoryHistoryEndpoint,
+			DecodeGRPCDirectoryHistoryRequest,
+			EncodeGRPCDirectoryHistoryResponse,
+			addTracerOption("directory_history")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "directory_history", logger)))...,
+		),
+		previewDirectoryChange: grpctransport.NewServer(
+			endpoints.PreviewDirectoryChangeEndpoint,
+			DecodeGRPCPreviewDirectoryChangeRequest,
+			EncodeGRPCPreviewDirectoryChangeResponse,
+			addTracerOption("preview_directory_change")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "preview_directory_change", logger)))...,
+		),
+		applyDirectoryChange: grpctransport.NewServer(
+			endpoints.ApplyDirectoryChangeEndpoint,
+			DecodeGRPCApplyDirectoryChangeRequest,
+			EncodeGRPCApplyDirectoryChangeResponse,
+			addTracerOption("apply_directory_change")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "apply_directory_change", logger)))...,
+		),
+		inspectCatalog: grpctransport.NewServer(
+			endpoints.InspectCatalogEndpoint,
+			DecodeGRPCInspectCatalogRequest,
+			EncodeGRPCInspectCatalogResponse,
+			addTracerOption("inspect_catalog")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "inspect_catalog", logger)))...,
+		),
+		revisePolicy: grpctransport.NewServer(
+			endpoints.RevisePolicyEndpoint,
+			DecodeGRPCRevisePolicyRequest,
+			EncodeGRPCRevisePolicyResponse,
+			addTracerOption("revise_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "revise_policy", logger)))...,
+		),
+		simulatePolicy: grpctransport.NewServer(
+			endpoints.SimulatePolicyEndpoint,
+			DecodeGRPCSimulatePolicyRequest,
+			EncodeGRPCSimulatePolicyResponse,
+			addTracerOption("simulate_policy")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "simulate_policy", logger)))...,
+		),
+		queryAudit: grpctransport.NewServer(
+			endpoints.QueryAuditEndpoint,
+			DecodeGRPCQueryAuditRequest,
+			EncodeGRPCQueryAuditResponse,
+			addTracerOption("query_audit")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "query_audit", logger)))...,
+		),
+		exportAudit: grpctransport.NewServer(
+			endpoints.ExportAuditEndpoint,
+			DecodeGRPCExportAuditRequest,
+			EncodeGRPCExportAuditResponse,
+			addTracerOption("export_audit")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "export_audit", logger)))...,
+		),
+		purgeAudit: grpctransport.NewServer(
+			endpoints.PurgeAuditEndpoint,
+			DecodeGRPCPurgeAuditRequest,
+			EncodeGRPCPurgeAuditResponse,
+			addTracerOption("purge_audit")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "purge_audit", logger)))...,
+		),
+		batchRevokeAgents: grpctransport.NewServer(
+			endpoints.BatchRevokeAgentsEndpoint,
+			DecodeGRPCBatchRevokeAgentsRequest,
+			EncodeGRPCBatchRevokeAgentsResponse,
+			addTracerOption("batch_revoke_agents")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "batch_revoke_agents", logger)))...,
+		),
 	}
 }
 
@@ -128,16 +843,107 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 type grpcServer struct {
 	pb.UnimplementedAuthingServer
 
-	createUser       grpctransport.Handler
-	batchCreateUsers grpctransport.Handler
-	updateUser       grpctransport.Handler
-	activeUser       grpctransport.Handler
-	getUser          grpctransport.Handler
-	listUser         grpctransport.Handler
-	deleteUser       grpctransport.Handler
-	updatePassword   grpctransport.Handler
-	login            grpctransport.Handler
-	logout           grpctransport.Handler
+	createUser              grpctransport.Handler
+	batchCreateUsers        grpctransport.Handler
+	updateUser              grpctransport.Handler
+	activateAccount         grpctransport.Handler
+	getUser                 grpctransport.Handler
+	listUser                grpctransport.Handler
+	deleteUser              grpctransport.Handler
+	changePassword          grpctransport.Handler
+	signIn                  grpctransport.Handler
+	logout                  grpctransport.Handler
+	setUserStatus           grpctransport.Handler
+	refreshSession          grpctransport.Handler
+	getCurrentUser          grpctransport.Handler
+	checkAccess             grpctransport.Handler
+	createRole              grpctransport.Handler
+	updateRole              grpctransport.Handler
+	getRole                 grpctransport.Handler
+	listRoles               grpctransport.Handler
+	deleteRole              grpctransport.Handler
+	createPolicy            grpctransport.Handler
+	updatePolicy            grpctransport.Handler
+	getPolicy               grpctransport.Handler
+	listPolicies            grpctransport.Handler
+	deletePolicy            grpctransport.Handler
+	createBinding           grpctransport.Handler
+	updateBinding           grpctransport.Handler
+	getBinding              grpctransport.Handler
+	listBindings            grpctransport.Handler
+	deleteBinding           grpctransport.Handler
+	createResource          grpctransport.Handler
+	updateResource          grpctransport.Handler
+	getResource             grpctransport.Handler
+	listResources           grpctransport.Handler
+	deleteResource          grpctransport.Handler
+	createGroup             grpctransport.Handler
+	updateGroup             grpctransport.Handler
+	getGroup                grpctransport.Handler
+	listGroups              grpctransport.Handler
+	deleteGroup             grpctransport.Handler
+	saveIdentityDomain      grpctransport.Handler
+	saveOrgUnit             grpctransport.Handler
+	saveEmployee            grpctransport.Handler
+	savePosition            grpctransport.Handler
+	saveAssignment          grpctransport.Handler
+	saveApplication         grpctransport.Handler
+	saveAdmission           grpctransport.Handler
+	saveDelegation          grpctransport.Handler
+	saveAttributeDefinition grpctransport.Handler
+	getDirectory            grpctransport.Handler
+	getMyDirectory          grpctransport.Handler
+	previewScope            grpctransport.Handler
+	leaveCompany            grpctransport.Handler
+	previewUsers            grpctransport.Handler
+	importUsers             grpctransport.Handler
+	enterApplication        grpctransport.Handler
+	beginAuthentication     grpctransport.Handler
+	verifyAuthentication    grpctransport.Handler
+	completeAuthentication  grpctransport.Handler
+	cancelAuthentication    grpctransport.Handler
+	getMySessions           grpctransport.Handler
+	revokeSession           grpctransport.Handler
+	switchCompany           grpctransport.Handler
+	openWorkItem            grpctransport.Handler
+	claimWorkItem           grpctransport.Handler
+	releaseWorkItem         grpctransport.Handler
+	submitWorkItem          grpctransport.Handler
+	getWorkItem             grpctransport.Handler
+	beginStepUp             grpctransport.Handler
+	verifyStepUp            grpctransport.Handler
+	previewAgentAccess      grpctransport.Handler
+	setAgentAccess          grpctransport.Handler
+	listMyAgents            grpctransport.Handler
+	issueAgent              grpctransport.Handler
+	rotateAgent             grpctransport.Handler
+	revokeAgent             grpctransport.Handler
+	revokeAllCredentials    grpctransport.Handler
+	probeAgent              grpctransport.Handler
+	saveDataPolicy          grpctransport.Handler
+	getDataPolicy           grpctransport.Handler
+	previewDataPolicy       grpctransport.Handler
+	publishDataPolicy       grpctransport.Handler
+	disableDataPolicy       grpctransport.Handler
+	resolveKnowledge        grpctransport.Handler
+	resolveKnowledgeAgent   grpctransport.Handler
+	delegateKnowledgeTask   grpctransport.Handler
+	resolveKnowledgeTask    grpctransport.Handler
+	sendCode                grpctransport.Handler
+	beginSecurityFactor     grpctransport.Handler
+	issueRecoveryCodes      grpctransport.Handler
+	approveRecovery         grpctransport.Handler
+	managedDirectory        grpctransport.Handler
+	directoryHistory        grpctransport.Handler
+	previewDirectoryChange  grpctransport.Handler
+	applyDirectoryChange    grpctransport.Handler
+	inspectCatalog          grpctransport.Handler
+	revisePolicy            grpctransport.Handler
+	simulatePolicy          grpctransport.Handler
+	queryAudit              grpctransport.Handler
+	exportAudit             grpctransport.Handler
+	purgeAudit              grpctransport.Handler
+	batchRevokeAgents       grpctransport.Handler
 }
 
 // Methods for grpcServer to implement AuthingServer interface
@@ -166,8 +972,8 @@ func (s *grpcServer) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) 
 	return rep.(*core.Null), nil
 }
 
-func (s *grpcServer) ActiveUser(ctx context.Context, req *pb.ActiveUserRequest) (*auth.LogonUser, error) {
-	_, rep, err := s.activeUser.ServeGRPC(ctx, req)
+func (s *grpcServer) ActivateAccount(ctx context.Context, req *pb.ActivateAccountRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.activateAccount.ServeGRPC(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -198,16 +1004,16 @@ func (s *grpcServer) DeleteUser(ctx context.Context, req *pb.DeleteUserRequest) 
 	return rep.(*core.Null), nil
 }
 
-func (s *grpcServer) UpdatePassword(ctx context.Context, req *pb.UpdatePasswordRequest) (*core.Null, error) {
-	_, rep, err := s.updatePassword.ServeGRPC(ctx, req)
+func (s *grpcServer) ChangePassword(ctx context.Context, req *pb.ChangePasswordRequest) (*core.Null, error) {
+	_, rep, err := s.changePassword.ServeGRPC(ctx, req)
 	if err != nil {
 		return nil, err
 	}
 	return rep.(*core.Null), nil
 }
 
-func (s *grpcServer) Login(ctx context.Context, req *pb.LoginRequest) (*auth.LogonUser, error) {
-	_, rep, err := s.login.ServeGRPC(ctx, req)
+func (s *grpcServer) SignIn(ctx context.Context, req *pb.SignInRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.signIn.ServeGRPC(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -220,6 +1026,734 @@ func (s *grpcServer) Logout(ctx context.Context, req *pb.LogoutRequest) (*core.N
 		return nil, err
 	}
 	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) SetUserStatus(ctx context.Context, req *pb.SetUserStatusRequest) (*auth.User, error) {
+	_, rep, err := s.setUserStatus.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.User), nil
+}
+
+func (s *grpcServer) RefreshSession(ctx context.Context, req *pb.RefreshSessionRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.refreshSession.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.LogonUser), nil
+}
+
+func (s *grpcServer) GetCurrentUser(ctx context.Context, req *pb.GetCurrentUserRequest) (*auth.User, error) {
+	_, rep, err := s.getCurrentUser.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.User), nil
+}
+
+func (s *grpcServer) CheckAccess(ctx context.Context, req *pb.CheckAccessRequest) (*auth.AccessDecision, error) {
+	_, rep, err := s.checkAccess.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AccessDecision), nil
+}
+
+func (s *grpcServer) CreateRole(ctx context.Context, req *pb.CreateRoleRequest) (*auth.Role, error) {
+	_, rep, err := s.createRole.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Role), nil
+}
+
+func (s *grpcServer) UpdateRole(ctx context.Context, req *pb.UpdateRoleRequest) (*auth.Role, error) {
+	_, rep, err := s.updateRole.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Role), nil
+}
+
+func (s *grpcServer) GetRole(ctx context.Context, req *pb.GetRoleRequest) (*auth.Role, error) {
+	_, rep, err := s.getRole.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Role), nil
+}
+
+func (s *grpcServer) ListRoles(ctx context.Context, req *pb.ListRolesRequest) (*pb.ListRolesResponse, error) {
+	_, rep, err := s.listRoles.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*pb.ListRolesResponse), nil
+}
+
+func (s *grpcServer) DeleteRole(ctx context.Context, req *pb.DeleteRoleRequest) (*core.Null, error) {
+	_, rep, err := s.deleteRole.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) CreatePolicy(ctx context.Context, req *pb.CreatePolicyRequest) (*auth.Policy, error) {
+	_, rep, err := s.createPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Policy), nil
+}
+
+func (s *grpcServer) UpdatePolicy(ctx context.Context, req *pb.UpdatePolicyRequest) (*auth.Policy, error) {
+	_, rep, err := s.updatePolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Policy), nil
+}
+
+func (s *grpcServer) GetPolicy(ctx context.Context, req *pb.GetPolicyRequest) (*auth.Policy, error) {
+	_, rep, err := s.getPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Policy), nil
+}
+
+func (s *grpcServer) ListPolicies(ctx context.Context, req *pb.ListPoliciesRequest) (*pb.ListPoliciesResponse, error) {
+	_, rep, err := s.listPolicies.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*pb.ListPoliciesResponse), nil
+}
+
+func (s *grpcServer) DeletePolicy(ctx context.Context, req *pb.DeletePolicyRequest) (*core.Null, error) {
+	_, rep, err := s.deletePolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) CreateBinding(ctx context.Context, req *pb.CreateBindingRequest) (*auth.Binding, error) {
+	_, rep, err := s.createBinding.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Binding), nil
+}
+
+func (s *grpcServer) UpdateBinding(ctx context.Context, req *pb.UpdateBindingRequest) (*auth.Binding, error) {
+	_, rep, err := s.updateBinding.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Binding), nil
+}
+
+func (s *grpcServer) GetBinding(ctx context.Context, req *pb.GetBindingRequest) (*auth.Binding, error) {
+	_, rep, err := s.getBinding.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Binding), nil
+}
+
+func (s *grpcServer) ListBindings(ctx context.Context, req *pb.ListBindingsRequest) (*pb.ListBindingsResponse, error) {
+	_, rep, err := s.listBindings.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*pb.ListBindingsResponse), nil
+}
+
+func (s *grpcServer) DeleteBinding(ctx context.Context, req *pb.DeleteBindingRequest) (*core.Null, error) {
+	_, rep, err := s.deleteBinding.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) CreateResource(ctx context.Context, req *pb.CreateResourceRequest) (*auth.Resource, error) {
+	_, rep, err := s.createResource.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Resource), nil
+}
+
+func (s *grpcServer) UpdateResource(ctx context.Context, req *pb.UpdateResourceRequest) (*auth.Resource, error) {
+	_, rep, err := s.updateResource.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Resource), nil
+}
+
+func (s *grpcServer) GetResource(ctx context.Context, req *pb.GetResourceRequest) (*auth.Resource, error) {
+	_, rep, err := s.getResource.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Resource), nil
+}
+
+func (s *grpcServer) ListResources(ctx context.Context, req *pb.ListResourcesRequest) (*pb.ListResourcesResponse, error) {
+	_, rep, err := s.listResources.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*pb.ListResourcesResponse), nil
+}
+
+func (s *grpcServer) DeleteResource(ctx context.Context, req *pb.DeleteResourceRequest) (*core.Null, error) {
+	_, rep, err := s.deleteResource.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) CreateGroup(ctx context.Context, req *pb.CreateGroupRequest) (*auth.Group, error) {
+	_, rep, err := s.createGroup.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Group), nil
+}
+
+func (s *grpcServer) UpdateGroup(ctx context.Context, req *pb.UpdateGroupRequest) (*auth.Group, error) {
+	_, rep, err := s.updateGroup.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Group), nil
+}
+
+func (s *grpcServer) GetGroup(ctx context.Context, req *pb.GetGroupRequest) (*auth.Group, error) {
+	_, rep, err := s.getGroup.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Group), nil
+}
+
+func (s *grpcServer) ListGroups(ctx context.Context, req *pb.ListGroupsRequest) (*pb.ListGroupsResponse, error) {
+	_, rep, err := s.listGroups.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*pb.ListGroupsResponse), nil
+}
+
+func (s *grpcServer) DeleteGroup(ctx context.Context, req *pb.DeleteGroupRequest) (*core.Null, error) {
+	_, rep, err := s.deleteGroup.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) SaveIdentityDomain(ctx context.Context, req *pb.SaveIdentityDomainRequest) (*auth.IdentityDomain, error) {
+	_, rep, err := s.saveIdentityDomain.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.IdentityDomain), nil
+}
+
+func (s *grpcServer) SaveOrgUnit(ctx context.Context, req *pb.SaveOrgUnitRequest) (*auth.OrgUnit, error) {
+	_, rep, err := s.saveOrgUnit.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.OrgUnit), nil
+}
+
+func (s *grpcServer) SaveEmployee(ctx context.Context, req *pb.SaveEmployeeRequest) (*auth.Employee, error) {
+	_, rep, err := s.saveEmployee.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Employee), nil
+}
+
+func (s *grpcServer) SavePosition(ctx context.Context, req *pb.SavePositionRequest) (*auth.Position, error) {
+	_, rep, err := s.savePosition.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Position), nil
+}
+
+func (s *grpcServer) SaveAssignment(ctx context.Context, req *pb.SaveAssignmentRequest) (*auth.Assignment, error) {
+	_, rep, err := s.saveAssignment.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Assignment), nil
+}
+
+func (s *grpcServer) SaveApplication(ctx context.Context, req *pb.SaveApplicationRequest) (*auth.Application, error) {
+	_, rep, err := s.saveApplication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Application), nil
+}
+
+func (s *grpcServer) SaveAdmission(ctx context.Context, req *pb.SaveAdmissionRequest) (*auth.Admission, error) {
+	_, rep, err := s.saveAdmission.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Admission), nil
+}
+
+func (s *grpcServer) SaveDelegation(ctx context.Context, req *pb.SaveDelegationRequest) (*auth.Delegation, error) {
+	_, rep, err := s.saveDelegation.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Delegation), nil
+}
+
+func (s *grpcServer) SaveAttributeDefinition(ctx context.Context, req *pb.SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error) {
+	_, rep, err := s.saveAttributeDefinition.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AttributeDefinition), nil
+}
+
+func (s *grpcServer) GetDirectory(ctx context.Context, req *pb.GetDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	_, rep, err := s.getDirectory.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectorySnapshot), nil
+}
+
+func (s *grpcServer) GetMyDirectory(ctx context.Context, req *pb.GetMyDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	_, rep, err := s.getMyDirectory.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectorySnapshot), nil
+}
+
+func (s *grpcServer) PreviewScope(ctx context.Context, req *pb.PreviewScopeRequest) (*auth.ScopePreview, error) {
+	_, rep, err := s.previewScope.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.ScopePreview), nil
+}
+
+func (s *grpcServer) LeaveCompany(ctx context.Context, req *pb.LeaveCompanyRequest) (*auth.Employee, error) {
+	_, rep, err := s.leaveCompany.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Employee), nil
+}
+
+func (s *grpcServer) PreviewUsers(ctx context.Context, req *pb.PreviewUsersRequest) (*auth.ImportReport, error) {
+	_, rep, err := s.previewUsers.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.ImportReport), nil
+}
+
+func (s *grpcServer) ImportUsers(ctx context.Context, req *pb.ImportUsersRequest) (*auth.ImportReport, error) {
+	_, rep, err := s.importUsers.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.ImportReport), nil
+}
+
+func (s *grpcServer) EnterApplication(ctx context.Context, req *pb.EnterApplicationRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.enterApplication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.LogonUser), nil
+}
+
+func (s *grpcServer) BeginAuthentication(ctx context.Context, req *pb.BeginAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	_, rep, err := s.beginAuthentication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuthenticationStep), nil
+}
+
+func (s *grpcServer) VerifyAuthentication(ctx context.Context, req *pb.VerifyAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	_, rep, err := s.verifyAuthentication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuthenticationStep), nil
+}
+
+func (s *grpcServer) CompleteAuthentication(ctx context.Context, req *pb.CompleteAuthenticationRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.completeAuthentication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.LogonUser), nil
+}
+
+func (s *grpcServer) CancelAuthentication(ctx context.Context, req *pb.CancelAuthenticationRequest) (*core.Null, error) {
+	_, rep, err := s.cancelAuthentication.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) GetMySessions(ctx context.Context, req *pb.GetMySessionsRequest) (*auth.SessionDirectory, error) {
+	_, rep, err := s.getMySessions.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.SessionDirectory), nil
+}
+
+func (s *grpcServer) RevokeSession(ctx context.Context, req *pb.RevokeSessionRequest) (*core.Null, error) {
+	_, rep, err := s.revokeSession.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) SwitchCompany(ctx context.Context, req *pb.SwitchCompanyRequest) (*auth.LogonUser, error) {
+	_, rep, err := s.switchCompany.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.LogonUser), nil
+}
+
+func (s *grpcServer) OpenWorkItem(ctx context.Context, req *pb.OpenWorkItemRequest) (*auth.WorkItem, error) {
+	_, rep, err := s.openWorkItem.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.WorkItem), nil
+}
+
+func (s *grpcServer) ClaimWorkItem(ctx context.Context, req *pb.ClaimWorkItemRequest) (*auth.WorkItem, error) {
+	_, rep, err := s.claimWorkItem.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.WorkItem), nil
+}
+
+func (s *grpcServer) ReleaseWorkItem(ctx context.Context, req *pb.ReleaseWorkItemRequest) (*auth.WorkItem, error) {
+	_, rep, err := s.releaseWorkItem.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.WorkItem), nil
+}
+
+func (s *grpcServer) SubmitWorkItem(ctx context.Context, req *pb.SubmitWorkItemRequest) (*auth.WorkItem, error) {
+	_, rep, err := s.submitWorkItem.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.WorkItem), nil
+}
+
+func (s *grpcServer) GetWorkItem(ctx context.Context, req *pb.GetWorkItemRequest) (*auth.WorkItem, error) {
+	_, rep, err := s.getWorkItem.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.WorkItem), nil
+}
+
+func (s *grpcServer) BeginStepUp(ctx context.Context, req *pb.BeginStepUpRequest) (*auth.StepUpChallenge, error) {
+	_, rep, err := s.beginStepUp.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.StepUpChallenge), nil
+}
+
+func (s *grpcServer) VerifyStepUp(ctx context.Context, req *pb.VerifyStepUpRequest) (*auth.StepUpProof, error) {
+	_, rep, err := s.verifyStepUp.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.StepUpProof), nil
+}
+
+func (s *grpcServer) PreviewAgentAccess(ctx context.Context, req *pb.PreviewAgentAccessRequest) (*auth.AgentDirectory, error) {
+	_, rep, err := s.previewAgentAccess.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AgentDirectory), nil
+}
+
+func (s *grpcServer) SetAgentAccess(ctx context.Context, req *pb.SetAgentAccessRequest) (*auth.AgentDirectory, error) {
+	_, rep, err := s.setAgentAccess.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AgentDirectory), nil
+}
+
+func (s *grpcServer) ListMyAgents(ctx context.Context, req *pb.ListMyAgentsRequest) (*auth.AgentDirectory, error) {
+	_, rep, err := s.listMyAgents.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AgentDirectory), nil
+}
+
+func (s *grpcServer) IssueAgent(ctx context.Context, req *pb.IssueAgentRequest) (*auth.IssuedAgent, error) {
+	_, rep, err := s.issueAgent.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.IssuedAgent), nil
+}
+
+func (s *grpcServer) RotateAgent(ctx context.Context, req *pb.RotateAgentRequest) (*auth.IssuedAgent, error) {
+	_, rep, err := s.rotateAgent.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.IssuedAgent), nil
+}
+
+func (s *grpcServer) RevokeAgent(ctx context.Context, req *pb.RevokeAgentRequest) (*core.Null, error) {
+	_, rep, err := s.revokeAgent.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) RevokeAllCredentials(ctx context.Context, req *pb.RevokeAllCredentialsRequest) (*core.Null, error) {
+	_, rep, err := s.revokeAllCredentials.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
+}
+
+func (s *grpcServer) ProbeAgent(ctx context.Context, req *pb.ProbeAgentRequest) (*auth.AgentProbe, error) {
+	_, rep, err := s.probeAgent.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AgentProbe), nil
+}
+
+func (s *grpcServer) SaveDataPolicy(ctx context.Context, req *pb.SaveDataPolicyRequest) (*auth.DataPolicyState, error) {
+	_, rep, err := s.saveDataPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DataPolicyState), nil
+}
+
+func (s *grpcServer) GetDataPolicy(ctx context.Context, req *pb.GetDataPolicyRequest) (*auth.DataPolicyState, error) {
+	_, rep, err := s.getDataPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DataPolicyState), nil
+}
+
+func (s *grpcServer) PreviewDataPolicy(ctx context.Context, req *pb.PreviewDataPolicyRequest) (*auth.DataPreview, error) {
+	_, rep, err := s.previewDataPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DataPreview), nil
+}
+
+func (s *grpcServer) PublishDataPolicy(ctx context.Context, req *pb.PublishDataPolicyRequest) (*auth.DataPolicyState, error) {
+	_, rep, err := s.publishDataPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DataPolicyState), nil
+}
+
+func (s *grpcServer) DisableDataPolicy(ctx context.Context, req *pb.DisableDataPolicyRequest) (*auth.DataPolicyState, error) {
+	_, rep, err := s.disableDataPolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DataPolicyState), nil
+}
+
+func (s *grpcServer) ResolveKnowledge(ctx context.Context, req *pb.ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error) {
+	_, rep, err := s.resolveKnowledge.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.KnowledgeGrant), nil
+}
+
+func (s *grpcServer) ResolveKnowledgeAgent(ctx context.Context, req *pb.ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error) {
+	_, rep, err := s.resolveKnowledgeAgent.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.KnowledgeGrant), nil
+}
+
+func (s *grpcServer) DelegateKnowledgeTask(ctx context.Context, req *pb.DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	_, rep, err := s.delegateKnowledgeTask.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.KnowledgeGrant), nil
+}
+
+func (s *grpcServer) ResolveKnowledgeTask(ctx context.Context, req *pb.ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	_, rep, err := s.resolveKnowledgeTask.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.KnowledgeGrant), nil
+}
+
+func (s *grpcServer) SendCode(ctx context.Context, req *pb.SendCodeRequest) (*auth.AuthenticationStep, error) {
+	_, rep, err := s.sendCode.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuthenticationStep), nil
+}
+
+func (s *grpcServer) BeginSecurityFactor(ctx context.Context, req *pb.BeginSecurityFactorRequest) (*auth.AuthenticationStep, error) {
+	_, rep, err := s.beginSecurityFactor.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuthenticationStep), nil
+}
+
+func (s *grpcServer) IssueRecoveryCodes(ctx context.Context, req *pb.IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error) {
+	_, rep, err := s.issueRecoveryCodes.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.RecoveryCodes), nil
+}
+
+func (s *grpcServer) ApproveRecovery(ctx context.Context, req *pb.ApproveRecoveryRequest) (*auth.RecoveryCodes, error) {
+	_, rep, err := s.approveRecovery.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.RecoveryCodes), nil
+}
+
+func (s *grpcServer) ManagedDirectory(ctx context.Context, req *pb.ManagedDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	_, rep, err := s.managedDirectory.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectorySnapshot), nil
+}
+
+func (s *grpcServer) DirectoryHistory(ctx context.Context, req *pb.DirectoryHistoryRequest) (*auth.DirectorySnapshot, error) {
+	_, rep, err := s.directoryHistory.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectorySnapshot), nil
+}
+
+func (s *grpcServer) PreviewDirectoryChange(ctx context.Context, req *pb.PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	_, rep, err := s.previewDirectoryChange.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectoryChangeResult), nil
+}
+
+func (s *grpcServer) ApplyDirectoryChange(ctx context.Context, req *pb.ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	_, rep, err := s.applyDirectoryChange.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.DirectoryChangeResult), nil
+}
+
+func (s *grpcServer) InspectCatalog(ctx context.Context, req *pb.InspectCatalogRequest) (*auth.CatalogImpact, error) {
+	_, rep, err := s.inspectCatalog.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.CatalogImpact), nil
+}
+
+func (s *grpcServer) RevisePolicy(ctx context.Context, req *pb.RevisePolicyRequest) (*auth.Policy, error) {
+	_, rep, err := s.revisePolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.Policy), nil
+}
+
+func (s *grpcServer) SimulatePolicy(ctx context.Context, req *pb.SimulatePolicyRequest) (*auth.AccessDecision, error) {
+	_, rep, err := s.simulatePolicy.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AccessDecision), nil
+}
+
+func (s *grpcServer) QueryAudit(ctx context.Context, req *pb.QueryAuditRequest) (*auth.AuditPage, error) {
+	_, rep, err := s.queryAudit.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuditPage), nil
+}
+
+func (s *grpcServer) ExportAudit(ctx context.Context, req *pb.ExportAuditRequest) (*auth.AuditPage, error) {
+	_, rep, err := s.exportAudit.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.AuditPage), nil
+}
+
+func (s *grpcServer) PurgeAudit(ctx context.Context, req *pb.PurgeAuditRequest) (*auth.SecurityResult, error) {
+	_, rep, err := s.purgeAudit.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.SecurityResult), nil
+}
+
+func (s *grpcServer) BatchRevokeAgents(ctx context.Context, req *pb.BatchRevokeAgentsRequest) (*auth.SecurityResult, error) {
+	_, rep, err := s.batchRevokeAgents.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.SecurityResult), nil
 }
 
 // Server Decode
@@ -245,10 +1779,10 @@ func DecodeGRPCUpdateUserRequest(_ context.Context, grpcReq interface{}) (interf
 	return req, nil
 }
 
-// DecodeGRPCActiveUserRequest is a transport/grpc.DecodeRequestFunc that converts a
-// gRPC ActiveUser request to a user-domain ActiveUser request. Primarily useful in a server.
-func DecodeGRPCActiveUserRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
-	req := grpcReq.(*pb.ActiveUserRequest)
+// DecodeGRPCActivateAccountRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ActivateAccount request to a user-domain ActivateAccount request. Primarily useful in a server.
+func DecodeGRPCActivateAccountRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ActivateAccountRequest)
 	return req, nil
 }
 
@@ -273,17 +1807,17 @@ func DecodeGRPCDeleteUserRequest(_ context.Context, grpcReq interface{}) (interf
 	return req, nil
 }
 
-// DecodeGRPCUpdatePasswordRequest is a transport/grpc.DecodeRequestFunc that converts a
-// gRPC UpdatePassword request to a user-domain UpdatePassword request. Primarily useful in a server.
-func DecodeGRPCUpdatePasswordRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
-	req := grpcReq.(*pb.UpdatePasswordRequest)
+// DecodeGRPCChangePasswordRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ChangePassword request to a user-domain ChangePassword request. Primarily useful in a server.
+func DecodeGRPCChangePasswordRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ChangePasswordRequest)
 	return req, nil
 }
 
-// DecodeGRPCLoginRequest is a transport/grpc.DecodeRequestFunc that converts a
-// gRPC Login request to a user-domain Login request. Primarily useful in a server.
-func DecodeGRPCLoginRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
-	req := grpcReq.(*pb.LoginRequest)
+// DecodeGRPCSignInRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SignIn request to a user-domain SignIn request. Primarily useful in a server.
+func DecodeGRPCSignInRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SignInRequest)
 	return req, nil
 }
 
@@ -291,6 +1825,643 @@ func DecodeGRPCLoginRequest(_ context.Context, grpcReq interface{}) (interface{}
 // gRPC Logout request to a user-domain Logout request. Primarily useful in a server.
 func DecodeGRPCLogoutRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
 	req := grpcReq.(*pb.LogoutRequest)
+	return req, nil
+}
+
+// DecodeGRPCSetUserStatusRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SetUserStatus request to a user-domain SetUserStatus request. Primarily useful in a server.
+func DecodeGRPCSetUserStatusRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SetUserStatusRequest)
+	return req, nil
+}
+
+// DecodeGRPCRefreshSessionRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RefreshSession request to a user-domain RefreshSession request. Primarily useful in a server.
+func DecodeGRPCRefreshSessionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RefreshSessionRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetCurrentUserRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetCurrentUser request to a user-domain GetCurrentUser request. Primarily useful in a server.
+func DecodeGRPCGetCurrentUserRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetCurrentUserRequest)
+	return req, nil
+}
+
+// DecodeGRPCCheckAccessRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CheckAccess request to a user-domain CheckAccess request. Primarily useful in a server.
+func DecodeGRPCCheckAccessRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CheckAccessRequest)
+	return req, nil
+}
+
+// DecodeGRPCCreateRoleRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CreateRole request to a user-domain CreateRole request. Primarily useful in a server.
+func DecodeGRPCCreateRoleRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CreateRoleRequest)
+	return req, nil
+}
+
+// DecodeGRPCUpdateRoleRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC UpdateRole request to a user-domain UpdateRole request. Primarily useful in a server.
+func DecodeGRPCUpdateRoleRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.UpdateRoleRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetRoleRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetRole request to a user-domain GetRole request. Primarily useful in a server.
+func DecodeGRPCGetRoleRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetRoleRequest)
+	return req, nil
+}
+
+// DecodeGRPCListRolesRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListRoles request to a user-domain ListRoles request. Primarily useful in a server.
+func DecodeGRPCListRolesRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListRolesRequest)
+	return req, nil
+}
+
+// DecodeGRPCDeleteRoleRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DeleteRole request to a user-domain DeleteRole request. Primarily useful in a server.
+func DecodeGRPCDeleteRoleRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DeleteRoleRequest)
+	return req, nil
+}
+
+// DecodeGRPCCreatePolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CreatePolicy request to a user-domain CreatePolicy request. Primarily useful in a server.
+func DecodeGRPCCreatePolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CreatePolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCUpdatePolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC UpdatePolicy request to a user-domain UpdatePolicy request. Primarily useful in a server.
+func DecodeGRPCUpdatePolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.UpdatePolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetPolicy request to a user-domain GetPolicy request. Primarily useful in a server.
+func DecodeGRPCGetPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCListPoliciesRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListPolicies request to a user-domain ListPolicies request. Primarily useful in a server.
+func DecodeGRPCListPoliciesRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListPoliciesRequest)
+	return req, nil
+}
+
+// DecodeGRPCDeletePolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DeletePolicy request to a user-domain DeletePolicy request. Primarily useful in a server.
+func DecodeGRPCDeletePolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DeletePolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCCreateBindingRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CreateBinding request to a user-domain CreateBinding request. Primarily useful in a server.
+func DecodeGRPCCreateBindingRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CreateBindingRequest)
+	return req, nil
+}
+
+// DecodeGRPCUpdateBindingRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC UpdateBinding request to a user-domain UpdateBinding request. Primarily useful in a server.
+func DecodeGRPCUpdateBindingRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.UpdateBindingRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetBindingRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetBinding request to a user-domain GetBinding request. Primarily useful in a server.
+func DecodeGRPCGetBindingRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetBindingRequest)
+	return req, nil
+}
+
+// DecodeGRPCListBindingsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListBindings request to a user-domain ListBindings request. Primarily useful in a server.
+func DecodeGRPCListBindingsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListBindingsRequest)
+	return req, nil
+}
+
+// DecodeGRPCDeleteBindingRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DeleteBinding request to a user-domain DeleteBinding request. Primarily useful in a server.
+func DecodeGRPCDeleteBindingRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DeleteBindingRequest)
+	return req, nil
+}
+
+// DecodeGRPCCreateResourceRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CreateResource request to a user-domain CreateResource request. Primarily useful in a server.
+func DecodeGRPCCreateResourceRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CreateResourceRequest)
+	return req, nil
+}
+
+// DecodeGRPCUpdateResourceRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC UpdateResource request to a user-domain UpdateResource request. Primarily useful in a server.
+func DecodeGRPCUpdateResourceRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.UpdateResourceRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetResourceRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetResource request to a user-domain GetResource request. Primarily useful in a server.
+func DecodeGRPCGetResourceRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetResourceRequest)
+	return req, nil
+}
+
+// DecodeGRPCListResourcesRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListResources request to a user-domain ListResources request. Primarily useful in a server.
+func DecodeGRPCListResourcesRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListResourcesRequest)
+	return req, nil
+}
+
+// DecodeGRPCDeleteResourceRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DeleteResource request to a user-domain DeleteResource request. Primarily useful in a server.
+func DecodeGRPCDeleteResourceRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DeleteResourceRequest)
+	return req, nil
+}
+
+// DecodeGRPCCreateGroupRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CreateGroup request to a user-domain CreateGroup request. Primarily useful in a server.
+func DecodeGRPCCreateGroupRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CreateGroupRequest)
+	return req, nil
+}
+
+// DecodeGRPCUpdateGroupRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC UpdateGroup request to a user-domain UpdateGroup request. Primarily useful in a server.
+func DecodeGRPCUpdateGroupRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.UpdateGroupRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetGroupRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetGroup request to a user-domain GetGroup request. Primarily useful in a server.
+func DecodeGRPCGetGroupRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetGroupRequest)
+	return req, nil
+}
+
+// DecodeGRPCListGroupsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListGroups request to a user-domain ListGroups request. Primarily useful in a server.
+func DecodeGRPCListGroupsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListGroupsRequest)
+	return req, nil
+}
+
+// DecodeGRPCDeleteGroupRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DeleteGroup request to a user-domain DeleteGroup request. Primarily useful in a server.
+func DecodeGRPCDeleteGroupRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DeleteGroupRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveIdentityDomainRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveIdentityDomain request to a user-domain SaveIdentityDomain request. Primarily useful in a server.
+func DecodeGRPCSaveIdentityDomainRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveIdentityDomainRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveOrgUnitRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveOrgUnit request to a user-domain SaveOrgUnit request. Primarily useful in a server.
+func DecodeGRPCSaveOrgUnitRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveOrgUnitRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveEmployeeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveEmployee request to a user-domain SaveEmployee request. Primarily useful in a server.
+func DecodeGRPCSaveEmployeeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveEmployeeRequest)
+	return req, nil
+}
+
+// DecodeGRPCSavePositionRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SavePosition request to a user-domain SavePosition request. Primarily useful in a server.
+func DecodeGRPCSavePositionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SavePositionRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveAssignmentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveAssignment request to a user-domain SaveAssignment request. Primarily useful in a server.
+func DecodeGRPCSaveAssignmentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveAssignmentRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveApplicationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveApplication request to a user-domain SaveApplication request. Primarily useful in a server.
+func DecodeGRPCSaveApplicationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveApplicationRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveAdmissionRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveAdmission request to a user-domain SaveAdmission request. Primarily useful in a server.
+func DecodeGRPCSaveAdmissionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveAdmissionRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveDelegationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveDelegation request to a user-domain SaveDelegation request. Primarily useful in a server.
+func DecodeGRPCSaveDelegationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveDelegationRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveAttributeDefinitionRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveAttributeDefinition request to a user-domain SaveAttributeDefinition request. Primarily useful in a server.
+func DecodeGRPCSaveAttributeDefinitionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveAttributeDefinitionRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetDirectoryRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetDirectory request to a user-domain GetDirectory request. Primarily useful in a server.
+func DecodeGRPCGetDirectoryRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetDirectoryRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetMyDirectoryRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetMyDirectory request to a user-domain GetMyDirectory request. Primarily useful in a server.
+func DecodeGRPCGetMyDirectoryRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetMyDirectoryRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewScopeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewScope request to a user-domain PreviewScope request. Primarily useful in a server.
+func DecodeGRPCPreviewScopeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewScopeRequest)
+	return req, nil
+}
+
+// DecodeGRPCLeaveCompanyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC LeaveCompany request to a user-domain LeaveCompany request. Primarily useful in a server.
+func DecodeGRPCLeaveCompanyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.LeaveCompanyRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewUsersRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewUsers request to a user-domain PreviewUsers request. Primarily useful in a server.
+func DecodeGRPCPreviewUsersRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewUsersRequest)
+	return req, nil
+}
+
+// DecodeGRPCImportUsersRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ImportUsers request to a user-domain ImportUsers request. Primarily useful in a server.
+func DecodeGRPCImportUsersRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ImportUsersRequest)
+	return req, nil
+}
+
+// DecodeGRPCEnterApplicationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC EnterApplication request to a user-domain EnterApplication request. Primarily useful in a server.
+func DecodeGRPCEnterApplicationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.EnterApplicationRequest)
+	return req, nil
+}
+
+// DecodeGRPCBeginAuthenticationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC BeginAuthentication request to a user-domain BeginAuthentication request. Primarily useful in a server.
+func DecodeGRPCBeginAuthenticationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.BeginAuthenticationRequest)
+	return req, nil
+}
+
+// DecodeGRPCVerifyAuthenticationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC VerifyAuthentication request to a user-domain VerifyAuthentication request. Primarily useful in a server.
+func DecodeGRPCVerifyAuthenticationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.VerifyAuthenticationRequest)
+	return req, nil
+}
+
+// DecodeGRPCCompleteAuthenticationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CompleteAuthentication request to a user-domain CompleteAuthentication request. Primarily useful in a server.
+func DecodeGRPCCompleteAuthenticationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CompleteAuthenticationRequest)
+	return req, nil
+}
+
+// DecodeGRPCCancelAuthenticationRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC CancelAuthentication request to a user-domain CancelAuthentication request. Primarily useful in a server.
+func DecodeGRPCCancelAuthenticationRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.CancelAuthenticationRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetMySessionsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetMySessions request to a user-domain GetMySessions request. Primarily useful in a server.
+func DecodeGRPCGetMySessionsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetMySessionsRequest)
+	return req, nil
+}
+
+// DecodeGRPCRevokeSessionRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RevokeSession request to a user-domain RevokeSession request. Primarily useful in a server.
+func DecodeGRPCRevokeSessionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RevokeSessionRequest)
+	return req, nil
+}
+
+// DecodeGRPCSwitchCompanyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SwitchCompany request to a user-domain SwitchCompany request. Primarily useful in a server.
+func DecodeGRPCSwitchCompanyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SwitchCompanyRequest)
+	return req, nil
+}
+
+// DecodeGRPCOpenWorkItemRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC OpenWorkItem request to a user-domain OpenWorkItem request. Primarily useful in a server.
+func DecodeGRPCOpenWorkItemRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.OpenWorkItemRequest)
+	return req, nil
+}
+
+// DecodeGRPCClaimWorkItemRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ClaimWorkItem request to a user-domain ClaimWorkItem request. Primarily useful in a server.
+func DecodeGRPCClaimWorkItemRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ClaimWorkItemRequest)
+	return req, nil
+}
+
+// DecodeGRPCReleaseWorkItemRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ReleaseWorkItem request to a user-domain ReleaseWorkItem request. Primarily useful in a server.
+func DecodeGRPCReleaseWorkItemRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ReleaseWorkItemRequest)
+	return req, nil
+}
+
+// DecodeGRPCSubmitWorkItemRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SubmitWorkItem request to a user-domain SubmitWorkItem request. Primarily useful in a server.
+func DecodeGRPCSubmitWorkItemRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SubmitWorkItemRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetWorkItemRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetWorkItem request to a user-domain GetWorkItem request. Primarily useful in a server.
+func DecodeGRPCGetWorkItemRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetWorkItemRequest)
+	return req, nil
+}
+
+// DecodeGRPCBeginStepUpRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC BeginStepUp request to a user-domain BeginStepUp request. Primarily useful in a server.
+func DecodeGRPCBeginStepUpRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.BeginStepUpRequest)
+	return req, nil
+}
+
+// DecodeGRPCVerifyStepUpRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC VerifyStepUp request to a user-domain VerifyStepUp request. Primarily useful in a server.
+func DecodeGRPCVerifyStepUpRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.VerifyStepUpRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewAgentAccessRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewAgentAccess request to a user-domain PreviewAgentAccess request. Primarily useful in a server.
+func DecodeGRPCPreviewAgentAccessRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewAgentAccessRequest)
+	return req, nil
+}
+
+// DecodeGRPCSetAgentAccessRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SetAgentAccess request to a user-domain SetAgentAccess request. Primarily useful in a server.
+func DecodeGRPCSetAgentAccessRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SetAgentAccessRequest)
+	return req, nil
+}
+
+// DecodeGRPCListMyAgentsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ListMyAgents request to a user-domain ListMyAgents request. Primarily useful in a server.
+func DecodeGRPCListMyAgentsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ListMyAgentsRequest)
+	return req, nil
+}
+
+// DecodeGRPCIssueAgentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC IssueAgent request to a user-domain IssueAgent request. Primarily useful in a server.
+func DecodeGRPCIssueAgentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.IssueAgentRequest)
+	return req, nil
+}
+
+// DecodeGRPCRotateAgentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RotateAgent request to a user-domain RotateAgent request. Primarily useful in a server.
+func DecodeGRPCRotateAgentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RotateAgentRequest)
+	return req, nil
+}
+
+// DecodeGRPCRevokeAgentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RevokeAgent request to a user-domain RevokeAgent request. Primarily useful in a server.
+func DecodeGRPCRevokeAgentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RevokeAgentRequest)
+	return req, nil
+}
+
+// DecodeGRPCRevokeAllCredentialsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RevokeAllCredentials request to a user-domain RevokeAllCredentials request. Primarily useful in a server.
+func DecodeGRPCRevokeAllCredentialsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RevokeAllCredentialsRequest)
+	return req, nil
+}
+
+// DecodeGRPCProbeAgentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ProbeAgent request to a user-domain ProbeAgent request. Primarily useful in a server.
+func DecodeGRPCProbeAgentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ProbeAgentRequest)
+	return req, nil
+}
+
+// DecodeGRPCSaveDataPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SaveDataPolicy request to a user-domain SaveDataPolicy request. Primarily useful in a server.
+func DecodeGRPCSaveDataPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SaveDataPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCGetDataPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetDataPolicy request to a user-domain GetDataPolicy request. Primarily useful in a server.
+func DecodeGRPCGetDataPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetDataPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewDataPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewDataPolicy request to a user-domain PreviewDataPolicy request. Primarily useful in a server.
+func DecodeGRPCPreviewDataPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewDataPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCPublishDataPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PublishDataPolicy request to a user-domain PublishDataPolicy request. Primarily useful in a server.
+func DecodeGRPCPublishDataPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PublishDataPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCDisableDataPolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DisableDataPolicy request to a user-domain DisableDataPolicy request. Primarily useful in a server.
+func DecodeGRPCDisableDataPolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DisableDataPolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCResolveKnowledgeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ResolveKnowledge request to a user-domain ResolveKnowledge request. Primarily useful in a server.
+func DecodeGRPCResolveKnowledgeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ResolveKnowledgeRequest)
+	return req, nil
+}
+
+// DecodeGRPCResolveKnowledgeAgentRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ResolveKnowledgeAgent request to a user-domain ResolveKnowledgeAgent request. Primarily useful in a server.
+func DecodeGRPCResolveKnowledgeAgentRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ResolveKnowledgeAgentRequest)
+	return req, nil
+}
+
+// DecodeGRPCDelegateKnowledgeTaskRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DelegateKnowledgeTask request to a user-domain DelegateKnowledgeTask request. Primarily useful in a server.
+func DecodeGRPCDelegateKnowledgeTaskRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DelegateKnowledgeTaskRequest)
+	return req, nil
+}
+
+// DecodeGRPCResolveKnowledgeTaskRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ResolveKnowledgeTask request to a user-domain ResolveKnowledgeTask request. Primarily useful in a server.
+func DecodeGRPCResolveKnowledgeTaskRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ResolveKnowledgeTaskRequest)
+	return req, nil
+}
+
+// DecodeGRPCSendCodeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SendCode request to a user-domain SendCode request. Primarily useful in a server.
+func DecodeGRPCSendCodeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SendCodeRequest)
+	return req, nil
+}
+
+// DecodeGRPCBeginSecurityFactorRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC BeginSecurityFactor request to a user-domain BeginSecurityFactor request. Primarily useful in a server.
+func DecodeGRPCBeginSecurityFactorRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.BeginSecurityFactorRequest)
+	return req, nil
+}
+
+// DecodeGRPCIssueRecoveryCodesRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC IssueRecoveryCodes request to a user-domain IssueRecoveryCodes request. Primarily useful in a server.
+func DecodeGRPCIssueRecoveryCodesRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.IssueRecoveryCodesRequest)
+	return req, nil
+}
+
+// DecodeGRPCApproveRecoveryRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ApproveRecovery request to a user-domain ApproveRecovery request. Primarily useful in a server.
+func DecodeGRPCApproveRecoveryRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ApproveRecoveryRequest)
+	return req, nil
+}
+
+// DecodeGRPCManagedDirectoryRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ManagedDirectory request to a user-domain ManagedDirectory request. Primarily useful in a server.
+func DecodeGRPCManagedDirectoryRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ManagedDirectoryRequest)
+	return req, nil
+}
+
+// DecodeGRPCDirectoryHistoryRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC DirectoryHistory request to a user-domain DirectoryHistory request. Primarily useful in a server.
+func DecodeGRPCDirectoryHistoryRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.DirectoryHistoryRequest)
+	return req, nil
+}
+
+// DecodeGRPCPreviewDirectoryChangeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PreviewDirectoryChange request to a user-domain PreviewDirectoryChange request. Primarily useful in a server.
+func DecodeGRPCPreviewDirectoryChangeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PreviewDirectoryChangeRequest)
+	return req, nil
+}
+
+// DecodeGRPCApplyDirectoryChangeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ApplyDirectoryChange request to a user-domain ApplyDirectoryChange request. Primarily useful in a server.
+func DecodeGRPCApplyDirectoryChangeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ApplyDirectoryChangeRequest)
+	return req, nil
+}
+
+// DecodeGRPCInspectCatalogRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC InspectCatalog request to a user-domain InspectCatalog request. Primarily useful in a server.
+func DecodeGRPCInspectCatalogRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.InspectCatalogRequest)
+	return req, nil
+}
+
+// DecodeGRPCRevisePolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC RevisePolicy request to a user-domain RevisePolicy request. Primarily useful in a server.
+func DecodeGRPCRevisePolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.RevisePolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCSimulatePolicyRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC SimulatePolicy request to a user-domain SimulatePolicy request. Primarily useful in a server.
+func DecodeGRPCSimulatePolicyRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.SimulatePolicyRequest)
+	return req, nil
+}
+
+// DecodeGRPCQueryAuditRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC QueryAudit request to a user-domain QueryAudit request. Primarily useful in a server.
+func DecodeGRPCQueryAuditRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.QueryAuditRequest)
+	return req, nil
+}
+
+// DecodeGRPCExportAuditRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ExportAudit request to a user-domain ExportAudit request. Primarily useful in a server.
+func DecodeGRPCExportAuditRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ExportAuditRequest)
+	return req, nil
+}
+
+// DecodeGRPCPurgeAuditRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC PurgeAudit request to a user-domain PurgeAudit request. Primarily useful in a server.
+func DecodeGRPCPurgeAuditRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.PurgeAuditRequest)
+	return req, nil
+}
+
+// DecodeGRPCBatchRevokeAgentsRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC BatchRevokeAgents request to a user-domain BatchRevokeAgents request. Primarily useful in a server.
+func DecodeGRPCBatchRevokeAgentsRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.BatchRevokeAgentsRequest)
 	return req, nil
 }
 
@@ -317,9 +2488,9 @@ func EncodeGRPCUpdateUserResponse(_ context.Context, response interface{}) (inte
 	return resp, nil
 }
 
-// EncodeGRPCActiveUserResponse is a transport/grpc.EncodeResponseFunc that converts a
-// user-domain ActiveUser response to a gRPC ActiveUser reply. Primarily useful in a server.
-func EncodeGRPCActiveUserResponse(_ context.Context, response interface{}) (interface{}, error) {
+// EncodeGRPCActivateAccountResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ActivateAccount response to a gRPC ActivateAccount reply. Primarily useful in a server.
+func EncodeGRPCActivateAccountResponse(_ context.Context, response interface{}) (interface{}, error) {
 	resp := response.(*auth.LogonUser)
 	return resp, nil
 }
@@ -345,16 +2516,16 @@ func EncodeGRPCDeleteUserResponse(_ context.Context, response interface{}) (inte
 	return resp, nil
 }
 
-// EncodeGRPCUpdatePasswordResponse is a transport/grpc.EncodeResponseFunc that converts a
-// user-domain UpdatePassword response to a gRPC UpdatePassword reply. Primarily useful in a server.
-func EncodeGRPCUpdatePasswordResponse(_ context.Context, response interface{}) (interface{}, error) {
+// EncodeGRPCChangePasswordResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ChangePassword response to a gRPC ChangePassword reply. Primarily useful in a server.
+func EncodeGRPCChangePasswordResponse(_ context.Context, response interface{}) (interface{}, error) {
 	resp := response.(*core.Null)
 	return resp, nil
 }
 
-// EncodeGRPCLoginResponse is a transport/grpc.EncodeResponseFunc that converts a
-// user-domain Login response to a gRPC Login reply. Primarily useful in a server.
-func EncodeGRPCLoginResponse(_ context.Context, response interface{}) (interface{}, error) {
+// EncodeGRPCSignInResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SignIn response to a gRPC SignIn reply. Primarily useful in a server.
+func EncodeGRPCSignInResponse(_ context.Context, response interface{}) (interface{}, error) {
 	resp := response.(*auth.LogonUser)
 	return resp, nil
 }
@@ -366,11 +2537,648 @@ func EncodeGRPCLogoutResponse(_ context.Context, response interface{}) (interfac
 	return resp, nil
 }
 
+// EncodeGRPCSetUserStatusResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SetUserStatus response to a gRPC SetUserStatus reply. Primarily useful in a server.
+func EncodeGRPCSetUserStatusResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.User)
+	return resp, nil
+}
+
+// EncodeGRPCRefreshSessionResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RefreshSession response to a gRPC RefreshSession reply. Primarily useful in a server.
+func EncodeGRPCRefreshSessionResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.LogonUser)
+	return resp, nil
+}
+
+// EncodeGRPCGetCurrentUserResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetCurrentUser response to a gRPC GetCurrentUser reply. Primarily useful in a server.
+func EncodeGRPCGetCurrentUserResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.User)
+	return resp, nil
+}
+
+// EncodeGRPCCheckAccessResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CheckAccess response to a gRPC CheckAccess reply. Primarily useful in a server.
+func EncodeGRPCCheckAccessResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AccessDecision)
+	return resp, nil
+}
+
+// EncodeGRPCCreateRoleResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CreateRole response to a gRPC CreateRole reply. Primarily useful in a server.
+func EncodeGRPCCreateRoleResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Role)
+	return resp, nil
+}
+
+// EncodeGRPCUpdateRoleResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain UpdateRole response to a gRPC UpdateRole reply. Primarily useful in a server.
+func EncodeGRPCUpdateRoleResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Role)
+	return resp, nil
+}
+
+// EncodeGRPCGetRoleResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetRole response to a gRPC GetRole reply. Primarily useful in a server.
+func EncodeGRPCGetRoleResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Role)
+	return resp, nil
+}
+
+// EncodeGRPCListRolesResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListRoles response to a gRPC ListRoles reply. Primarily useful in a server.
+func EncodeGRPCListRolesResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*pb.ListRolesResponse)
+	return resp, nil
+}
+
+// EncodeGRPCDeleteRoleResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DeleteRole response to a gRPC DeleteRole reply. Primarily useful in a server.
+func EncodeGRPCDeleteRoleResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCCreatePolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CreatePolicy response to a gRPC CreatePolicy reply. Primarily useful in a server.
+func EncodeGRPCCreatePolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Policy)
+	return resp, nil
+}
+
+// EncodeGRPCUpdatePolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain UpdatePolicy response to a gRPC UpdatePolicy reply. Primarily useful in a server.
+func EncodeGRPCUpdatePolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Policy)
+	return resp, nil
+}
+
+// EncodeGRPCGetPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetPolicy response to a gRPC GetPolicy reply. Primarily useful in a server.
+func EncodeGRPCGetPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Policy)
+	return resp, nil
+}
+
+// EncodeGRPCListPoliciesResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListPolicies response to a gRPC ListPolicies reply. Primarily useful in a server.
+func EncodeGRPCListPoliciesResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*pb.ListPoliciesResponse)
+	return resp, nil
+}
+
+// EncodeGRPCDeletePolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DeletePolicy response to a gRPC DeletePolicy reply. Primarily useful in a server.
+func EncodeGRPCDeletePolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCCreateBindingResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CreateBinding response to a gRPC CreateBinding reply. Primarily useful in a server.
+func EncodeGRPCCreateBindingResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Binding)
+	return resp, nil
+}
+
+// EncodeGRPCUpdateBindingResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain UpdateBinding response to a gRPC UpdateBinding reply. Primarily useful in a server.
+func EncodeGRPCUpdateBindingResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Binding)
+	return resp, nil
+}
+
+// EncodeGRPCGetBindingResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetBinding response to a gRPC GetBinding reply. Primarily useful in a server.
+func EncodeGRPCGetBindingResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Binding)
+	return resp, nil
+}
+
+// EncodeGRPCListBindingsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListBindings response to a gRPC ListBindings reply. Primarily useful in a server.
+func EncodeGRPCListBindingsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*pb.ListBindingsResponse)
+	return resp, nil
+}
+
+// EncodeGRPCDeleteBindingResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DeleteBinding response to a gRPC DeleteBinding reply. Primarily useful in a server.
+func EncodeGRPCDeleteBindingResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCCreateResourceResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CreateResource response to a gRPC CreateResource reply. Primarily useful in a server.
+func EncodeGRPCCreateResourceResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Resource)
+	return resp, nil
+}
+
+// EncodeGRPCUpdateResourceResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain UpdateResource response to a gRPC UpdateResource reply. Primarily useful in a server.
+func EncodeGRPCUpdateResourceResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Resource)
+	return resp, nil
+}
+
+// EncodeGRPCGetResourceResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetResource response to a gRPC GetResource reply. Primarily useful in a server.
+func EncodeGRPCGetResourceResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Resource)
+	return resp, nil
+}
+
+// EncodeGRPCListResourcesResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListResources response to a gRPC ListResources reply. Primarily useful in a server.
+func EncodeGRPCListResourcesResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*pb.ListResourcesResponse)
+	return resp, nil
+}
+
+// EncodeGRPCDeleteResourceResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DeleteResource response to a gRPC DeleteResource reply. Primarily useful in a server.
+func EncodeGRPCDeleteResourceResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCCreateGroupResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CreateGroup response to a gRPC CreateGroup reply. Primarily useful in a server.
+func EncodeGRPCCreateGroupResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Group)
+	return resp, nil
+}
+
+// EncodeGRPCUpdateGroupResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain UpdateGroup response to a gRPC UpdateGroup reply. Primarily useful in a server.
+func EncodeGRPCUpdateGroupResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Group)
+	return resp, nil
+}
+
+// EncodeGRPCGetGroupResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetGroup response to a gRPC GetGroup reply. Primarily useful in a server.
+func EncodeGRPCGetGroupResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Group)
+	return resp, nil
+}
+
+// EncodeGRPCListGroupsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListGroups response to a gRPC ListGroups reply. Primarily useful in a server.
+func EncodeGRPCListGroupsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*pb.ListGroupsResponse)
+	return resp, nil
+}
+
+// EncodeGRPCDeleteGroupResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DeleteGroup response to a gRPC DeleteGroup reply. Primarily useful in a server.
+func EncodeGRPCDeleteGroupResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCSaveIdentityDomainResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveIdentityDomain response to a gRPC SaveIdentityDomain reply. Primarily useful in a server.
+func EncodeGRPCSaveIdentityDomainResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.IdentityDomain)
+	return resp, nil
+}
+
+// EncodeGRPCSaveOrgUnitResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveOrgUnit response to a gRPC SaveOrgUnit reply. Primarily useful in a server.
+func EncodeGRPCSaveOrgUnitResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.OrgUnit)
+	return resp, nil
+}
+
+// EncodeGRPCSaveEmployeeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveEmployee response to a gRPC SaveEmployee reply. Primarily useful in a server.
+func EncodeGRPCSaveEmployeeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Employee)
+	return resp, nil
+}
+
+// EncodeGRPCSavePositionResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SavePosition response to a gRPC SavePosition reply. Primarily useful in a server.
+func EncodeGRPCSavePositionResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Position)
+	return resp, nil
+}
+
+// EncodeGRPCSaveAssignmentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveAssignment response to a gRPC SaveAssignment reply. Primarily useful in a server.
+func EncodeGRPCSaveAssignmentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Assignment)
+	return resp, nil
+}
+
+// EncodeGRPCSaveApplicationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveApplication response to a gRPC SaveApplication reply. Primarily useful in a server.
+func EncodeGRPCSaveApplicationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Application)
+	return resp, nil
+}
+
+// EncodeGRPCSaveAdmissionResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveAdmission response to a gRPC SaveAdmission reply. Primarily useful in a server.
+func EncodeGRPCSaveAdmissionResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Admission)
+	return resp, nil
+}
+
+// EncodeGRPCSaveDelegationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveDelegation response to a gRPC SaveDelegation reply. Primarily useful in a server.
+func EncodeGRPCSaveDelegationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Delegation)
+	return resp, nil
+}
+
+// EncodeGRPCSaveAttributeDefinitionResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveAttributeDefinition response to a gRPC SaveAttributeDefinition reply. Primarily useful in a server.
+func EncodeGRPCSaveAttributeDefinitionResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AttributeDefinition)
+	return resp, nil
+}
+
+// EncodeGRPCGetDirectoryResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetDirectory response to a gRPC GetDirectory reply. Primarily useful in a server.
+func EncodeGRPCGetDirectoryResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectorySnapshot)
+	return resp, nil
+}
+
+// EncodeGRPCGetMyDirectoryResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetMyDirectory response to a gRPC GetMyDirectory reply. Primarily useful in a server.
+func EncodeGRPCGetMyDirectoryResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectorySnapshot)
+	return resp, nil
+}
+
+// EncodeGRPCPreviewScopeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewScope response to a gRPC PreviewScope reply. Primarily useful in a server.
+func EncodeGRPCPreviewScopeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.ScopePreview)
+	return resp, nil
+}
+
+// EncodeGRPCLeaveCompanyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain LeaveCompany response to a gRPC LeaveCompany reply. Primarily useful in a server.
+func EncodeGRPCLeaveCompanyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Employee)
+	return resp, nil
+}
+
+// EncodeGRPCPreviewUsersResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewUsers response to a gRPC PreviewUsers reply. Primarily useful in a server.
+func EncodeGRPCPreviewUsersResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.ImportReport)
+	return resp, nil
+}
+
+// EncodeGRPCImportUsersResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ImportUsers response to a gRPC ImportUsers reply. Primarily useful in a server.
+func EncodeGRPCImportUsersResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.ImportReport)
+	return resp, nil
+}
+
+// EncodeGRPCEnterApplicationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain EnterApplication response to a gRPC EnterApplication reply. Primarily useful in a server.
+func EncodeGRPCEnterApplicationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.LogonUser)
+	return resp, nil
+}
+
+// EncodeGRPCBeginAuthenticationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain BeginAuthentication response to a gRPC BeginAuthentication reply. Primarily useful in a server.
+func EncodeGRPCBeginAuthenticationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuthenticationStep)
+	return resp, nil
+}
+
+// EncodeGRPCVerifyAuthenticationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain VerifyAuthentication response to a gRPC VerifyAuthentication reply. Primarily useful in a server.
+func EncodeGRPCVerifyAuthenticationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuthenticationStep)
+	return resp, nil
+}
+
+// EncodeGRPCCompleteAuthenticationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CompleteAuthentication response to a gRPC CompleteAuthentication reply. Primarily useful in a server.
+func EncodeGRPCCompleteAuthenticationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.LogonUser)
+	return resp, nil
+}
+
+// EncodeGRPCCancelAuthenticationResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain CancelAuthentication response to a gRPC CancelAuthentication reply. Primarily useful in a server.
+func EncodeGRPCCancelAuthenticationResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCGetMySessionsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetMySessions response to a gRPC GetMySessions reply. Primarily useful in a server.
+func EncodeGRPCGetMySessionsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.SessionDirectory)
+	return resp, nil
+}
+
+// EncodeGRPCRevokeSessionResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RevokeSession response to a gRPC RevokeSession reply. Primarily useful in a server.
+func EncodeGRPCRevokeSessionResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCSwitchCompanyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SwitchCompany response to a gRPC SwitchCompany reply. Primarily useful in a server.
+func EncodeGRPCSwitchCompanyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.LogonUser)
+	return resp, nil
+}
+
+// EncodeGRPCOpenWorkItemResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain OpenWorkItem response to a gRPC OpenWorkItem reply. Primarily useful in a server.
+func EncodeGRPCOpenWorkItemResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.WorkItem)
+	return resp, nil
+}
+
+// EncodeGRPCClaimWorkItemResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ClaimWorkItem response to a gRPC ClaimWorkItem reply. Primarily useful in a server.
+func EncodeGRPCClaimWorkItemResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.WorkItem)
+	return resp, nil
+}
+
+// EncodeGRPCReleaseWorkItemResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ReleaseWorkItem response to a gRPC ReleaseWorkItem reply. Primarily useful in a server.
+func EncodeGRPCReleaseWorkItemResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.WorkItem)
+	return resp, nil
+}
+
+// EncodeGRPCSubmitWorkItemResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SubmitWorkItem response to a gRPC SubmitWorkItem reply. Primarily useful in a server.
+func EncodeGRPCSubmitWorkItemResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.WorkItem)
+	return resp, nil
+}
+
+// EncodeGRPCGetWorkItemResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetWorkItem response to a gRPC GetWorkItem reply. Primarily useful in a server.
+func EncodeGRPCGetWorkItemResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.WorkItem)
+	return resp, nil
+}
+
+// EncodeGRPCBeginStepUpResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain BeginStepUp response to a gRPC BeginStepUp reply. Primarily useful in a server.
+func EncodeGRPCBeginStepUpResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.StepUpChallenge)
+	return resp, nil
+}
+
+// EncodeGRPCVerifyStepUpResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain VerifyStepUp response to a gRPC VerifyStepUp reply. Primarily useful in a server.
+func EncodeGRPCVerifyStepUpResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.StepUpProof)
+	return resp, nil
+}
+
+// EncodeGRPCPreviewAgentAccessResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewAgentAccess response to a gRPC PreviewAgentAccess reply. Primarily useful in a server.
+func EncodeGRPCPreviewAgentAccessResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AgentDirectory)
+	return resp, nil
+}
+
+// EncodeGRPCSetAgentAccessResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SetAgentAccess response to a gRPC SetAgentAccess reply. Primarily useful in a server.
+func EncodeGRPCSetAgentAccessResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AgentDirectory)
+	return resp, nil
+}
+
+// EncodeGRPCListMyAgentsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ListMyAgents response to a gRPC ListMyAgents reply. Primarily useful in a server.
+func EncodeGRPCListMyAgentsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AgentDirectory)
+	return resp, nil
+}
+
+// EncodeGRPCIssueAgentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain IssueAgent response to a gRPC IssueAgent reply. Primarily useful in a server.
+func EncodeGRPCIssueAgentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.IssuedAgent)
+	return resp, nil
+}
+
+// EncodeGRPCRotateAgentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RotateAgent response to a gRPC RotateAgent reply. Primarily useful in a server.
+func EncodeGRPCRotateAgentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.IssuedAgent)
+	return resp, nil
+}
+
+// EncodeGRPCRevokeAgentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RevokeAgent response to a gRPC RevokeAgent reply. Primarily useful in a server.
+func EncodeGRPCRevokeAgentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCRevokeAllCredentialsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RevokeAllCredentials response to a gRPC RevokeAllCredentials reply. Primarily useful in a server.
+func EncodeGRPCRevokeAllCredentialsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
+	return resp, nil
+}
+
+// EncodeGRPCProbeAgentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ProbeAgent response to a gRPC ProbeAgent reply. Primarily useful in a server.
+func EncodeGRPCProbeAgentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AgentProbe)
+	return resp, nil
+}
+
+// EncodeGRPCSaveDataPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SaveDataPolicy response to a gRPC SaveDataPolicy reply. Primarily useful in a server.
+func EncodeGRPCSaveDataPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DataPolicyState)
+	return resp, nil
+}
+
+// EncodeGRPCGetDataPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetDataPolicy response to a gRPC GetDataPolicy reply. Primarily useful in a server.
+func EncodeGRPCGetDataPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DataPolicyState)
+	return resp, nil
+}
+
+// EncodeGRPCPreviewDataPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewDataPolicy response to a gRPC PreviewDataPolicy reply. Primarily useful in a server.
+func EncodeGRPCPreviewDataPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DataPreview)
+	return resp, nil
+}
+
+// EncodeGRPCPublishDataPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PublishDataPolicy response to a gRPC PublishDataPolicy reply. Primarily useful in a server.
+func EncodeGRPCPublishDataPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DataPolicyState)
+	return resp, nil
+}
+
+// EncodeGRPCDisableDataPolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DisableDataPolicy response to a gRPC DisableDataPolicy reply. Primarily useful in a server.
+func EncodeGRPCDisableDataPolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DataPolicyState)
+	return resp, nil
+}
+
+// EncodeGRPCResolveKnowledgeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ResolveKnowledge response to a gRPC ResolveKnowledge reply. Primarily useful in a server.
+func EncodeGRPCResolveKnowledgeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.KnowledgeGrant)
+	return resp, nil
+}
+
+// EncodeGRPCResolveKnowledgeAgentResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ResolveKnowledgeAgent response to a gRPC ResolveKnowledgeAgent reply. Primarily useful in a server.
+func EncodeGRPCResolveKnowledgeAgentResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.KnowledgeGrant)
+	return resp, nil
+}
+
+// EncodeGRPCDelegateKnowledgeTaskResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DelegateKnowledgeTask response to a gRPC DelegateKnowledgeTask reply. Primarily useful in a server.
+func EncodeGRPCDelegateKnowledgeTaskResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.KnowledgeGrant)
+	return resp, nil
+}
+
+// EncodeGRPCResolveKnowledgeTaskResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ResolveKnowledgeTask response to a gRPC ResolveKnowledgeTask reply. Primarily useful in a server.
+func EncodeGRPCResolveKnowledgeTaskResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.KnowledgeGrant)
+	return resp, nil
+}
+
+// EncodeGRPCSendCodeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SendCode response to a gRPC SendCode reply. Primarily useful in a server.
+func EncodeGRPCSendCodeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuthenticationStep)
+	return resp, nil
+}
+
+// EncodeGRPCBeginSecurityFactorResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain BeginSecurityFactor response to a gRPC BeginSecurityFactor reply. Primarily useful in a server.
+func EncodeGRPCBeginSecurityFactorResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuthenticationStep)
+	return resp, nil
+}
+
+// EncodeGRPCIssueRecoveryCodesResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain IssueRecoveryCodes response to a gRPC IssueRecoveryCodes reply. Primarily useful in a server.
+func EncodeGRPCIssueRecoveryCodesResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.RecoveryCodes)
+	return resp, nil
+}
+
+// EncodeGRPCApproveRecoveryResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ApproveRecovery response to a gRPC ApproveRecovery reply. Primarily useful in a server.
+func EncodeGRPCApproveRecoveryResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.RecoveryCodes)
+	return resp, nil
+}
+
+// EncodeGRPCManagedDirectoryResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ManagedDirectory response to a gRPC ManagedDirectory reply. Primarily useful in a server.
+func EncodeGRPCManagedDirectoryResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectorySnapshot)
+	return resp, nil
+}
+
+// EncodeGRPCDirectoryHistoryResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain DirectoryHistory response to a gRPC DirectoryHistory reply. Primarily useful in a server.
+func EncodeGRPCDirectoryHistoryResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectorySnapshot)
+	return resp, nil
+}
+
+// EncodeGRPCPreviewDirectoryChangeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PreviewDirectoryChange response to a gRPC PreviewDirectoryChange reply. Primarily useful in a server.
+func EncodeGRPCPreviewDirectoryChangeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectoryChangeResult)
+	return resp, nil
+}
+
+// EncodeGRPCApplyDirectoryChangeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ApplyDirectoryChange response to a gRPC ApplyDirectoryChange reply. Primarily useful in a server.
+func EncodeGRPCApplyDirectoryChangeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.DirectoryChangeResult)
+	return resp, nil
+}
+
+// EncodeGRPCInspectCatalogResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain InspectCatalog response to a gRPC InspectCatalog reply. Primarily useful in a server.
+func EncodeGRPCInspectCatalogResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.CatalogImpact)
+	return resp, nil
+}
+
+// EncodeGRPCRevisePolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain RevisePolicy response to a gRPC RevisePolicy reply. Primarily useful in a server.
+func EncodeGRPCRevisePolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.Policy)
+	return resp, nil
+}
+
+// EncodeGRPCSimulatePolicyResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain SimulatePolicy response to a gRPC SimulatePolicy reply. Primarily useful in a server.
+func EncodeGRPCSimulatePolicyResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AccessDecision)
+	return resp, nil
+}
+
+// EncodeGRPCQueryAuditResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain QueryAudit response to a gRPC QueryAudit reply. Primarily useful in a server.
+func EncodeGRPCQueryAuditResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuditPage)
+	return resp, nil
+}
+
+// EncodeGRPCExportAuditResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ExportAudit response to a gRPC ExportAudit reply. Primarily useful in a server.
+func EncodeGRPCExportAuditResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.AuditPage)
+	return resp, nil
+}
+
+// EncodeGRPCPurgeAuditResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain PurgeAudit response to a gRPC PurgeAudit reply. Primarily useful in a server.
+func EncodeGRPCPurgeAuditResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.SecurityResult)
+	return resp, nil
+}
+
+// EncodeGRPCBatchRevokeAgentsResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain BatchRevokeAgents response to a gRPC BatchRevokeAgents reply. Primarily useful in a server.
+func EncodeGRPCBatchRevokeAgentsResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.SecurityResult)
+	return resp, nil
+}
+
 // Helpers
 
 func metadataToContext(ctx context.Context, md metadata.MD) context.Context {
 	for k, v := range md {
-		if v != nil {
+		if len(v) > 0 {
 			// The key is added both in metadata format (k) which is all lower
 			// and the http.CanonicalHeaderKey of the key so that it can be
 			// accessed in either format

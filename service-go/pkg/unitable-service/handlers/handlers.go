@@ -70,6 +70,14 @@ func (s unitableServer) CreateRow(ctx context.Context, in *pb.CreateRowRequest) 
 	}
 	in = proto.Clone(in).(*pb.CreateRowRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		out, err := s.writeScoped(ctx, approved, in.Database, in.Table, "", []*core.Object{in.Row}, true, nil)
+		if err != nil {
+			return nil, err
+		}
+		return out[0], nil
+	}
+
 	if in.Row == nil || len(in.Row.Vals) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row")
 	}
@@ -80,7 +88,7 @@ func (s unitableServer) CreateRow(ctx context.Context, in *pb.CreateRowRequest) 
 
 	tableID := in.Database + "." + in.Table
 	if _, err := s.Synchro().InsertRow(ctx, tableID, in.Row); err != nil {
-		return nil, core.NewInternalError("failed to insert the row in %s, (%v)", in.Table, in.Row.ToMapInterface())
+		return nil, core.NewInternalError("row operation failed")
 	}
 
 	hook.GetHook().Run(ctx)
@@ -107,6 +115,20 @@ func (s unitableServer) UpdateRow(ctx context.Context, in *pb.UpdateRowRequest) 
 	}
 	in = proto.Clone(in).(*pb.UpdateRowRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		if in.Id == "" {
+			return nil, badRead()
+		}
+		if _, err := s.writeScoped(ctx, approved, in.Database, in.Table, in.Id, []*core.Object{in.Row}, false, in.UpdateMask); err != nil {
+			return nil, err
+		}
+		return &core.Null{}, nil
+	}
+
+	if in.UpdateMask != nil {
+		return nil, unsupportedScope()
+	}
+
 	if len(in.Id) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row id")
 	}
@@ -136,7 +158,7 @@ func (s unitableServer) UpdateRow(ctx context.Context, in *pb.UpdateRowRequest) 
 
 	tableId := in.Database + "." + in.Table
 	if _, err := s.Synchro().UpdateRow(ctx, tableId, in.Row); err != nil {
-		return nil, core.NewInternalError("failed to update the row in %s, (%v), err: %s", in.Table, in.Row.ToMapInterface(), err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	}
 
 	hook.GetHook().Run(ctx)
@@ -165,8 +187,18 @@ func (s unitableServer) GetRow(ctx context.Context, in *pb.GetRowRequest) (*core
 	}
 
 	tableId := in.Database + "." + in.Table
+	if approved := restrictedRead(ctx); approved != nil {
+		page, err := s.readPage(ctx, approved, &pb.ListRowRequest{Database: in.Database, Table: in.Table}, []string{in.Id})
+		if err != nil {
+			return nil, err
+		}
+		if len(page.Objects) != 1 {
+			return nil, core.NewNotFoundError("row unavailable")
+		}
+		return page.Objects[0], nil
+	}
 	if row, err := s.Synchro().GetRow(ctx, tableId, in.Id); err != nil {
-		return nil, core.NewInternalError("failed to get the row %s in %s, err: %s", in.Id, in.Table, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		return row, nil
 	}
@@ -203,8 +235,18 @@ func (s unitableServer) BatchGetRow(ctx context.Context, in *pb.BatchGetRowReque
 	}
 
 	tableId := in.Database + "." + in.Table
+	if approved := restrictedRead(ctx); approved != nil {
+		if len(ids) != len(in.Ids) {
+			return nil, core.NewInvalidArgumentError("invalid row IDs")
+		}
+		page, err := s.readPage(ctx, approved, &pb.ListRowRequest{Database: in.Database, Table: in.Table}, ids)
+		if err != nil {
+			return nil, err
+		}
+		return &pb.BatchGetRowResponse{Objects: page.Objects}, nil
+	}
 	if rows, err := s.Synchro().BatchGetRow(ctx, tableId, ids...); err != nil {
-		return nil, core.NewInternalError("failed to get the row %s in %s, err: %s", ids, in.Table, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		return &pb.BatchGetRowResponse{
 			Objects: rows,
@@ -235,7 +277,7 @@ func (s unitableServer) DeleteRow(ctx context.Context, in *pb.DeleteRowRequest) 
 
 	tableId := in.Database + "." + in.Table
 	if _, err := s.Synchro().DeleteRows(ctx, tableId, in.Id); err != nil {
-		return nil, core.NewInternalError("failed to delete the row %s in %s, err: %s", in.Id, in.Table, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		hook.GetHook().Run(ctx)
 		return &core.Null{}, nil
@@ -260,6 +302,12 @@ func (s unitableServer) ListRow(ctx context.Context, in *pb.ListRowRequest) (*pb
 	in = proto.Clone(in).(*pb.ListRowRequest)
 	in.Table = tableName
 
+	if approved := restrictedRead(ctx); approved != nil {
+		if approved.template != nil {
+			return s.scopedTemplate(ctx, approved, in, nil)
+		}
+		return s.readPage(ctx, approved, in, nil)
+	}
 	if in.Query != "" {
 		values := map[string]interface{}{}
 		if vals, ok := ctx.Value("http-request-query").(url.Values); ok {
@@ -280,15 +328,15 @@ func (s unitableServer) ListRow(ctx context.Context, in *pb.ListRowRequest) (*pb
 
 	qry, err := ParseQuery(in)
 	if err != nil {
-		return nil, core.NewInvalidArgumentError("invalid query parameters, error: %s", err.Error())
+		return nil, core.NewInvalidArgumentError("invalid query parameters")
 	}
 	if err = qry.Normalize(); err != nil {
-		return nil, core.NewInvalidArgumentError("invalid query parameters, error: %s", err.Error())
+		return nil, core.NewInvalidArgumentError("invalid query parameters")
 	}
 
 	tableId := in.Database + "." + in.Table
 	if rows, totalCnt, err := s.Synchro().QueryRows(ctx, tableId, qry); err != nil {
-		return nil, core.NewInternalError("failed to query the row in %s, err: %s", tableId, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 
 		return &pb.ListRowResponse{
@@ -316,18 +364,21 @@ func (s unitableServer) ExportRow(ctx context.Context, in *pb.ExportRowRequest) 
 	}
 	in = proto.Clone(in).(*pb.ExportRowRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		return s.exportScoped(ctx, approved, in)
+	}
 
 	qry, err := ParseQuery(in)
 	if err != nil {
-		return nil, core.NewInvalidArgumentError("invalid query parameters, error: %s", err.Error())
+		return nil, core.NewInvalidArgumentError("invalid query parameters")
 	}
 	if err = qry.Normalize(); err != nil {
-		return nil, core.NewInvalidArgumentError("invalid query parameters, error: %s", err.Error())
+		return nil, core.NewInvalidArgumentError("invalid query parameters")
 	}
 
 	tableId := in.Database + "." + in.Table
 	if rows, totalCnt, err := s.Synchro().QueryRows(ctx, tableId, qry); err != nil {
-		return nil, core.NewInternalError("failed to query the row in %s, err: %s", tableId, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		if len(in.Filename) > 0 {
 			meta := s.Synchro().GetMetaTable(synchro.TableId(in.Database, in.Table), nil)
@@ -429,6 +480,14 @@ func (s unitableServer) BatchCreateRows(ctx context.Context, in *pb.BatchCreateR
 	}
 	in = proto.Clone(in).(*pb.BatchCreateRowsRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		out, err := s.writeScoped(ctx, approved, in.Database, in.Table, "", in.Rows, true, nil)
+		if err != nil {
+			return nil, err
+		}
+		return &pb.BatchCreateRowsResponse{Objects: out}, nil
+	}
+
 	if len(in.Rows) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row")
 	}
@@ -445,8 +504,8 @@ func (s unitableServer) BatchCreateRows(ctx context.Context, in *pb.BatchCreateR
 	resp := &pb.BatchCreateRowsResponse{}
 	tableId := in.Database + "." + in.Table
 	if _, irs, err := s.Synchro().InsertRows(ctx, tableId, in.Rows...); err != nil {
-		logs.ErrLogw("failed to batch create the rows", "table", tableId, "error", err)
-		return nil, core.NewInternalError("failed to batch create the rows in %s, err: %s", tableId, err.Error())
+		logs.ErrLogw("failed to batch create rows")
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		for i, ir := range irs {
 			if ir > 0 {
@@ -478,6 +537,18 @@ func (s unitableServer) BatchUpdateRows(ctx context.Context, in *pb.BatchUpdateR
 	}
 	in = proto.Clone(in).(*pb.BatchUpdateRowsRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		out, err := s.writeScoped(ctx, approved, in.Database, in.Table, "", in.Rows, false, in.UpdateMask)
+		if err != nil {
+			return nil, err
+		}
+		return &pb.BatchUpdateRowsResponse{Objects: out}, nil
+	}
+
+	if in.UpdateMask != nil {
+		return nil, unsupportedScope()
+	}
+
 	if len(in.Rows) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row")
 	}
@@ -492,8 +563,8 @@ func (s unitableServer) BatchUpdateRows(ctx context.Context, in *pb.BatchUpdateR
 	resp := &pb.BatchUpdateRowsResponse{}
 	tableId := in.Database + "." + in.Table
 	if _, irs, err := s.Synchro().UpdateInsertRows(ctx, tableId, in.Rows...); err != nil {
-		logs.ErrLogw("failed to batch update the rows ", "table", tableId)
-		return nil, core.NewInternalError("failed to batch update the rows in %s, err: %s", tableId, err.Error())
+		logs.ErrLogw("failed to batch update rows")
+		return nil, core.NewInternalError("row operation failed")
 	} else {
 		for i, ir := range irs {
 			if ir > 0 {
@@ -531,7 +602,7 @@ func (s unitableServer) BatchDeleteRows(ctx context.Context, in *pb.BatchDeleteR
 
 	tableId := in.Database + "." + in.Table
 	if _, err := s.Synchro().DeleteRows(ctx, tableId, in.Ids...); err != nil {
-		return nil, core.NewInternalError("failed to batch delete the row in %s, err: %s", tableId, err.Error())
+		return nil, core.NewInternalError("row operation failed")
 	}
 
 	hook.GetHook().Run(ctx)

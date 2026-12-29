@@ -52,48 +52,240 @@ var _ nclient.Config
 
 const FullServiceName = "armory.auth.v1.Authing"
 
+func ValidateIAM(service pb.AuthingServer) error {
+	_, err := svc.BindIAM(service, nil)
+	return err
+}
+
 func NewEndpoints(options map[string]interface{}, services ...pb.AuthingServer) svc.Endpoints {
 	// Business domain.
 	var service pb.AuthingServer
+	var provider interface{}
 	{
 		if len(services) > 0 {
 			service = services[0]
 		} else {
 			service = handlers.NewService()
 		}
+		provider = service
+		// Keep the original IAM provider even when business wrappers replace the service.
 		// Wrap Service with middlewares. See handlers/middlewares.go
 		service = handlers.WrapService(service, options)
 	}
 
 	// Endpoint domain.
 	var (
-		createUserEndpoint       = svc.MakeCreateUserEndpoint(service)
-		batchCreateUsersEndpoint = svc.MakeBatchCreateUsersEndpoint(service)
-		updateUserEndpoint       = svc.MakeUpdateUserEndpoint(service)
-		activeUserEndpoint       = svc.MakeActiveUserEndpoint(service)
-		getUserEndpoint          = svc.MakeGetUserEndpoint(service)
-		listUserEndpoint         = svc.MakeListUserEndpoint(service)
-		deleteUserEndpoint       = svc.MakeDeleteUserEndpoint(service)
-		updatePasswordEndpoint   = svc.MakeUpdatePasswordEndpoint(service)
-		loginEndpoint            = svc.MakeLoginEndpoint(service)
-		logoutEndpoint           = svc.MakeLogoutEndpoint(service)
+		createUserEndpoint              = svc.MakeCreateUserEndpoint(service)
+		batchCreateUsersEndpoint        = svc.MakeBatchCreateUsersEndpoint(service)
+		updateUserEndpoint              = svc.MakeUpdateUserEndpoint(service)
+		activateAccountEndpoint         = svc.MakeActivateAccountEndpoint(service)
+		getUserEndpoint                 = svc.MakeGetUserEndpoint(service)
+		listUserEndpoint                = svc.MakeListUserEndpoint(service)
+		deleteUserEndpoint              = svc.MakeDeleteUserEndpoint(service)
+		changePasswordEndpoint          = svc.MakeChangePasswordEndpoint(service)
+		signInEndpoint                  = svc.MakeSignInEndpoint(service)
+		logoutEndpoint                  = svc.MakeLogoutEndpoint(service)
+		setUserStatusEndpoint           = svc.MakeSetUserStatusEndpoint(service)
+		refreshSessionEndpoint          = svc.MakeRefreshSessionEndpoint(service)
+		getCurrentUserEndpoint          = svc.MakeGetCurrentUserEndpoint(service)
+		checkAccessEndpoint             = svc.MakeCheckAccessEndpoint(service)
+		createRoleEndpoint              = svc.MakeCreateRoleEndpoint(service)
+		updateRoleEndpoint              = svc.MakeUpdateRoleEndpoint(service)
+		getRoleEndpoint                 = svc.MakeGetRoleEndpoint(service)
+		listRolesEndpoint               = svc.MakeListRolesEndpoint(service)
+		deleteRoleEndpoint              = svc.MakeDeleteRoleEndpoint(service)
+		createPolicyEndpoint            = svc.MakeCreatePolicyEndpoint(service)
+		updatePolicyEndpoint            = svc.MakeUpdatePolicyEndpoint(service)
+		getPolicyEndpoint               = svc.MakeGetPolicyEndpoint(service)
+		listPoliciesEndpoint            = svc.MakeListPoliciesEndpoint(service)
+		deletePolicyEndpoint            = svc.MakeDeletePolicyEndpoint(service)
+		createBindingEndpoint           = svc.MakeCreateBindingEndpoint(service)
+		updateBindingEndpoint           = svc.MakeUpdateBindingEndpoint(service)
+		getBindingEndpoint              = svc.MakeGetBindingEndpoint(service)
+		listBindingsEndpoint            = svc.MakeListBindingsEndpoint(service)
+		deleteBindingEndpoint           = svc.MakeDeleteBindingEndpoint(service)
+		createResourceEndpoint          = svc.MakeCreateResourceEndpoint(service)
+		updateResourceEndpoint          = svc.MakeUpdateResourceEndpoint(service)
+		getResourceEndpoint             = svc.MakeGetResourceEndpoint(service)
+		listResourcesEndpoint           = svc.MakeListResourcesEndpoint(service)
+		deleteResourceEndpoint          = svc.MakeDeleteResourceEndpoint(service)
+		createGroupEndpoint             = svc.MakeCreateGroupEndpoint(service)
+		updateGroupEndpoint             = svc.MakeUpdateGroupEndpoint(service)
+		getGroupEndpoint                = svc.MakeGetGroupEndpoint(service)
+		listGroupsEndpoint              = svc.MakeListGroupsEndpoint(service)
+		deleteGroupEndpoint             = svc.MakeDeleteGroupEndpoint(service)
+		saveIdentityDomainEndpoint      = svc.MakeSaveIdentityDomainEndpoint(service)
+		saveOrgUnitEndpoint             = svc.MakeSaveOrgUnitEndpoint(service)
+		saveEmployeeEndpoint            = svc.MakeSaveEmployeeEndpoint(service)
+		savePositionEndpoint            = svc.MakeSavePositionEndpoint(service)
+		saveAssignmentEndpoint          = svc.MakeSaveAssignmentEndpoint(service)
+		saveApplicationEndpoint         = svc.MakeSaveApplicationEndpoint(service)
+		saveAdmissionEndpoint           = svc.MakeSaveAdmissionEndpoint(service)
+		saveDelegationEndpoint          = svc.MakeSaveDelegationEndpoint(service)
+		saveAttributeDefinitionEndpoint = svc.MakeSaveAttributeDefinitionEndpoint(service)
+		getDirectoryEndpoint            = svc.MakeGetDirectoryEndpoint(service)
+		getMyDirectoryEndpoint          = svc.MakeGetMyDirectoryEndpoint(service)
+		previewScopeEndpoint            = svc.MakePreviewScopeEndpoint(service)
+		leaveCompanyEndpoint            = svc.MakeLeaveCompanyEndpoint(service)
+		previewUsersEndpoint            = svc.MakePreviewUsersEndpoint(service)
+		importUsersEndpoint             = svc.MakeImportUsersEndpoint(service)
+		enterApplicationEndpoint        = svc.MakeEnterApplicationEndpoint(service)
+		beginAuthenticationEndpoint     = svc.MakeBeginAuthenticationEndpoint(service)
+		verifyAuthenticationEndpoint    = svc.MakeVerifyAuthenticationEndpoint(service)
+		completeAuthenticationEndpoint  = svc.MakeCompleteAuthenticationEndpoint(service)
+		cancelAuthenticationEndpoint    = svc.MakeCancelAuthenticationEndpoint(service)
+		getMySessionsEndpoint           = svc.MakeGetMySessionsEndpoint(service)
+		revokeSessionEndpoint           = svc.MakeRevokeSessionEndpoint(service)
+		switchCompanyEndpoint           = svc.MakeSwitchCompanyEndpoint(service)
+		openWorkItemEndpoint            = svc.MakeOpenWorkItemEndpoint(service)
+		claimWorkItemEndpoint           = svc.MakeClaimWorkItemEndpoint(service)
+		releaseWorkItemEndpoint         = svc.MakeReleaseWorkItemEndpoint(service)
+		submitWorkItemEndpoint          = svc.MakeSubmitWorkItemEndpoint(service)
+		getWorkItemEndpoint             = svc.MakeGetWorkItemEndpoint(service)
+		beginStepUpEndpoint             = svc.MakeBeginStepUpEndpoint(service)
+		verifyStepUpEndpoint            = svc.MakeVerifyStepUpEndpoint(service)
+		previewAgentAccessEndpoint      = svc.MakePreviewAgentAccessEndpoint(service)
+		setAgentAccessEndpoint          = svc.MakeSetAgentAccessEndpoint(service)
+		listMyAgentsEndpoint            = svc.MakeListMyAgentsEndpoint(service)
+		issueAgentEndpoint              = svc.MakeIssueAgentEndpoint(service)
+		rotateAgentEndpoint             = svc.MakeRotateAgentEndpoint(service)
+		revokeAgentEndpoint             = svc.MakeRevokeAgentEndpoint(service)
+		revokeAllCredentialsEndpoint    = svc.MakeRevokeAllCredentialsEndpoint(service)
+		probeAgentEndpoint              = svc.MakeProbeAgentEndpoint(service)
+		saveDataPolicyEndpoint          = svc.MakeSaveDataPolicyEndpoint(service)
+		getDataPolicyEndpoint           = svc.MakeGetDataPolicyEndpoint(service)
+		previewDataPolicyEndpoint       = svc.MakePreviewDataPolicyEndpoint(service)
+		publishDataPolicyEndpoint       = svc.MakePublishDataPolicyEndpoint(service)
+		disableDataPolicyEndpoint       = svc.MakeDisableDataPolicyEndpoint(service)
+		resolveKnowledgeEndpoint        = svc.MakeResolveKnowledgeEndpoint(service)
+		resolveKnowledgeAgentEndpoint   = svc.MakeResolveKnowledgeAgentEndpoint(service)
+		delegateKnowledgeTaskEndpoint   = svc.MakeDelegateKnowledgeTaskEndpoint(service)
+		resolveKnowledgeTaskEndpoint    = svc.MakeResolveKnowledgeTaskEndpoint(service)
+		sendCodeEndpoint                = svc.MakeSendCodeEndpoint(service)
+		beginSecurityFactorEndpoint     = svc.MakeBeginSecurityFactorEndpoint(service)
+		issueRecoveryCodesEndpoint      = svc.MakeIssueRecoveryCodesEndpoint(service)
+		approveRecoveryEndpoint         = svc.MakeApproveRecoveryEndpoint(service)
+		managedDirectoryEndpoint        = svc.MakeManagedDirectoryEndpoint(service)
+		directoryHistoryEndpoint        = svc.MakeDirectoryHistoryEndpoint(service)
+		previewDirectoryChangeEndpoint  = svc.MakePreviewDirectoryChangeEndpoint(service)
+		applyDirectoryChangeEndpoint    = svc.MakeApplyDirectoryChangeEndpoint(service)
+		inspectCatalogEndpoint          = svc.MakeInspectCatalogEndpoint(service)
+		revisePolicyEndpoint            = svc.MakeRevisePolicyEndpoint(service)
+		simulatePolicyEndpoint          = svc.MakeSimulatePolicyEndpoint(service)
+		queryAuditEndpoint              = svc.MakeQueryAuditEndpoint(service)
+		exportAuditEndpoint             = svc.MakeExportAuditEndpoint(service)
+		purgeAuditEndpoint              = svc.MakePurgeAuditEndpoint(service)
+		batchRevokeAgentsEndpoint       = svc.MakeBatchRevokeAgentsEndpoint(service)
 	)
 
 	endpoints := svc.Endpoints{
-		CreateUserEndpoint:       createUserEndpoint,
-		BatchCreateUsersEndpoint: batchCreateUsersEndpoint,
-		UpdateUserEndpoint:       updateUserEndpoint,
-		ActiveUserEndpoint:       activeUserEndpoint,
-		GetUserEndpoint:          getUserEndpoint,
-		ListUserEndpoint:         listUserEndpoint,
-		DeleteUserEndpoint:       deleteUserEndpoint,
-		UpdatePasswordEndpoint:   updatePasswordEndpoint,
-		LoginEndpoint:            loginEndpoint,
-		LogoutEndpoint:           logoutEndpoint,
+		CreateUserEndpoint:              createUserEndpoint,
+		BatchCreateUsersEndpoint:        batchCreateUsersEndpoint,
+		UpdateUserEndpoint:              updateUserEndpoint,
+		ActivateAccountEndpoint:         activateAccountEndpoint,
+		GetUserEndpoint:                 getUserEndpoint,
+		ListUserEndpoint:                listUserEndpoint,
+		DeleteUserEndpoint:              deleteUserEndpoint,
+		ChangePasswordEndpoint:          changePasswordEndpoint,
+		SignInEndpoint:                  signInEndpoint,
+		LogoutEndpoint:                  logoutEndpoint,
+		SetUserStatusEndpoint:           setUserStatusEndpoint,
+		RefreshSessionEndpoint:          refreshSessionEndpoint,
+		GetCurrentUserEndpoint:          getCurrentUserEndpoint,
+		CheckAccessEndpoint:             checkAccessEndpoint,
+		CreateRoleEndpoint:              createRoleEndpoint,
+		UpdateRoleEndpoint:              updateRoleEndpoint,
+		GetRoleEndpoint:                 getRoleEndpoint,
+		ListRolesEndpoint:               listRolesEndpoint,
+		DeleteRoleEndpoint:              deleteRoleEndpoint,
+		CreatePolicyEndpoint:            createPolicyEndpoint,
+		UpdatePolicyEndpoint:            updatePolicyEndpoint,
+		GetPolicyEndpoint:               getPolicyEndpoint,
+		ListPoliciesEndpoint:            listPoliciesEndpoint,
+		DeletePolicyEndpoint:            deletePolicyEndpoint,
+		CreateBindingEndpoint:           createBindingEndpoint,
+		UpdateBindingEndpoint:           updateBindingEndpoint,
+		GetBindingEndpoint:              getBindingEndpoint,
+		ListBindingsEndpoint:            listBindingsEndpoint,
+		DeleteBindingEndpoint:           deleteBindingEndpoint,
+		CreateResourceEndpoint:          createResourceEndpoint,
+		UpdateResourceEndpoint:          updateResourceEndpoint,
+		GetResourceEndpoint:             getResourceEndpoint,
+		ListResourcesEndpoint:           listResourcesEndpoint,
+		DeleteResourceEndpoint:          deleteResourceEndpoint,
+		CreateGroupEndpoint:             createGroupEndpoint,
+		UpdateGroupEndpoint:             updateGroupEndpoint,
+		GetGroupEndpoint:                getGroupEndpoint,
+		ListGroupsEndpoint:              listGroupsEndpoint,
+		DeleteGroupEndpoint:             deleteGroupEndpoint,
+		SaveIdentityDomainEndpoint:      saveIdentityDomainEndpoint,
+		SaveOrgUnitEndpoint:             saveOrgUnitEndpoint,
+		SaveEmployeeEndpoint:            saveEmployeeEndpoint,
+		SavePositionEndpoint:            savePositionEndpoint,
+		SaveAssignmentEndpoint:          saveAssignmentEndpoint,
+		SaveApplicationEndpoint:         saveApplicationEndpoint,
+		SaveAdmissionEndpoint:           saveAdmissionEndpoint,
+		SaveDelegationEndpoint:          saveDelegationEndpoint,
+		SaveAttributeDefinitionEndpoint: saveAttributeDefinitionEndpoint,
+		GetDirectoryEndpoint:            getDirectoryEndpoint,
+		GetMyDirectoryEndpoint:          getMyDirectoryEndpoint,
+		PreviewScopeEndpoint:            previewScopeEndpoint,
+		LeaveCompanyEndpoint:            leaveCompanyEndpoint,
+		PreviewUsersEndpoint:            previewUsersEndpoint,
+		ImportUsersEndpoint:             importUsersEndpoint,
+		EnterApplicationEndpoint:        enterApplicationEndpoint,
+		BeginAuthenticationEndpoint:     beginAuthenticationEndpoint,
+		VerifyAuthenticationEndpoint:    verifyAuthenticationEndpoint,
+		CompleteAuthenticationEndpoint:  completeAuthenticationEndpoint,
+		CancelAuthenticationEndpoint:    cancelAuthenticationEndpoint,
+		GetMySessionsEndpoint:           getMySessionsEndpoint,
+		RevokeSessionEndpoint:           revokeSessionEndpoint,
+		SwitchCompanyEndpoint:           switchCompanyEndpoint,
+		OpenWorkItemEndpoint:            openWorkItemEndpoint,
+		ClaimWorkItemEndpoint:           claimWorkItemEndpoint,
+		ReleaseWorkItemEndpoint:         releaseWorkItemEndpoint,
+		SubmitWorkItemEndpoint:          submitWorkItemEndpoint,
+		GetWorkItemEndpoint:             getWorkItemEndpoint,
+		BeginStepUpEndpoint:             beginStepUpEndpoint,
+		VerifyStepUpEndpoint:            verifyStepUpEndpoint,
+		PreviewAgentAccessEndpoint:      previewAgentAccessEndpoint,
+		SetAgentAccessEndpoint:          setAgentAccessEndpoint,
+		ListMyAgentsEndpoint:            listMyAgentsEndpoint,
+		IssueAgentEndpoint:              issueAgentEndpoint,
+		RotateAgentEndpoint:             rotateAgentEndpoint,
+		RevokeAgentEndpoint:             revokeAgentEndpoint,
+		RevokeAllCredentialsEndpoint:    revokeAllCredentialsEndpoint,
+		ProbeAgentEndpoint:              probeAgentEndpoint,
+		SaveDataPolicyEndpoint:          saveDataPolicyEndpoint,
+		GetDataPolicyEndpoint:           getDataPolicyEndpoint,
+		PreviewDataPolicyEndpoint:       previewDataPolicyEndpoint,
+		PublishDataPolicyEndpoint:       publishDataPolicyEndpoint,
+		DisableDataPolicyEndpoint:       disableDataPolicyEndpoint,
+		ResolveKnowledgeEndpoint:        resolveKnowledgeEndpoint,
+		ResolveKnowledgeAgentEndpoint:   resolveKnowledgeAgentEndpoint,
+		DelegateKnowledgeTaskEndpoint:   delegateKnowledgeTaskEndpoint,
+		ResolveKnowledgeTaskEndpoint:    resolveKnowledgeTaskEndpoint,
+		SendCodeEndpoint:                sendCodeEndpoint,
+		BeginSecurityFactorEndpoint:     beginSecurityFactorEndpoint,
+		IssueRecoveryCodesEndpoint:      issueRecoveryCodesEndpoint,
+		ApproveRecoveryEndpoint:         approveRecoveryEndpoint,
+		ManagedDirectoryEndpoint:        managedDirectoryEndpoint,
+		DirectoryHistoryEndpoint:        directoryHistoryEndpoint,
+		PreviewDirectoryChangeEndpoint:  previewDirectoryChangeEndpoint,
+		ApplyDirectoryChangeEndpoint:    applyDirectoryChangeEndpoint,
+		InspectCatalogEndpoint:          inspectCatalogEndpoint,
+		RevisePolicyEndpoint:            revisePolicyEndpoint,
+		SimulatePolicyEndpoint:          simulatePolicyEndpoint,
+		QueryAuditEndpoint:              queryAuditEndpoint,
+		ExportAuditEndpoint:             exportAuditEndpoint,
+		PurgeAuditEndpoint:              purgeAuditEndpoint,
+		BatchRevokeAgentsEndpoint:       batchRevokeAgentsEndpoint,
 	}
 
 	// Wrap selected Endpoints with middlewares. See handlers/middlewares.go
 	endpoints = handlers.WrapEndpoints(endpoints, options)
+
+	endpoints = svc.SecureEndpoints(endpoints, provider, options)
 
 	return endpoints
 }
@@ -219,6 +411,12 @@ func Run(cfg nserver.Config) {
 		}
 		started = append(started, service)
 	}
+
+	if err := ValidateIAM(service); err != nil {
+		logs.Errorw("invalid IAM configuration", "service", FullServiceName, "error", err)
+		return
+	}
+
 	endpoints := RegisterService(cfg, r, s, service)
 
 	// Bind all listeners before accepting requests; roll back on any bind error.

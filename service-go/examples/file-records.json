@@ -1,0 +1,27 @@
+{
+  "contract": "file.records.v1",
+  "records": [
+    {
+      "id": "A1",
+      "domain": "d",
+      "application": "case",
+      "environment": "test",
+      "companyId": "A",
+      "projectId": "P",
+      "applicableDisciplines": ["building", "structure"],
+      "version": 1,
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "original": {
+        "sha256": "dc21135c0580fdd1e572587fe1fb293c59d9a622d7bbb399138da36dc9c0645f",
+        "size": 20,
+        "mediaType": "text/plain"
+      },
+      "preview": {
+        "sha256": "446eb513994ac982a5af5999db941e887ad00bb73fb2d622111c53c55faf0267",
+        "size": 11,
+        "mediaType": "text/plain"
+      },
+      "allowDownload": true
+    }
+  ]
+}

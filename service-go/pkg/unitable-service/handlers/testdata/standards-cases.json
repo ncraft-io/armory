@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "policy": "standards-policy.json",
+  "subject": {
+    "company_id": "A",
+    "employee_id": "employee",
+    "disciplines": [
+      "structure"
+    ],
+    "project_ids": [
+      "P"
+    ],
+    "department_ids": [
+      "Team"
+    ]
+  },
+  "expected": {
+    "human": [
+      "1",
+      "2",
+      "4"
+    ],
+    "delegated": [
+      "1",
+      "4"
+    ],
+    "phone": [
+      "1",
+      "4"
+    ]
+  },
+  "rows": [
+    {
+      "id": "1",
+      "title": "甲",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "structure"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "2",
+      "title": "乙",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Else",
+      "applicable_disciplines": [
+        "building",
+        "structure"
+      ],
+      "model_allowed": false,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "3",
+      "title": "丙",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "building"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "4",
+      "title": "丁",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "building",
+        "structure",
+        "electric"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "5",
+      "title": "戊",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "building",
+        "water"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "6",
+      "title": "foreign",
+      "company_id": "B",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "structure"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "7",
+      "title": "other-project",
+      "company_id": "A",
+      "project_id": "Q",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "structure"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    },
+    {
+      "id": "8",
+      "title": "denied",
+      "company_id": "A",
+      "project_id": "P",
+      "department_id": "Team",
+      "applicable_disciplines": [
+        "structure"
+      ],
+      "model_allowed": true,
+      "phone": "private",
+      "extra": "hidden"
+    }
+  ]
+}

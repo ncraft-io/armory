@@ -1,0 +1,30 @@
+authing:
+  disableOTP: false
+  sessionSeconds: 3600
+  activationSeconds: 600
+  flowSeconds: 300
+  policyVersion: "1"
+  # Require a one-time proof for role grants and unscoped bulk exports.
+  stepUpGrants: false
+  stepUpExports: false
+  # Optional rule scopes: domain, company, application, role, purpose.
+  # Allowed methods are password and password_totp. All matching rules apply.
+  factors: []
+  # Delivery and SMS-only application entry require explicit configuration.
+  # Store relay tokens in the environment named by each channel's tokenEnv.
+  channels: []
+  smsApplications: []
+  # Explicitly reviewed, unrestricted deployments only. No wildcards.
+  # Each entry must specify domain, company, application, environment, resource and action.
+  wholeResourceActions: []
+  # Optional ArcKnowledge pilot. Pin domain, application, environment,
+  # audience and serviceDigest (SHA-256 hex). Never store the key here.
+  knowledge: []
+
+  # Shared per-minute request budgets. Zero leaves that dimension unlimited.
+  # Audit cleanup is explicit and excludes outstanding delivery records.
+  operations:
+    account: 0
+    application: 0
+    connection: 0
+    retentionDays: 180

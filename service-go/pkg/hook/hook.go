@@ -32,7 +32,7 @@ func New() *Hook {
 		Config: cfg,
 	}
 
-	//TODO should make some sql check
+	// Only static registrations are eligible for the legacy scheduler.
 	for _, s := range h.Config.Sqls {
 		h.SQLRunners = append(h.SQLRunners, &SQLRunner{SQL: s})
 	}
@@ -108,6 +108,9 @@ func (h *Hook) Run(ctx context.Context) {
 		logs.Infow("sent the hook event to the channel")
 	}
 }
+
+// Pending reports queued legacy events without exposing event details.
+func (h *Hook) Pending() int { return len(eventChannel) }
 
 func (h *Hook) MinInterval() time.Duration {
 	if h != nil && h.Config != nil && h.Config.MinInterval > 0 {

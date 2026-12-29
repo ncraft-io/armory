@@ -25,6 +25,7 @@ type fileServer struct {
 	rootURL string
 	store   storage.Store
 	initErr error
+	records *util.RecordConfig
 }
 
 // NewService preserves the generated service factory signature.
@@ -35,7 +36,7 @@ func NewService() pb.FileServer {
 	}
 	service, err := NewServiceWithConfig(cfg)
 	if err != nil {
-		logs.Errorw("initialize file storage", "error", err)
+		logs.Errorw("initialize file storage failed")
 		return &fileServer{initErr: err}
 	}
 	return service
@@ -45,6 +46,9 @@ func NewService() pb.FileServer {
 func NewServiceWithConfig(cfg *util.Config) (*fileServer, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
+	if cfg != nil && (cfg.Provider == "records" || cfg.Records != nil) {
+		return newRecordService(ctx, cfg)
+	}
 	backend, err := storage.New(ctx, cfg)
 	if err != nil {
 		return nil, err
@@ -62,6 +66,9 @@ func (s *fileServer) fileURL(name string) *core.Url {
 }
 
 func (s *fileServer) GetFile(ctx context.Context, in *pb.GetFileRequest) (*file.BinaryFile, error) {
+	if s.records != nil {
+		return nil, recordDenied()
+	}
 	if in == nil {
 		return nil, core.NewInvalidArgumentError("file request is required")
 	}
@@ -116,6 +123,9 @@ func validateFile(f *file.BinaryFile) error {
 }
 
 func (s *fileServer) CreateFile(ctx context.Context, in *pb.CreateFileRequest) (*file.BinaryFile, error) {
+	if s.records != nil {
+		return nil, recordDenied()
+	}
 	if in == nil {
 		return nil, core.NewInvalidArgumentError("file request is required")
 	}
@@ -139,6 +149,9 @@ func (s *fileServer) CreateFile(ctx context.Context, in *pb.CreateFileRequest) (
 }
 
 func (s *fileServer) BatchCreateFile(ctx context.Context, in *pb.BatchCreateFileRequest) (*pb.BatchCreateFileResponse, error) {
+	if s.records != nil {
+		return nil, recordDenied()
+	}
 	if in == nil || len(in.Files) == 0 {
 		return nil, core.NewInvalidArgumentError("files are required")
 	}
@@ -166,6 +179,6 @@ func fileError(ctx context.Context, name string, err error) error {
 	if errors.Is(err, storage.ErrNotFound) {
 		return core.NewNotFoundError("file %s not found", name)
 	}
-	logs.Errorw("file storage operation failed", "file", name, "error", err)
-	return core.NewInternalError("file storage operation failed for %s", name)
+	logs.Errorw("file storage operation failed")
+	return core.NewInternalError("file storage operation failed")
 }

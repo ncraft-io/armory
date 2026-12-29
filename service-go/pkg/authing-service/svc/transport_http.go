@@ -11,11 +11,11 @@ package svc
 import (
 	"bytes"
 	"compress/gzip"
-	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -48,6 +48,8 @@ const contentType = "application/json; charset=utf-8"
 var (
 	_ = fmt.Sprint
 	_ = bytes.Compare
+	_ = gzip.NewReader
+	_ = url.ParseQuery
 	_ = strconv.Atoi
 	_ = httptransport.NewServer
 	_ = ioutil.NopCloser
@@ -60,9 +62,78 @@ var (
 var (
 	_ = auth.User{}
 	_ = core.Null{}
+	_ = auth.ActivateAccountInput{}
 	_ = auth.LogonUser{}
 	_ = core.Ordering{}
 	_ = core.FieldMask{}
+	_ = auth.ChangePasswordInput{}
+	_ = auth.SignInInput{}
+	_ = auth.AccessDecision{}
+	_ = auth.Role{}
+	_ = auth.Policy{}
+	_ = auth.Binding{}
+	_ = auth.Resource{}
+	_ = auth.Group{}
+	_ = auth.IdentityDomain{}
+	_ = auth.OrgUnit{}
+	_ = auth.Employee{}
+	_ = auth.Position{}
+	_ = auth.Assignment{}
+	_ = auth.Application{}
+	_ = auth.Admission{}
+	_ = auth.Delegation{}
+	_ = auth.AttributeDefinition{}
+	_ = auth.DirectorySnapshot{}
+	_ = auth.DirectoryScope{}
+	_ = auth.ScopePreview{}
+	_ = auth.CompanyExit{}
+	_ = auth.ImportBatch{}
+	_ = auth.ImportReport{}
+	_ = auth.ApplicationEntry{}
+	_ = auth.BeginAuthenticationInput{}
+	_ = auth.AuthenticationStep{}
+	_ = auth.VerifyAuthenticationInput{}
+	_ = auth.CompleteAuthenticationInput{}
+	_ = auth.CancelAuthenticationInput{}
+	_ = auth.SessionDirectory{}
+	_ = auth.RevokeSessionInput{}
+	_ = auth.WorkItemInput{}
+	_ = auth.WorkItem{}
+	_ = auth.StepUpTarget{}
+	_ = auth.StepUpChallenge{}
+	_ = auth.StepUpInput{}
+	_ = auth.StepUpProof{}
+	_ = auth.AgentAccessInput{}
+	_ = auth.AgentDirectory{}
+	_ = auth.IssueAgentInput{}
+	_ = auth.IssuedAgent{}
+	_ = auth.RevokeAgentInput{}
+	_ = auth.ProbeAgentInput{}
+	_ = auth.AgentProbe{}
+	_ = auth.DataPolicyDraft{}
+	_ = auth.DataPolicyState{}
+	_ = auth.DataPolicyTarget{}
+	_ = auth.DataPreviewInput{}
+	_ = auth.DataPreview{}
+	_ = auth.KnowledgeRequest{}
+	_ = auth.KnowledgeGrant{}
+	_ = auth.VerificationCodeInput{}
+	_ = auth.SecurityFactorInput{}
+	_ = auth.RecoveryCodesInput{}
+	_ = auth.RecoveryCodes{}
+	_ = auth.RecoveryApproval{}
+	_ = auth.DirectoryMoment{}
+	_ = auth.DirectoryChange{}
+	_ = auth.DirectoryChangeResult{}
+	_ = auth.CatalogInspection{}
+	_ = auth.CatalogImpact{}
+	_ = auth.PolicyChange{}
+	_ = auth.PolicySimulation{}
+	_ = auth.AuditQuery{}
+	_ = auth.AuditPage{}
+	_ = auth.AuditCleanup{}
+	_ = auth.SecurityResult{}
+	_ = auth.AgentBatch{}
 )
 
 var cfg *nhttp.Config
@@ -74,7 +145,7 @@ func init() {
 // RegisterHttpHandler register a set of endpoints available on predefined paths to the router.
 func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopentracing.Tracer, logger log.Logger) {
 	serverOptions := []httptransport.ServerOption{
-		httptransport.ServerBefore(headersToContext, queryToContext),
+		httptransport.ServerBefore(nhttp.RequestToContext, headersToContext, queryToContext),
 		httptransport.ServerErrorEncoder(errorEncoder),
 		httptransport.ServerErrorLogger(logger),
 		httptransport.ServerAfter(httptransport.SetContentType(contentType)),
@@ -82,7 +153,18 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 
 	addTracerOption := func(methodName string) []httptransport.ServerOption {
 		if tracer != nil {
-			return append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, methodName, logger)))
+			// Trace only the operation and trace propagation headers. Even rejected
+			// requests may contain credentials in the URL or arbitrary headers.
+			trace := opentracing.HTTPToContext(tracer, methodName, log.NewNopLogger())
+			return append(serverOptions, httptransport.ServerBefore(func(ctx context.Context, r *http.Request) context.Context {
+				safe := &http.Request{Method: r.Method, URL: &url.URL{Path: "/" + methodName}, Header: make(http.Header)}
+				for _, key := range []string{"Traceparent", "Tracestate", "Uber-Trace-Id", "B3", "X-B3-Traceid", "X-B3-Spanid", "X-B3-Sampled"} {
+					if v := r.Header.Get(key); v != "" {
+						safe.Header.Set(key, v)
+					}
+				}
+				return trace(ctx, safe)
+			}))
 		}
 		return serverOptions
 	}
@@ -138,21 +220,13 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_user", logger)))...,
 		))
 
-	router.Methods("POST").Path("/armory/auth/v1/users/{id}:active").Handler(
+	router.Methods("POST").Path("/armory/auth/v1/activations").Handler(
 		httptransport.NewServer(
-			endpoints.ActiveUserEndpoint,
-			DecodeHTTPActiveUserZeroRequest,
+			endpoints.ActivateAccountEndpoint,
+			DecodeHTTPActivateAccountZeroRequest,
 			EncodeHTTPGenericResponse,
-			addTracerOption("active_user")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "active_user", logger)))...,
-		))
-	router.Methods("POST").Path("/armory/auth/v1/domains/{domain}/users/{id}:active").Handler(
-		httptransport.NewServer(
-			endpoints.ActiveUserEndpoint,
-			DecodeHTTPActiveUserOneRequest,
-			EncodeHTTPGenericResponse,
-			addTracerOption("active_user")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "active_user", logger)))...,
+			addTracerOption("activate_account")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "activate_account", logger)))...,
 		))
 
 	router.Methods("GET").Path("/armory/auth/v1/users/{id}").Handler(
@@ -190,38 +264,22 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_user", logger)))...,
 		))
 
-	router.Methods("PUT").Path("/armory/auth/v1/users/{id}/passwords").Handler(
+	router.Methods("POST").Path("/armory/auth/v1/password_changes").Handler(
 		httptransport.NewServer(
-			endpoints.UpdatePasswordEndpoint,
-			DecodeHTTPUpdatePasswordZeroRequest,
+			endpoints.ChangePasswordEndpoint,
+			DecodeHTTPChangePasswordZeroRequest,
 			EncodeHTTPGenericResponse,
-			addTracerOption("update_password")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_password", logger)))...,
-		))
-	router.Methods("PUT").Path("/armory/auth/v1/domains/{domain}/users/{id}/passwords").Handler(
-		httptransport.NewServer(
-			endpoints.UpdatePasswordEndpoint,
-			DecodeHTTPUpdatePasswordOneRequest,
-			EncodeHTTPGenericResponse,
-			addTracerOption("update_password")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_password", logger)))...,
+			addTracerOption("change_password")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "change_password", logger)))...,
 		))
 
-	router.Methods("POST").Path("/armory/auth/v1/users:login").Handler(
+	router.Methods("POST").Path("/armory/auth/v1/sessions").Handler(
 		httptransport.NewServer(
-			endpoints.LoginEndpoint,
-			DecodeHTTPLoginZeroRequest,
+			endpoints.SignInEndpoint,
+			DecodeHTTPSignInZeroRequest,
 			EncodeHTTPGenericResponse,
-			addTracerOption("login")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "login", logger)))...,
-		))
-	router.Methods("POST").Path("/armory/auth/v1/domains/{domain}/users:login").Handler(
-		httptransport.NewServer(
-			endpoints.LoginEndpoint,
-			DecodeHTTPLoginOneRequest,
-			EncodeHTTPGenericResponse,
-			addTracerOption("login")...,
-		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "login", logger)))...,
+			addTracerOption("sign_in")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "sign_in", logger)))...,
 		))
 
 	router.Methods("POST").Path("/armory/auth/v1/users:logout").Handler(
@@ -240,26 +298,832 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 			addTracerOption("logout")...,
 		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "logout", logger)))...,
 		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/users/{id}/status").Handler(
+		httptransport.NewServer(
+			endpoints.SetUserStatusEndpoint,
+			DecodeHTTPSetUserStatusZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("set_user_status")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "set_user_status", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/sessions:refresh").Handler(
+		httptransport.NewServer(
+			endpoints.RefreshSessionEndpoint,
+			DecodeHTTPRefreshSessionZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("refresh_session")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "refresh_session", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/me").Handler(
+		httptransport.NewServer(
+			endpoints.GetCurrentUserEndpoint,
+			DecodeHTTPGetCurrentUserZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_current_user")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_current_user", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/access:check").Handler(
+		httptransport.NewServer(
+			endpoints.CheckAccessEndpoint,
+			DecodeHTTPCheckAccessZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("check_access")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "check_access", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/roles").Handler(
+		httptransport.NewServer(
+			endpoints.CreateRoleEndpoint,
+			DecodeHTTPCreateRoleZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("create_role")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "create_role", logger)))...,
+		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/roles/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.UpdateRoleEndpoint,
+			DecodeHTTPUpdateRoleZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("update_role")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_role", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/roles/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.GetRoleEndpoint,
+			DecodeHTTPGetRoleZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_role")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_role", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/roles").Handler(
+		httptransport.NewServer(
+			endpoints.ListRolesEndpoint,
+			DecodeHTTPListRolesZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_roles")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_roles", logger)))...,
+		))
+
+	router.Methods("DELETE").Path("/armory/auth/v1/roles/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.DeleteRoleEndpoint,
+			DecodeHTTPDeleteRoleZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delete_role")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_role", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/policies").Handler(
+		httptransport.NewServer(
+			endpoints.CreatePolicyEndpoint,
+			DecodeHTTPCreatePolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("create_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "create_policy", logger)))...,
+		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/policies/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.UpdatePolicyEndpoint,
+			DecodeHTTPUpdatePolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("update_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_policy", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/policies/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.GetPolicyEndpoint,
+			DecodeHTTPGetPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_policy", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/policies").Handler(
+		httptransport.NewServer(
+			endpoints.ListPoliciesEndpoint,
+			DecodeHTTPListPoliciesZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_policies")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_policies", logger)))...,
+		))
+
+	router.Methods("DELETE").Path("/armory/auth/v1/policies/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.DeletePolicyEndpoint,
+			DecodeHTTPDeletePolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delete_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/bindings").Handler(
+		httptransport.NewServer(
+			endpoints.CreateBindingEndpoint,
+			DecodeHTTPCreateBindingZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("create_binding")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "create_binding", logger)))...,
+		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/bindings/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.UpdateBindingEndpoint,
+			DecodeHTTPUpdateBindingZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("update_binding")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_binding", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/bindings/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.GetBindingEndpoint,
+			DecodeHTTPGetBindingZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_binding")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_binding", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/bindings").Handler(
+		httptransport.NewServer(
+			endpoints.ListBindingsEndpoint,
+			DecodeHTTPListBindingsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_bindings")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_bindings", logger)))...,
+		))
+
+	router.Methods("DELETE").Path("/armory/auth/v1/bindings/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.DeleteBindingEndpoint,
+			DecodeHTTPDeleteBindingZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delete_binding")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_binding", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/resources").Handler(
+		httptransport.NewServer(
+			endpoints.CreateResourceEndpoint,
+			DecodeHTTPCreateResourceZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("create_resource")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "create_resource", logger)))...,
+		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/resources/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.UpdateResourceEndpoint,
+			DecodeHTTPUpdateResourceZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("update_resource")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_resource", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/resources/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.GetResourceEndpoint,
+			DecodeHTTPGetResourceZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_resource")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_resource", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/resources").Handler(
+		httptransport.NewServer(
+			endpoints.ListResourcesEndpoint,
+			DecodeHTTPListResourcesZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_resources")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_resources", logger)))...,
+		))
+
+	router.Methods("DELETE").Path("/armory/auth/v1/resources/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.DeleteResourceEndpoint,
+			DecodeHTTPDeleteResourceZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delete_resource")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_resource", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/groups").Handler(
+		httptransport.NewServer(
+			endpoints.CreateGroupEndpoint,
+			DecodeHTTPCreateGroupZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("create_group")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "create_group", logger)))...,
+		))
+
+	router.Methods("PUT").Path("/armory/auth/v1/groups/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.UpdateGroupEndpoint,
+			DecodeHTTPUpdateGroupZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("update_group")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "update_group", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/groups/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.GetGroupEndpoint,
+			DecodeHTTPGetGroupZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_group")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_group", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/groups").Handler(
+		httptransport.NewServer(
+			endpoints.ListGroupsEndpoint,
+			DecodeHTTPListGroupsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_groups")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_groups", logger)))...,
+		))
+
+	router.Methods("DELETE").Path("/armory/auth/v1/groups/{id}").Handler(
+		httptransport.NewServer(
+			endpoints.DeleteGroupEndpoint,
+			DecodeHTTPDeleteGroupZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delete_group")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delete_group", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/domains:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveIdentityDomainEndpoint,
+			DecodeHTTPSaveIdentityDomainZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_identity_domain")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_identity_domain", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/units:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveOrgUnitEndpoint,
+			DecodeHTTPSaveOrgUnitZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_org_unit")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_org_unit", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/employees:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveEmployeeEndpoint,
+			DecodeHTTPSaveEmployeeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_employee")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_employee", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/positions:save").Handler(
+		httptransport.NewServer(
+			endpoints.SavePositionEndpoint,
+			DecodeHTTPSavePositionZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_position")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_position", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/assignments:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveAssignmentEndpoint,
+			DecodeHTTPSaveAssignmentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_assignment")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_assignment", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/applications:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveApplicationEndpoint,
+			DecodeHTTPSaveApplicationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_application")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_application", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/admissions:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveAdmissionEndpoint,
+			DecodeHTTPSaveAdmissionZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_admission")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_admission", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/delegations:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveDelegationEndpoint,
+			DecodeHTTPSaveDelegationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_delegation")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_delegation", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/attributes:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveAttributeDefinitionEndpoint,
+			DecodeHTTPSaveAttributeDefinitionZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_attribute_definition")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_attribute_definition", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/directory").Handler(
+		httptransport.NewServer(
+			endpoints.GetDirectoryEndpoint,
+			DecodeHTTPGetDirectoryZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_directory")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_directory", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/me/directory").Handler(
+		httptransport.NewServer(
+			endpoints.GetMyDirectoryEndpoint,
+			DecodeHTTPGetMyDirectoryZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_my_directory")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_my_directory", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/scope:preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewScopeEndpoint,
+			DecodeHTTPPreviewScopeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_scope")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_scope", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/employees:leave").Handler(
+		httptransport.NewServer(
+			endpoints.LeaveCompanyEndpoint,
+			DecodeHTTPLeaveCompanyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("leave_company")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "leave_company", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/users:preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewUsersEndpoint,
+			DecodeHTTPPreviewUsersZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_users")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_users", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/users:import").Handler(
+		httptransport.NewServer(
+			endpoints.ImportUsersEndpoint,
+			DecodeHTTPImportUsersZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("import_users")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "import_users", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/applications:enter").Handler(
+		httptransport.NewServer(
+			endpoints.EnterApplicationEndpoint,
+			DecodeHTTPEnterApplicationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("enter_application")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "enter_application", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:begin").Handler(
+		httptransport.NewServer(
+			endpoints.BeginAuthenticationEndpoint,
+			DecodeHTTPBeginAuthenticationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("begin_authentication")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "begin_authentication", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:verify").Handler(
+		httptransport.NewServer(
+			endpoints.VerifyAuthenticationEndpoint,
+			DecodeHTTPVerifyAuthenticationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("verify_authentication")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "verify_authentication", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:complete").Handler(
+		httptransport.NewServer(
+			endpoints.CompleteAuthenticationEndpoint,
+			DecodeHTTPCompleteAuthenticationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("complete_authentication")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "complete_authentication", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:cancel").Handler(
+		httptransport.NewServer(
+			endpoints.CancelAuthenticationEndpoint,
+			DecodeHTTPCancelAuthenticationZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("cancel_authentication")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "cancel_authentication", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/me/sessions").Handler(
+		httptransport.NewServer(
+			endpoints.GetMySessionsEndpoint,
+			DecodeHTTPGetMySessionsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_my_sessions")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_my_sessions", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/sessions:revoke").Handler(
+		httptransport.NewServer(
+			endpoints.RevokeSessionEndpoint,
+			DecodeHTTPRevokeSessionZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("revoke_session")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "revoke_session", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/sessions:switch_company").Handler(
+		httptransport.NewServer(
+			endpoints.SwitchCompanyEndpoint,
+			DecodeHTTPSwitchCompanyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("switch_company")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "switch_company", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/work_items:open").Handler(
+		httptransport.NewServer(
+			endpoints.OpenWorkItemEndpoint,
+			DecodeHTTPOpenWorkItemZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("open_work_item")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "open_work_item", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/work_items:claim").Handler(
+		httptransport.NewServer(
+			endpoints.ClaimWorkItemEndpoint,
+			DecodeHTTPClaimWorkItemZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("claim_work_item")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "claim_work_item", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/work_items:release").Handler(
+		httptransport.NewServer(
+			endpoints.ReleaseWorkItemEndpoint,
+			DecodeHTTPReleaseWorkItemZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("release_work_item")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "release_work_item", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/work_items:submit").Handler(
+		httptransport.NewServer(
+			endpoints.SubmitWorkItemEndpoint,
+			DecodeHTTPSubmitWorkItemZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("submit_work_item")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "submit_work_item", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/work_items:get").Handler(
+		httptransport.NewServer(
+			endpoints.GetWorkItemEndpoint,
+			DecodeHTTPGetWorkItemZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_work_item")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_work_item", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:begin_step_up").Handler(
+		httptransport.NewServer(
+			endpoints.BeginStepUpEndpoint,
+			DecodeHTTPBeginStepUpZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("begin_step_up")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "begin_step_up", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:verify_step_up").Handler(
+		httptransport.NewServer(
+			endpoints.VerifyStepUpEndpoint,
+			DecodeHTTPVerifyStepUpZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("verify_step_up")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "verify_step_up", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/agent_access:preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewAgentAccessEndpoint,
+			DecodeHTTPPreviewAgentAccessZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_agent_access")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_agent_access", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory/agent_access:set").Handler(
+		httptransport.NewServer(
+			endpoints.SetAgentAccessEndpoint,
+			DecodeHTTPSetAgentAccessZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("set_agent_access")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "set_agent_access", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/me/agents").Handler(
+		httptransport.NewServer(
+			endpoints.ListMyAgentsEndpoint,
+			DecodeHTTPListMyAgentsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("list_my_agents")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "list_my_agents", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/agents:issue").Handler(
+		httptransport.NewServer(
+			endpoints.IssueAgentEndpoint,
+			DecodeHTTPIssueAgentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("issue_agent")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "issue_agent", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/agents:rotate").Handler(
+		httptransport.NewServer(
+			endpoints.RotateAgentEndpoint,
+			DecodeHTTPRotateAgentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("rotate_agent")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "rotate_agent", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/agents:revoke").Handler(
+		httptransport.NewServer(
+			endpoints.RevokeAgentEndpoint,
+			DecodeHTTPRevokeAgentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("revoke_agent")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "revoke_agent", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/credentials:revoke_all").Handler(
+		httptransport.NewServer(
+			endpoints.RevokeAllCredentialsEndpoint,
+			DecodeHTTPRevokeAllCredentialsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("revoke_all_credentials")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "revoke_all_credentials", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/agents:probe").Handler(
+		httptransport.NewServer(
+			endpoints.ProbeAgentEndpoint,
+			DecodeHTTPProbeAgentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("probe_agent")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "probe_agent", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/data_policies:save").Handler(
+		httptransport.NewServer(
+			endpoints.SaveDataPolicyEndpoint,
+			DecodeHTTPSaveDataPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("save_data_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "save_data_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/data_policies:get").Handler(
+		httptransport.NewServer(
+			endpoints.GetDataPolicyEndpoint,
+			DecodeHTTPGetDataPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_data_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_data_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/data_policies:preview").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewDataPolicyEndpoint,
+			DecodeHTTPPreviewDataPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_data_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_data_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/data_policies:publish").Handler(
+		httptransport.NewServer(
+			endpoints.PublishDataPolicyEndpoint,
+			DecodeHTTPPublishDataPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("publish_data_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "publish_data_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/data_policies:disable").Handler(
+		httptransport.NewServer(
+			endpoints.DisableDataPolicyEndpoint,
+			DecodeHTTPDisableDataPolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("disable_data_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "disable_data_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/knowledge:resolve_knowledge").Handler(
+		httptransport.NewServer(
+			endpoints.ResolveKnowledgeEndpoint,
+			DecodeHTTPResolveKnowledgeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("resolve_knowledge")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "resolve_knowledge", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/knowledge:resolve_knowledge_agent").Handler(
+		httptransport.NewServer(
+			endpoints.ResolveKnowledgeAgentEndpoint,
+			DecodeHTTPResolveKnowledgeAgentZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("resolve_knowledge_agent")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "resolve_knowledge_agent", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/knowledge:delegate_knowledge_task").Handler(
+		httptransport.NewServer(
+			endpoints.DelegateKnowledgeTaskEndpoint,
+			DecodeHTTPDelegateKnowledgeTaskZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("delegate_knowledge_task")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "delegate_knowledge_task", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/knowledge:resolve_knowledge_task").Handler(
+		httptransport.NewServer(
+			endpoints.ResolveKnowledgeTaskEndpoint,
+			DecodeHTTPResolveKnowledgeTaskZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("resolve_knowledge_task")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "resolve_knowledge_task", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/authentication:send_code").Handler(
+		httptransport.NewServer(
+			endpoints.SendCodeEndpoint,
+			DecodeHTTPSendCodeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("send_code")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "send_code", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/security:begin").Handler(
+		httptransport.NewServer(
+			endpoints.BeginSecurityFactorEndpoint,
+			DecodeHTTPBeginSecurityFactorZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("begin_security_factor")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "begin_security_factor", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/security:recovery_codes").Handler(
+		httptransport.NewServer(
+			endpoints.IssueRecoveryCodesEndpoint,
+			DecodeHTTPIssueRecoveryCodesZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("issue_recovery_codes")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "issue_recovery_codes", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/recovery:approve").Handler(
+		httptransport.NewServer(
+			endpoints.ApproveRecoveryEndpoint,
+			DecodeHTTPApproveRecoveryZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("approve_recovery")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "approve_recovery", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory:managed").Handler(
+		httptransport.NewServer(
+			endpoints.ManagedDirectoryEndpoint,
+			DecodeHTTPManagedDirectoryZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("managed_directory")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "managed_directory", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory:history").Handler(
+		httptransport.NewServer(
+			endpoints.DirectoryHistoryEndpoint,
+			DecodeHTTPDirectoryHistoryZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("directory_history")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "directory_history", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory:preview_change").Handler(
+		httptransport.NewServer(
+			endpoints.PreviewDirectoryChangeEndpoint,
+			DecodeHTTPPreviewDirectoryChangeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("preview_directory_change")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "preview_directory_change", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/directory:apply_change").Handler(
+		httptransport.NewServer(
+			endpoints.ApplyDirectoryChangeEndpoint,
+			DecodeHTTPApplyDirectoryChangeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("apply_directory_change")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "apply_directory_change", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/policies:inspect").Handler(
+		httptransport.NewServer(
+			endpoints.InspectCatalogEndpoint,
+			DecodeHTTPInspectCatalogZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("inspect_catalog")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "inspect_catalog", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/policies:revise").Handler(
+		httptransport.NewServer(
+			endpoints.RevisePolicyEndpoint,
+			DecodeHTTPRevisePolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("revise_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "revise_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/policies:simulate").Handler(
+		httptransport.NewServer(
+			endpoints.SimulatePolicyEndpoint,
+			DecodeHTTPSimulatePolicyZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("simulate_policy")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "simulate_policy", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/audit:query_audit").Handler(
+		httptransport.NewServer(
+			endpoints.QueryAuditEndpoint,
+			DecodeHTTPQueryAuditZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("query_audit")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "query_audit", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/audit:export_audit").Handler(
+		httptransport.NewServer(
+			endpoints.ExportAuditEndpoint,
+			DecodeHTTPExportAuditZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("export_audit")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "export_audit", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/audit:purge_audit").Handler(
+		httptransport.NewServer(
+			endpoints.PurgeAuditEndpoint,
+			DecodeHTTPPurgeAuditZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("purge_audit")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "purge_audit", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/agents:batch_revoke_agents").Handler(
+		httptransport.NewServer(
+			endpoints.BatchRevokeAgentsEndpoint,
+			DecodeHTTPBatchRevokeAgentsZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("batch_revoke_agents")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "batch_revoke_agents", logger)))...,
+		))
 }
 
-// ErrorEncoder writes the error to the ResponseWriter, by default a content
-// type of application/json, a body of json with key "error" and the value
-// error.Error(), and a status code of 500. If the error implements Headerer,
-// the provided headers will be applied to the response. If the error
-// implements json.Marshaler, and the marshaling succeeds, the JSON encoded
-// form of the error will be used. If the error implements StatusCoder, the
-// provided StatusCode will be used instead of 500.
+// Only public core errors may be included in the response.
 func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
-	var e *core.Error
-	if core.IsError(err) {
-		if ce, ok := err.(*core.Error); ok {
-			e = ce
-		} else if ce, ok = errors.Unwrap(err).(*core.Error); ok {
-			e = ce
-		}
-	}
+	e := core.AsError(err)
 	if e == nil {
-		e = core.NewErrorFrom(500, "%s", err.Error())
+		e = core.NewErrorFrom(500, "operation failed")
 	}
 
 	w.Header().Set("Content-Type", contentType)
@@ -293,7 +1157,7 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 		jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(response)
 		if marshalErr != nil {
-			logs.Warnw("failed to marshal the error response to json", "error", marshalErr)
+			logs.Warnw("failed to marshal error response")
 		} else {
 			body = jsonBody
 		}
@@ -301,12 +1165,6 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 		if sc, ok := err.(httptransport.StatusCoder); ok {
 			code = sc.StatusCode()
 		}
-		if marshaler, ok := err.(json.Marshaler); ok {
-			if jsonBody, marshalErr := marshaler.MarshalJSON(); marshalErr == nil {
-				body = jsonBody
-			}
-		}
-
 		if jsonBody, marshalErr := jsoniter.ConfigFastest.Marshal(e); marshalErr == nil {
 			body = jsonBody
 		}
@@ -314,6 +1172,16 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 
 	w.WriteHeader(code)
 	w.Write(body)
+}
+
+// Allocate through the field so the type always matches the generated API,
+// including its package aliases. Report whether the pointer was initially nil.
+func initHTTPParam[T any](dst **T) bool {
+	if *dst != nil {
+		return false
+	}
+	*dst = new(T)
+	return true
 }
 
 // Server Decode
@@ -324,50 +1192,54 @@ func errorEncoder(ctx context.Context, err error, w http.ResponseWriter) {
 func DecodeHTTPCreateUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope", "domain":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.User = &auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.User); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.User) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -375,23 +1247,7 @@ func DecodeHTTPCreateUserZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	userInitialized := false
-	if req.User == nil {
-		userInitialized = true
-		req.User = &auth.User{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.User, "user")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if userInitialized {
-				req.User = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -403,50 +1259,54 @@ func DecodeHTTPCreateUserZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPCreateUserOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.CreateUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to CreateUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.User = &auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.User); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.User) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -454,23 +1314,7 @@ func DecodeHTTPCreateUserOneRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	userInitialized := false
-	if req.User == nil {
-		userInitialized = true
-		req.User = &auth.User{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.User, "user")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if userInitialized {
-				req.User = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -482,50 +1326,54 @@ func DecodeHTTPCreateUserOneRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPBatchCreateUsersZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchCreateUsersRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope", "domain":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchCreateUsersRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Users = []*auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Users); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Users) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -533,12 +1381,7 @@ func DecodeHTTPBatchCreateUsersZeroRequest(_ context.Context, r *http.Request) (
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Users, "users")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the users  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -550,50 +1393,54 @@ func DecodeHTTPBatchCreateUsersZeroRequest(_ context.Context, r *http.Request) (
 func DecodeHTTPBatchCreateUsersOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.BatchCreateUsersRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to BatchCreateUsersRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.Users = []*auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req.Users); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Users) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -601,12 +1448,7 @@ func DecodeHTTPBatchCreateUsersOneRequest(_ context.Context, r *http.Request) (i
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Users, "users")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the users  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -618,50 +1460,54 @@ func DecodeHTTPBatchCreateUsersOneRequest(_ context.Context, r *http.Request) (i
 func DecodeHTTPUpdateUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope", "domain":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.User = &auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.User); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.User) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -669,28 +1515,12 @@ func DecodeHTTPUpdateUserZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	userInitialized := false
-	if req.User == nil {
-		userInitialized = true
-		req.User = &auth.User{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.User, "user")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if userInitialized {
-				req.User = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -702,50 +1532,54 @@ func DecodeHTTPUpdateUserZeroRequest(_ context.Context, r *http.Request) (interf
 func DecodeHTTPUpdateUserOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.UpdateUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdateUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		req.User = &auth.User{}
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, req.User); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.User) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -753,183 +1587,75 @@ func DecodeHTTPUpdateUserOneRequest(_ context.Context, r *http.Request) (interfa
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	userInitialized := false
-	if req.User == nil {
-		userInitialized = true
-		req.User = &auth.User{}
-	}
-	err = mjhttp.UnmarshalQueryParam(queryParams, req.User, "user")
-	if err != nil {
-		if core.IsNotFoundError(err) {
-			if userInitialized {
-				req.User = nil
-			}
-		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-		}
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
 }
 
-// DecodeHTTPActiveUserZeroRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded active_user request from the HTTP request
+// DecodeHTTPActivateAccountZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded activate_account request from the HTTP request
 // body. Primarily useful in a server.
-func DecodeHTTPActiveUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.ActiveUserRequest
+func DecodeHTTPActivateAccountZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ActivateAccountRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ActiveUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Passcode, "passcode")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the passcode  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.ResetPassword, "reset_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the reset_password  query parameter")
-	}
-
-	return &req, nil
-}
-
-// DecodeHTTPActiveUserOneRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded active_user request from the HTTP request
-// body. Primarily useful in a server.
-func DecodeHTTPActiveUserOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.ActiveUserRequest
-
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
-		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ActiveUserRequest by customized RequestDecoder, err:%s", err.Error()))
-		}
-		return &req, nil
-	}
-
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
-	}
-
-	pathParams := mux.Vars(r)
-	_ = pathParams
-
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
-	_ = queryParams
-
-	parsedQueryParams := make(map[string]bool)
-	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Passcode, "passcode")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the passcode  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.ResetPassword, "reset_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the reset_password  query parameter")
-	}
 
 	return &req, nil
 }
@@ -940,49 +1666,26 @@ func DecodeHTTPActiveUserOneRequest(_ context.Context, r *http.Request) (interfa
 func DecodeHTTPGetUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.GetUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to GetUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -990,7 +1693,7 @@ func DecodeHTTPGetUserZeroRequest(_ context.Context, r *http.Request) (interface
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1002,49 +1705,26 @@ func DecodeHTTPGetUserZeroRequest(_ context.Context, r *http.Request) (interface
 func DecodeHTTPListUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1052,14 +1732,10 @@ func DecodeHTTPListUserZeroRequest(_ context.Context, r *http.Request) (interfac
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1067,20 +1743,16 @@ func DecodeHTTPListUserZeroRequest(_ context.Context, r *http.Request) (interfac
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1088,28 +1760,28 @@ func DecodeHTTPListUserZeroRequest(_ context.Context, r *http.Request) (interfac
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1121,49 +1793,26 @@ func DecodeHTTPListUserZeroRequest(_ context.Context, r *http.Request) (interfac
 func DecodeHTTPListUserOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.ListUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to ListUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1171,14 +1820,10 @@ func DecodeHTTPListUserOneRequest(_ context.Context, r *http.Request) (interface
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	fieldMaskInitialized := false
-	if req.FieldMask == nil {
-		fieldMaskInitialized = true
-		req.FieldMask = &core.FieldMask{}
-	}
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1186,20 +1831,16 @@ func DecodeHTTPListUserOneRequest(_ context.Context, r *http.Request) (interface
 				req.FieldMask = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the field_mask  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the filter  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
-	orderInitialized := false
-	if req.Order == nil {
-		orderInitialized = true
-		req.Order = &core.Ordering{}
-	}
+	orderInitialized := initHTTPParam(&req.Order)
 	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
 	if err != nil {
 		if core.IsNotFoundError(err) {
@@ -1207,28 +1848,28 @@ func DecodeHTTPListUserOneRequest(_ context.Context, r *http.Request) (interface
 				req.Order = nil
 			}
 		} else {
-			return nil, nhttp.WrapError(err, 400, "cannot unmarshal the order  query parameter")
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
 		}
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_size  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the page_token  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the skip  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the unique  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1240,49 +1881,26 @@ func DecodeHTTPListUserOneRequest(_ context.Context, r *http.Request) (interface
 func DecodeHTTPDeleteUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.DeleteUserRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to DeleteUserRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1290,336 +1908,132 @@ func DecodeHTTPDeleteUserZeroRequest(_ context.Context, r *http.Request) (interf
 
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
 }
 
-// DecodeHTTPUpdatePasswordZeroRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded update_password request from the HTTP request
+// DecodeHTTPChangePasswordZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded change_password request from the HTTP request
 // body. Primarily useful in a server.
-func DecodeHTTPUpdatePasswordZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.UpdatePasswordRequest
+func DecodeHTTPChangePasswordZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ChangePasswordRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdatePasswordRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.NewPassword, "new_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the new_password  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.OldPassword, "old_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the old_password  query parameter")
-	}
 
 	return &req, nil
 }
 
-// DecodeHTTPUpdatePasswordOneRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded update_password request from the HTTP request
+// DecodeHTTPSignInZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded sign_in request from the HTTP request
 // body. Primarily useful in a server.
-func DecodeHTTPUpdatePasswordOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.UpdatePasswordRequest
+func DecodeHTTPSignInZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SignInRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to UpdatePasswordRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
 	}
-
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
 	buf, err := ioutil.ReadAll(reader)
 	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
 	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the id  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.NewPassword, "new_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the new_password  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.OldPassword, "old_password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the old_password  query parameter")
-	}
-
-	return &req, nil
-}
-
-// DecodeHTTPLoginZeroRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded login request from the HTTP request
-// body. Primarily useful in a server.
-func DecodeHTTPLoginZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.LoginRequest
-
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
-		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to LoginRequest by customized RequestDecoder, err:%s", err.Error()))
-		}
-		return &req, nil
-	}
-
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
-	}
-
-	pathParams := mux.Vars(r)
-	_ = pathParams
-
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
-	_ = queryParams
-
-	parsedQueryParams := make(map[string]bool)
-	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Captcha, "captcha")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the captcha  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Otp, "otp")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the otp  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Password, "password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the password  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Type, "type")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the type  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.User, "user")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-	}
-
-	return &req, nil
-}
-
-// DecodeHTTPLoginOneRequest is a transport/http.DecodeRequestFunc that
-// decodes a JSON-encoded login request from the HTTP request
-// body. Primarily useful in a server.
-func DecodeHTTPLoginOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
-	var req pb.LoginRequest
-
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
-		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to LoginRequest by customized RequestDecoder, err:%s", err.Error()))
-		}
-		return &req, nil
-	}
-
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
-	}
-
-	pathParams := mux.Vars(r)
-	_ = pathParams
-
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
-	_ = queryParams
-
-	parsedQueryParams := make(map[string]bool)
-	_ = parsedQueryParams
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Captcha, "captcha")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the captcha  query parameter")
-	}
-
-	err = mjhttp.UnmarshalPathParam(pathParams, &req.Domain, "domain")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the domain  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Otp, "otp")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the otp  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Password, "password")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the password  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Type, "type")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the type  query parameter")
-	}
-
-	err = mjhttp.UnmarshalQueryParam(queryParams, &req.User, "user")
-	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
-	}
 
 	return &req, nil
 }
@@ -1630,49 +2044,26 @@ func DecodeHTTPLoginOneRequest(_ context.Context, r *http.Request) (interface{},
 func DecodeHTTPLogoutZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.LogoutRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to LogoutRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1680,7 +2071,7 @@ func DecodeHTTPLogoutZeroRequest(_ context.Context, r *http.Request) (interface{
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.User, "user")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
 	return &req, nil
@@ -1692,49 +2083,26 @@ func DecodeHTTPLogoutZeroRequest(_ context.Context, r *http.Request) (interface{
 func DecodeHTTPLogoutOneRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req pb.LogoutRequest
 
-	ri := interface{}(&req)
-	if decoder, ok := ri.(nhttp.RequestDecoder); ok {
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
 		if err := decoder.DecodeHttpRequest(r); err != nil {
-			return nil, nhttp.WrapError(err, 400, fmt.Sprintf("cannot decode the request to LogoutRequest by customized RequestDecoder, err:%s", err.Error()))
+			return nil, core.NewInvalidArgumentError("invalid request")
 		}
 		return &req, nil
 	}
 
-	// to support gzip input
-	var reader io.ReadCloser
-	var err error
-	switch r.Header.Get("Content-Encoding") {
-	case "gzip":
-		reader, err = gzip.NewReader(r.Body)
-		defer reader.Close()
-		if err != nil {
-			return nil, nhttp.WrapError(err, 400, "failed to read the gzip content")
-		}
-	default:
-		reader = r.Body
-	}
-
-	buf, err := ioutil.ReadAll(reader)
-	if err != nil {
-		return nil, nhttp.WrapError(err, 400, "cannot read body of http request")
-	}
-	if len(buf) > 0 {
-		if err = jsoniter.ConfigFastest.Unmarshal(buf, &req); err != nil {
-			const size = 8196
-			if len(buf) > size {
-				buf = buf[:size]
-			}
-			return nil, nhttp.WrapError(err,
-				http.StatusBadRequest,
-				fmt.Sprintf("request body '%s': cannot parse non-json request body", buf),
-			)
-		}
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
 	}
 
 	pathParams := mux.Vars(r)
 	_ = pathParams
 
-	queryParams := core.NewUrlQueryFrom(r.URL.Query())
+	queryParams := core.NewUrlQueryFrom(values)
 	_ = queryParams
 
 	parsedQueryParams := make(map[string]bool)
@@ -1742,8 +2110,5353 @@ func DecodeHTTPLogoutOneRequest(_ context.Context, r *http.Request) (interface{}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.User, "user")
 	if err != nil && !core.IsNotFoundError(err) {
-		return nil, nhttp.WrapError(err, 400, "cannot unmarshal the user  query parameter")
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
+
+	return &req, nil
+}
+
+// DecodeHTTPSetUserStatusZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded set_user_status request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSetUserStatusZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SetUserStatusRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Disabled, "disabled")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Locked, "locked")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPRefreshSessionZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded refresh_session request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRefreshSessionZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RefreshSessionRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetCurrentUserZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_current_user request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetCurrentUserZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetCurrentUserRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPCheckAccessZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded check_access request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCheckAccessZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CheckAccessRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Action, "action")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Resource, "resource")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPCreateRoleZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded create_role request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCreateRoleZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CreateRoleRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "role") ||
+			strings.HasPrefix(strings.ToLower(key), "role.") ||
+			strings.HasPrefix(strings.ToLower(key), "role[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Role) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPUpdateRoleZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded update_role request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPUpdateRoleZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.UpdateRoleRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "role") ||
+			strings.HasPrefix(strings.ToLower(key), "role.") ||
+			strings.HasPrefix(strings.ToLower(key), "role[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Role) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetRoleZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_role request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetRoleZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetRoleRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPListRolesZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_roles request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListRolesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListRolesRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if fieldMaskInitialized {
+				req.FieldMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	orderInitialized := initHTTPParam(&req.Order)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if orderInitialized {
+				req.Order = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDeleteRoleZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delete_role request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDeleteRoleZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DeleteRoleRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPCreatePolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded create_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCreatePolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CreatePolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "policy") ||
+			strings.HasPrefix(strings.ToLower(key), "policy.") ||
+			strings.HasPrefix(strings.ToLower(key), "policy[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Policy) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPUpdatePolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded update_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPUpdatePolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.UpdatePolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "policy") ||
+			strings.HasPrefix(strings.ToLower(key), "policy.") ||
+			strings.HasPrefix(strings.ToLower(key), "policy[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Policy) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPListPoliciesZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_policies request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListPoliciesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListPoliciesRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if fieldMaskInitialized {
+				req.FieldMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	orderInitialized := initHTTPParam(&req.Order)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if orderInitialized {
+				req.Order = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDeletePolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delete_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDeletePolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DeletePolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPCreateBindingZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded create_binding request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCreateBindingZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CreateBindingRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Binding) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPUpdateBindingZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded update_binding request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPUpdateBindingZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.UpdateBindingRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Binding) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetBindingZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_binding request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetBindingZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetBindingRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPListBindingsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_bindings request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListBindingsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListBindingsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if fieldMaskInitialized {
+				req.FieldMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	orderInitialized := initHTTPParam(&req.Order)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if orderInitialized {
+				req.Order = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDeleteBindingZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delete_binding request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDeleteBindingZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DeleteBindingRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPCreateResourceZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded create_resource request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCreateResourceZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CreateResourceRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "resource") ||
+			strings.HasPrefix(strings.ToLower(key), "resource.") ||
+			strings.HasPrefix(strings.ToLower(key), "resource[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Resource) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPUpdateResourceZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded update_resource request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPUpdateResourceZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.UpdateResourceRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "resource") ||
+			strings.HasPrefix(strings.ToLower(key), "resource.") ||
+			strings.HasPrefix(strings.ToLower(key), "resource[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Resource) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetResourceZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_resource request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetResourceZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetResourceRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPListResourcesZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_resources request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListResourcesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListResourcesRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if fieldMaskInitialized {
+				req.FieldMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	orderInitialized := initHTTPParam(&req.Order)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if orderInitialized {
+				req.Order = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDeleteResourceZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delete_resource request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDeleteResourceZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DeleteResourceRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPCreateGroupZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded create_group request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCreateGroupZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CreateGroupRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "group") ||
+			strings.HasPrefix(strings.ToLower(key), "group.") ||
+			strings.HasPrefix(strings.ToLower(key), "group[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Group) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPUpdateGroupZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded update_group request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPUpdateGroupZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.UpdateGroupRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "group") ||
+			strings.HasPrefix(strings.ToLower(key), "group.") ||
+			strings.HasPrefix(strings.ToLower(key), "group[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Group) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetGroupZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_group request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetGroupZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetGroupRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPListGroupsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_groups request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListGroupsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListGroupsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	fieldMaskInitialized := initHTTPParam(&req.FieldMask)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.FieldMask, "field_mask")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if fieldMaskInitialized {
+				req.FieldMask = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Filter, "filter")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	orderInitialized := initHTTPParam(&req.Order)
+	err = mjhttp.UnmarshalQueryParam(queryParams, req.Order, "order")
+	if err != nil {
+		if core.IsNotFoundError(err) {
+			if orderInitialized {
+				req.Order = nil
+			}
+		} else {
+			return nil, core.NewInvalidArgumentError("invalid request parameter")
+		}
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageSize, "page_size")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.PageToken, "page_token")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Skip, "skip")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Unique, "unique")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPDeleteGroupZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delete_group request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDeleteGroupZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DeleteGroupRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalPathParam(pathParams, &req.Id, "id")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveIdentityDomainZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_identity_domain request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveIdentityDomainZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveIdentityDomainRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveOrgUnitZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_org_unit request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveOrgUnitZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveOrgUnitRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveEmployeeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_employee request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveEmployeeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveEmployeeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSavePositionZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_position request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSavePositionZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SavePositionRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveAssignmentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_assignment request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveAssignmentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveAssignmentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveApplicationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_application request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveApplicationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveApplicationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveAdmissionZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_admission request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveAdmissionZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveAdmissionRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveDelegationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_delegation request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveDelegationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveDelegationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveAttributeDefinitionZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_attribute_definition request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveAttributeDefinitionZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveAttributeDefinitionRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetDirectoryZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_directory request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetDirectoryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetDirectoryRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Domain, "domain")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	return &req, nil
+}
+
+// DecodeHTTPGetMyDirectoryZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_my_directory request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetMyDirectoryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetMyDirectoryRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewScopeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_scope request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewScopeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewScopeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPLeaveCompanyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded leave_company request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPLeaveCompanyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.LeaveCompanyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewUsersZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_users request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewUsersZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewUsersRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPImportUsersZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded import_users request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPImportUsersZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ImportUsersRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPEnterApplicationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded enter_application request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPEnterApplicationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.EnterApplicationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPBeginAuthenticationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded begin_authentication request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPBeginAuthenticationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.BeginAuthenticationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPVerifyAuthenticationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded verify_authentication request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPVerifyAuthenticationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.VerifyAuthenticationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPCompleteAuthenticationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded complete_authentication request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCompleteAuthenticationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CompleteAuthenticationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPCancelAuthenticationZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded cancel_authentication request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPCancelAuthenticationZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.CancelAuthenticationRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetMySessionsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_my_sessions request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetMySessionsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetMySessionsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPRevokeSessionZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded revoke_session request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRevokeSessionZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RevokeSessionRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSwitchCompanyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded switch_company request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSwitchCompanyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SwitchCompanyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPOpenWorkItemZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded open_work_item request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPOpenWorkItemZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.OpenWorkItemRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPClaimWorkItemZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded claim_work_item request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPClaimWorkItemZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ClaimWorkItemRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPReleaseWorkItemZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded release_work_item request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPReleaseWorkItemZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ReleaseWorkItemRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSubmitWorkItemZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded submit_work_item request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSubmitWorkItemZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SubmitWorkItemRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetWorkItemZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_work_item request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetWorkItemZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetWorkItemRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPBeginStepUpZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded begin_step_up request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPBeginStepUpZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.BeginStepUpRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPVerifyStepUpZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded verify_step_up request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPVerifyStepUpZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.VerifyStepUpRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewAgentAccessZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_agent_access request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewAgentAccessZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewAgentAccessRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSetAgentAccessZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded set_agent_access request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSetAgentAccessZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SetAgentAccessRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPListMyAgentsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded list_my_agents request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPListMyAgentsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ListMyAgentsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPIssueAgentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded issue_agent request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPIssueAgentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.IssueAgentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPRotateAgentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded rotate_agent request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRotateAgentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RotateAgentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPRevokeAgentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded revoke_agent request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRevokeAgentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RevokeAgentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPRevokeAllCredentialsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded revoke_all_credentials request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRevokeAllCredentialsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RevokeAllCredentialsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPProbeAgentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded probe_agent request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPProbeAgentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ProbeAgentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSaveDataPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded save_data_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSaveDataPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SaveDataPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetDataPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_data_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetDataPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetDataPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewDataPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_data_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewDataPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewDataPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPublishDataPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded publish_data_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPublishDataPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PublishDataPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPDisableDataPolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded disable_data_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDisableDataPolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DisableDataPolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPResolveKnowledgeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded resolve_knowledge request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPResolveKnowledgeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ResolveKnowledgeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPResolveKnowledgeAgentZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded resolve_knowledge_agent request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPResolveKnowledgeAgentZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ResolveKnowledgeAgentRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPDelegateKnowledgeTaskZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded delegate_knowledge_task request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDelegateKnowledgeTaskZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DelegateKnowledgeTaskRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPResolveKnowledgeTaskZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded resolve_knowledge_task request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPResolveKnowledgeTaskZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ResolveKnowledgeTaskRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSendCodeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded send_code request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSendCodeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SendCodeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPBeginSecurityFactorZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded begin_security_factor request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPBeginSecurityFactorZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.BeginSecurityFactorRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPIssueRecoveryCodesZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded issue_recovery_codes request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPIssueRecoveryCodesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.IssueRecoveryCodesRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPApproveRecoveryZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded approve_recovery request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPApproveRecoveryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ApproveRecoveryRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPManagedDirectoryZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded managed_directory request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPManagedDirectoryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ManagedDirectoryRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPDirectoryHistoryZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded directory_history request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPDirectoryHistoryZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.DirectoryHistoryRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPreviewDirectoryChangeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded preview_directory_change request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPreviewDirectoryChangeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PreviewDirectoryChangeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPApplyDirectoryChangeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded apply_directory_change request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPApplyDirectoryChangeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ApplyDirectoryChangeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPInspectCatalogZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded inspect_catalog request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPInspectCatalogZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.InspectCatalogRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPRevisePolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded revise_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPRevisePolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.RevisePolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPSimulatePolicyZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded simulate_policy request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPSimulatePolicyZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.SimulatePolicyRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPQueryAuditZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded query_audit request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPQueryAuditZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.QueryAuditRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPExportAuditZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded export_audit request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPExportAuditZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ExportAuditRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPPurgeAuditZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded purge_audit request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPPurgeAuditZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.PurgeAuditRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		switch key {
+		case "envelope":
+		default:
+			return nil, core.NewInvalidArgumentError("unexpected request query")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPBatchRevokeAgentsZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded batch_revoke_agents request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPBatchRevokeAgentsZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.BatchRevokeAgentsRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
 
 	return &req, nil
 }
@@ -1751,6 +7464,10 @@ func DecodeHTTPLogoutOneRequest(_ context.Context, r *http.Request) (interface{}
 // EncodeHTTPGenericResponse is a transport/http.EncodeResponseFunc that encodes
 // the response as JSON to the response writer. Primarily useful in a server.
 func EncodeHTTPGenericResponse(ctx context.Context, w http.ResponseWriter, response interface{}) error {
+	if writer, ok := nhttp.BoundResponseWriter(ctx, response); ok {
+		return writer.WriteHttpResponse(ctx, w)
+	}
+
 	if writer, ok := response.(nhttp.ResponseWriter); ok {
 		return writer.WriteHttpResponse(ctx, w)
 	}

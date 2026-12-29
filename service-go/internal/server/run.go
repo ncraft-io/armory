@@ -29,9 +29,9 @@ import (
 
 	// Services
 
-	authing "github.com/ncraft-io/armory/service-go/internal/authing-server"
-	file "github.com/ncraft-io/armory/service-go/internal/file-server"
-	unitable "github.com/ncraft-io/armory/service-go/internal/unitable-server"
+	authing_server "github.com/ncraft-io/armory/service-go/internal/authing-server"
+	file_server "github.com/ncraft-io/armory/service-go/internal/file-server"
+	unitable_server "github.com/ncraft-io/armory/service-go/internal/unitable-server"
 	authing_handlers "github.com/ncraft-io/armory/service-go/pkg/authing-service/handlers"
 	file_handlers "github.com/ncraft-io/armory/service-go/pkg/file-service/handlers"
 	unitable_handlers "github.com/ncraft-io/armory/service-go/pkg/unitable-service/handlers"
@@ -112,11 +112,26 @@ func Run(cfg nserver.Config) {
 		started = append(started, service)
 	}
 
-	authing.RegisterService(cfg, r, s, authingService)
+	if err := authing_server.ValidateIAM(authingService); err != nil {
+		logs.Errorw("invalid IAM configuration", "service", "Authing", "error", err)
+		return
+	}
 
-	file.RegisterService(cfg, r, s, fileService)
+	authing_server.RegisterService(cfg, r, s, authingService)
 
-	unitable.RegisterService(cfg, r, s, unitableService)
+	if err := file_server.ValidateIAM(fileService); err != nil {
+		logs.Errorw("invalid IAM configuration", "service", "File", "error", err)
+		return
+	}
+
+	file_server.RegisterService(cfg, r, s, fileService)
+
+	if err := unitable_server.ValidateIAM(unitableService); err != nil {
+		logs.Errorw("invalid IAM configuration", "service", "Unitable", "error", err)
+		return
+	}
+
+	unitable_server.RegisterService(cfg, r, s, unitableService)
 
 	// Bind all listeners before accepting requests; roll back on any bind error.
 	httpListener, err := net.Listen("tcp", cfg.HttpAddr)
