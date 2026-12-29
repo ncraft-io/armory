@@ -73,6 +73,8 @@ type Client interface {
 	CompleteAuthentication(context.Context, *pb.CompleteAuthenticationRequest) (*auth.LogonUser, error)
 	CancelAuthentication(context.Context, *pb.CancelAuthenticationRequest) (*core.Null, error)
 	GetMySessions(context.Context, *pb.GetMySessionsRequest) (*auth.SessionDirectory, error)
+	GetMyNotices(context.Context, *pb.GetMyNoticesRequest) (*auth.SecurityInbox, error)
+	ReadMyNotice(context.Context, *pb.ReadMyNoticeRequest) (*core.Null, error)
 	RevokeSession(context.Context, *pb.RevokeSessionRequest) (*core.Null, error)
 	SwitchCompany(context.Context, *pb.SwitchCompanyRequest) (*auth.LogonUser, error)
 	OpenWorkItem(context.Context, *pb.OpenWorkItemRequest) (*auth.WorkItem, error)
@@ -177,6 +179,8 @@ type Endpoints struct {
 	CompleteAuthenticationEndpoint  endpoint.Endpoint
 	CancelAuthenticationEndpoint    endpoint.Endpoint
 	GetMySessionsEndpoint           endpoint.Endpoint
+	GetMyNoticesEndpoint            endpoint.Endpoint
+	ReadMyNoticeEndpoint            endpoint.Endpoint
 	RevokeSessionEndpoint           endpoint.Endpoint
 	SwitchCompanyEndpoint           endpoint.Endpoint
 	OpenWorkItemEndpoint            endpoint.Endpoint
@@ -1902,6 +1906,62 @@ func MakeGetMySessionsEndpoint(client Client) endpoint.Endpoint {
 			return nil, fmt.Errorf("GetMySessions: invalid request type %T", request)
 		}
 		return client.GetMySessions(ctx, req)
+	}
+}
+
+func (e Endpoints) GetMyNotices(ctx context.Context, request *pb.GetMyNoticesRequest) (*auth.SecurityInbox, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetMyNotices: nil request")
+	}
+	if e.GetMyNoticesEndpoint == nil {
+		return nil, fmt.Errorf("GetMyNotices: endpoint is not configured")
+	}
+	result, err := e.GetMyNoticesEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.SecurityInbox)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetMyNotices: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetMyNoticesEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMyNoticesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMyNotices: invalid request type %T", request)
+		}
+		return client.GetMyNotices(ctx, req)
+	}
+}
+
+func (e Endpoints) ReadMyNotice(ctx context.Context, request *pb.ReadMyNoticeRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ReadMyNotice: nil request")
+	}
+	if e.ReadMyNoticeEndpoint == nil {
+		return nil, fmt.Errorf("ReadMyNotice: endpoint is not configured")
+	}
+	result, err := e.ReadMyNoticeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ReadMyNotice: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeReadMyNoticeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ReadMyNoticeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ReadMyNotice: invalid request type %T", request)
+		}
+		return client.ReadMyNotice(ctx, req)
 	}
 }
 

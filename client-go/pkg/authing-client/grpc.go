@@ -812,6 +812,32 @@ func newGrpc(conn grpc.ClientConnInterface, config clientConfig) *Endpoints {
 		return response, nil
 	})
 
+	endpoints.GetMyNoticesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMyNoticesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMyNotices: invalid request type %T", request)
+		}
+		var response *auth.SecurityInbox
+		response, err := remote.GetMyNotices(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ReadMyNoticeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ReadMyNoticeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ReadMyNotice: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.ReadMyNotice(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
 	endpoints.RevokeSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
 		req, ok := request.(*pb.RevokeSessionRequest)
 		if !ok || req == nil {

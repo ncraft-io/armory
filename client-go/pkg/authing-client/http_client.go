@@ -528,6 +528,22 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 		clientOptions...,
 	).Endpoint())
 
+	endpoints.GetMyNoticesEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetMyNoticesZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetMyNoticesResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ReadMyNoticeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPReadMyNoticeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPReadMyNoticeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
 	endpoints.RevokeSessionEndpoint = config.wrap(httptransport.NewClient(
 		"POST", base, EncodeHTTPRevokeSessionZeroRequest,
 		func(_ context.Context, response *http.Response) (interface{}, error) {
@@ -3586,6 +3602,78 @@ func EncodeHTTPGetMySessionsZeroRequest(_ context.Context, r *http.Request, requ
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPGetMyNoticesResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetMyNoticesResponse(r, false)
+}
+func decodeHTTPGetMyNoticesResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.SecurityInbox)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetMyNoticesZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetMyNoticesRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetMyNoticesZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/notices"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPReadMyNoticeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPReadMyNoticeResponse(r, false)
+}
+func decodeHTTPReadMyNoticeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPReadMyNoticeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ReadMyNoticeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ReadMyNoticeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/notices:read"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
 
 	return nil
 }

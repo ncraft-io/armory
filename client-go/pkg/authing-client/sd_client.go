@@ -788,6 +788,26 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetMySessionsEndpoint }, request: request})
 	})
 
+	c.GetMyNoticesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetMyNoticesEndpoint }, request: request})
+	})
+
+	c.ReadMyNoticeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ReadMyNoticeEndpoint }, request: request})
+	})
+
 	c.RevokeSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
 		c.mu.Lock()
 		closed := c.closed
