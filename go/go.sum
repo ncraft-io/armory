@@ -100,10 +100,10 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJ
 github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
 github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee h1:W5t00kpgFdJifH4BDsTlE89Zl93FEloxaWZfGcifgq8=
 github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
-github.com/mojo-lang/mojo/go v0.1.1-0.20261229132017-239858dd8e2d h1:cFBE6zX3Z7NrctPcaDOzEINq6ffD2Muskt6uGtbOKeM=
-github.com/mojo-lang/mojo/go v0.1.1-0.20261229132017-239858dd8e2d/go.mod h1:pV8YruryR5EZCPeq8zP7Bb7Dc0ExxrI3CdvdXIMBF1M=
-github.com/ncraft-io/ncraft/go v0.0.0-20261229131439-f1613e0b4a8e h1:/uyQ9+Hm3c30iOPdKTZTKHrPvspfO+pyZYllWUwR4/A=
-github.com/ncraft-io/ncraft/go v0.0.0-20261229131439-f1613e0b4a8e/go.mod h1:ykk9XhNoAwSoSl6egM9AYqu/7vRPDEicJvCZXQUCgzE=
+github.com/mojo-lang/mojo/go v0.1.1-0.20261229223847-af9cbeceb3c0 h1:JRxAI3DBFDk+aZiKv97SD9KKARK5ZS7hvjuvDJSs1as=
+github.com/mojo-lang/mojo/go v0.1.1-0.20261229223847-af9cbeceb3c0/go.mod h1:pV8YruryR5EZCPeq8zP7Bb7Dc0ExxrI3CdvdXIMBF1M=
+github.com/ncraft-io/ncraft/go v0.0.0-20261229223720-f27eec93ed9b h1:j/jnSsbxTu/Q5ESfBamag8vt5IWSeoELyUEq4m8OF4U=
+github.com/ncraft-io/ncraft/go v0.0.0-20261229223720-f27eec93ed9b/go.mod h1:YhZHjP8Annr/03u8kQbcz9LQi+h9jgy8sx390KmGO8E=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
 github.com/phpdave11/gofpdf v1.4.3 h1:M/zHvS8FO3zh9tUd2RCOPEjyuVcs281FCyF22Qlz/IA=
