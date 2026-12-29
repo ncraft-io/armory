@@ -5,9 +5,9 @@ go 1.26.0
 require (
 	github.com/go-kit/kit v0.13.0
 	github.com/json-iterator/go v1.1.12
-	github.com/mojo-lang/mojo/go v0.1.1-0.20261229120918-44a769c0a4d6
-	github.com/ncraft-io/armory/go v0.0.0-20261229121001-f520b23e2ac3
-	github.com/ncraft-io/ncraft/go v0.0.0-20261229120659-3c05137541b1
+	github.com/mojo-lang/mojo/go v0.1.1-0.20261229132017-239858dd8e2d
+	github.com/ncraft-io/armory/go v0.0.0-20261229132258-eb3e8da2035f
+	github.com/ncraft-io/ncraft/go v0.0.0-20261229131439-f1613e0b4a8e
 	google.golang.org/grpc v1.83.2
 )
 
@@ -97,11 +97,11 @@ require (
 	go.etcd.io/etcd/client/v3 v3.7.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.uber.org/zap v1.28.0 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.59.0 // indirect
-	golang.org/x/sync v0.23.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.58.0 // indirect
+	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260911204522-f61a6ca850bd // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260911204522-f61a6ca850bd // indirect
