@@ -5,8 +5,8 @@ go 1.26.0
 require (
 	github.com/gertd/go-pluralize v0.2.1
 	github.com/json-iterator/go v1.1.12
-	github.com/mojo-lang/mojo/go v0.1.1-0.20261229091939-b9c6dea1ba53
-	github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d
+	github.com/mojo-lang/mojo/go v0.1.1-0.20261229120918-44a769c0a4d6
+	github.com/ncraft-io/ncraft/go v0.0.0-20261229120659-3c05137541b1
 	github.com/pkg/errors v0.9.1
 	golang.org/x/crypto v0.57.0
 	google.golang.org/grpc v1.83.2
