@@ -52,8 +52,7 @@
     </developers>
 
     <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>${maven.compiler.source}</maven.compiler.target>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
@@ -65,9 +64,10 @@
         <junit5.version>5.10.2</junit5.version>
         <jmh.version>1.37</jmh.version>
 
-        <java.version>8</java.version>
-        <grpc.version>1.64.0</grpc.version>
-        <protobuf.version>3.23.3</protobuf.version>
+        <java.version>17</java.version>
+        <guava.version>33.7.2-jre</guava.version>
+        <grpc.version>1.75.0</grpc.version>
+        <protobuf.version>4.33.6</protobuf.version>
 
         <fastjson.version>2.0.31</fastjson.version>
         <spring-boot.version>2.7.18</spring-boot.version>
@@ -84,17 +84,17 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>32.0.1-jre</version>
+            <version>${guava.version}</version>
         </dependency>
         <dependency>
             <groupId>com.google.protobuf</groupId>
             <artifactId>protobuf-java</artifactId>
-            <version>3.23.3</version>
+            <version>${protobuf.version}</version>
         </dependency>
         <dependency>
             <groupId>com.google.protobuf</groupId>
             <artifactId>protobuf-java-util</artifactId>
-            <version>3.23.3</version>
+            <version>${protobuf.version}</version>
         </dependency>
         <dependency>
             <groupId>junit</groupId>
@@ -105,7 +105,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava-testlib</artifactId>
-            <version>32.0.1-jre</version>
+            <version>${guava.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
