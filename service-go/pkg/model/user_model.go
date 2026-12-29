@@ -66,9 +66,12 @@ func (m *User) Delete(ctx context.Context, id string) (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
-// Update writes non-key fields, not including zero values, without inserting
-// a missing record or changing its primary key.
+// Update writes non-zero non-key fields. Explicitly selected columns can be
+// set to zero. Use UpdateAll to replace every non-key field.
 func (m *User) Update(ctx context.Context, value *entity.User, columns ...string) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("User: nil record")
+	}
 	return m.update(m.DB.WithContext(ctx), value, m.keyColumn, value.Id, columns...)
 }
 
@@ -92,9 +95,12 @@ func (m *User) update(tx *gorm.DB, value *entity.User, keyColumn string, keyValu
 	return result.RowsAffected, result.Error
 }
 
-// Update writes all non-key fields, including zero values, without inserting
+// UpdateAll writes all non-key fields, including zero values, without inserting
 // a missing record or changing its primary key.
 func (m *User) UpdateAll(ctx context.Context, value *entity.User) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("User: nil record")
+	}
 	return m.updateAll(m.DB.WithContext(ctx), value, m.keyColumn, value.Id)
 }
 
@@ -120,7 +126,7 @@ func (m *User) List(ctx context.Context, q *query.Query) ([]*entity.User, error)
 			return nil, err
 		}
 		tx = q.Apply(tx, query.Fields{
-			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "password": {Type: query.FieldTypeString, Repeated: false}, "salt": {Type: query.FieldTypeString, Repeated: false}, "password_algorithm": {Type: query.FieldTypeString, Repeated: false}, "phone_number": {Type: query.FieldTypeString, Repeated: false}, "email_address": {Type: query.FieldTypeString, Repeated: false}, "nick_name": {Type: query.FieldTypeString, Repeated: false}, "active": {Type: query.FieldTypeBool, Repeated: false}, "otp_secret": {Type: query.FieldTypeString, Repeated: false}, "disabled": {Type: query.FieldTypeBool, Repeated: false}, "locked": {Type: query.FieldTypeBool, Repeated: false}, "is_admin": {Type: query.FieldTypeBool, Repeated: false}, "session_version": {Type: query.FieldTypeInteger, Repeated: false}, "login_time": {Type: query.FieldTypeDatetime, Repeated: false}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false}, "delete_time": {Type: query.FieldTypeJSON, Repeated: false},
+			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "description": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "password": {Type: query.FieldTypeString, Repeated: false}, "salt": {Type: query.FieldTypeString, Repeated: false}, "password_algorithm": {Type: query.FieldTypeString, Repeated: false}, "phone_number": {Type: query.FieldTypeString, Repeated: false}, "email_address": {Type: query.FieldTypeString, Repeated: false}, "nick_name": {Type: query.FieldTypeString, Repeated: false}, "email_verified": {Type: query.FieldTypeBool, Repeated: false}, "phone_verified": {Type: query.FieldTypeBool, Repeated: false}, "active": {Type: query.FieldTypeBool, Repeated: false}, "otp_secret": {Type: query.FieldTypeString, Repeated: false}, "disabled": {Type: query.FieldTypeBool, Repeated: false}, "locked": {Type: query.FieldTypeBool, Repeated: false}, "is_admin": {Type: query.FieldTypeBool, Repeated: false}, "session_version": {Type: query.FieldTypeInteger, Repeated: false}, "login_time": {Type: query.FieldTypeDatetime, Repeated: false}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false}, "delete_time": {Type: query.FieldTypeJSON, Repeated: false},
 		})
 	}
 	if err := tx.Find(&values).Error; err != nil {
@@ -177,6 +183,9 @@ func (m *User) BatchUpdate(ctx context.Context, values []*entity.User, columns .
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("User: nil record")
+			}
 			count, err := m.update(tx, value, m.keyColumn, value.Id, columns...)
 			if err != nil {
 				return err
@@ -198,6 +207,9 @@ func (m *User) BatchUpdateAll(ctx context.Context, values []*entity.User) (int64
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("User: nil record")
+			}
 			count, err := m.updateAll(tx, value, m.keyColumn, value.Id)
 			if err != nil {
 				return err

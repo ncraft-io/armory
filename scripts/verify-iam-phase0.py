@@ -83,18 +83,8 @@ def verify(tmp, mojo, ncraft):
             raise
     after = inventory(armory)
     changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
-    # Report the existing model template upgrade and table ordering separately.
-    # New or missing generated files are always failures.
-    secondary = {Path("document/armory/unitable/v1/unitable.md")}
-    legacy_models = ("column", "db_query", "group", "permission",
-                     "resource", "role", "subject", "table", "user")
-    secondary.update(Path(f"service-go/pkg/model/{name}_model.go") for name in legacy_models)
-    secondary.intersection_update(before)
-    secondary.intersection_update(after)
-    for path in sorted(changed & secondary):
-        print("Review separately:", path)
-    if changed - secondary:
-        raise SystemExit("Unexpected regeneration changes: " + ", ".join(map(str, sorted(changed - secondary))))
+    if changed:
+        raise SystemExit("Unexpected regeneration changes: " + ", ".join(map(str, sorted(changed))))
     run(armory, sys.executable, check, "--root", armory)
     # First pass tested published module boundaries. Now explicitly exercise
     # the regenerated sources, never an older client or API in the module cache.

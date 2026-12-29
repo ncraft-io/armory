@@ -66,9 +66,12 @@ func (m *Column) Delete(ctx context.Context, id string) (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
-// Update writes non-key fields, not including zero values, without inserting
-// a missing record or changing its primary key.
+// Update writes non-zero non-key fields. Explicitly selected columns can be
+// set to zero. Use UpdateAll to replace every non-key field.
 func (m *Column) Update(ctx context.Context, value *entity.Column, columns ...string) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Column: nil record")
+	}
 	return m.update(m.DB.WithContext(ctx), value, m.keyColumn, value.Id, columns...)
 }
 
@@ -92,9 +95,12 @@ func (m *Column) update(tx *gorm.DB, value *entity.Column, keyColumn string, key
 	return result.RowsAffected, result.Error
 }
 
-// Update writes all non-key fields, including zero values, without inserting
+// UpdateAll writes all non-key fields, including zero values, without inserting
 // a missing record or changing its primary key.
 func (m *Column) UpdateAll(ctx context.Context, value *entity.Column) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Column: nil record")
+	}
 	return m.updateAll(m.DB.WithContext(ctx), value, m.keyColumn, value.Id)
 }
 
@@ -177,6 +183,9 @@ func (m *Column) BatchUpdate(ctx context.Context, values []*entity.Column, colum
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Column: nil record")
+			}
 			count, err := m.update(tx, value, m.keyColumn, value.Id, columns...)
 			if err != nil {
 				return err
@@ -198,6 +207,9 @@ func (m *Column) BatchUpdateAll(ctx context.Context, values []*entity.Column) (i
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Column: nil record")
+			}
 			count, err := m.updateAll(tx, value, m.keyColumn, value.Id)
 			if err != nil {
 				return err

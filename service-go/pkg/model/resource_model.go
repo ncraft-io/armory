@@ -66,9 +66,12 @@ func (m *Resource) Delete(ctx context.Context, id string) (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
-// Update writes non-key fields, not including zero values, without inserting
-// a missing record or changing its primary key.
+// Update writes non-zero non-key fields. Explicitly selected columns can be
+// set to zero. Use UpdateAll to replace every non-key field.
 func (m *Resource) Update(ctx context.Context, value *entity.Resource, columns ...string) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Resource: nil record")
+	}
 	return m.update(m.DB.WithContext(ctx), value, m.keyColumn, value.Id, columns...)
 }
 
@@ -92,9 +95,12 @@ func (m *Resource) update(tx *gorm.DB, value *entity.Resource, keyColumn string,
 	return result.RowsAffected, result.Error
 }
 
-// Update writes all non-key fields, including zero values, without inserting
+// UpdateAll writes all non-key fields, including zero values, without inserting
 // a missing record or changing its primary key.
 func (m *Resource) UpdateAll(ctx context.Context, value *entity.Resource) (int64, error) {
+	if value == nil {
+		return 0, fmt.Errorf("Resource: nil record")
+	}
 	return m.updateAll(m.DB.WithContext(ctx), value, m.keyColumn, value.Id)
 }
 
@@ -120,7 +126,7 @@ func (m *Resource) List(ctx context.Context, q *query.Query) ([]*entity.Resource
 			return nil, err
 		}
 		tx = q.Apply(tx, query.Fields{
-			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "kind": {Type: query.FieldTypeString, Repeated: false}, "application": {Type: query.FieldTypeString, Repeated: false}, "actions": {Type: query.FieldTypeString, Repeated: true}, "description": {Type: query.FieldTypeString, Repeated: false}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false},
+			"id": {Type: query.FieldTypeString, Repeated: false}, "name": {Type: query.FieldTypeString, Repeated: false}, "domain": {Type: query.FieldTypeString, Repeated: false}, "kind": {Type: query.FieldTypeString, Repeated: false}, "application": {Type: query.FieldTypeString, Repeated: false}, "actions": {Type: query.FieldTypeString, Repeated: true}, "description": {Type: query.FieldTypeString, Repeated: false}, "environment": {Type: query.FieldTypeString, Repeated: false}, "create_time": {Type: query.FieldTypeDatetime, Repeated: false}, "update_time": {Type: query.FieldTypeDatetime, Repeated: false},
 		})
 	}
 	if err := tx.Find(&values).Error; err != nil {
@@ -177,6 +183,9 @@ func (m *Resource) BatchUpdate(ctx context.Context, values []*entity.Resource, c
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Resource: nil record")
+			}
 			count, err := m.update(tx, value, m.keyColumn, value.Id, columns...)
 			if err != nil {
 				return err
@@ -198,6 +207,9 @@ func (m *Resource) BatchUpdateAll(ctx context.Context, values []*entity.Resource
 	var affected int64
 	err := m.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, value := range values {
+			if value == nil {
+				return fmt.Errorf("Resource: nil record")
+			}
 			count, err := m.updateAll(tx, value, m.keyColumn, value.Id)
 			if err != nil {
 				return err

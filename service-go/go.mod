@@ -9,10 +9,10 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/json-iterator/go v1.1.12
-	github.com/mojo-lang/mojo/go v0.1.1-0.20261229091939-b9c6dea1ba53
-	github.com/ncraft-io/armory/client-go v0.0.0-20261229114052-08dc2b63ae3d
-	github.com/ncraft-io/armory/go v0.0.0-20261229113908-9bc42b6950df
-	github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d
+	github.com/mojo-lang/mojo/go v0.1.1-0.20261229120918-44a769c0a4d6
+	github.com/ncraft-io/armory/client-go v0.0.0-20261229121032-2d1090c39a8e
+	github.com/ncraft-io/armory/go v0.0.0-20261229121001-f520b23e2ac3
+	github.com/ncraft-io/ncraft/go v0.0.0-20261229120659-3c05137541b1
 	github.com/opentracing/opentracing-go v1.2.1-0.20220228012449-10b1cf09e00b
 	github.com/pkg/errors v0.9.1
 	github.com/pquerna/otp v1.5.0
@@ -24,6 +24,7 @@ require (
 	go.uber.org/automaxprocs v1.6.0
 	google.golang.org/grpc v1.83.2
 	google.golang.org/protobuf v1.36.12
+	gorm.io/driver/postgres v1.6.3
 	gorm.io/driver/sqlite v1.6.0
 	gorm.io/gorm v1.31.2
 )
@@ -191,7 +192,6 @@ require (
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gorm.io/driver/mysql v1.6.0 // indirect
-	gorm.io/driver/postgres v1.6.3 // indirect
 	modernc.org/libc v1.75.6 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
