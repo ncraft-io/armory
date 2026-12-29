@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 0 1000 410" role="img" aria-labelledby="title desc">
+<title id="title">同一个人跨公司任职</title>
+<desc id="desc">张工在甲公司有主职和兼职，在乙公司另有任职，当前在甲公司办理业务。两个公司的权限不能合并。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="408" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<text x="26" y="45" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">个人账号</text>
+<text x="284" y="45" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">公司内的员工身份</text>
+<text x="589" y="45" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">有效任职与岗位</text>
+<rect x="24" y="111" width="202" height="156" rx="12" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="46" y="154" font-size="26" font-weight="680" fill="white" text-anchor="start">张工</text>
+<text x="46" y="194" font-size="20" font-weight="500" fill="#d0e5ed" text-anchor="start">同一身份域</text>
+<text x="46" y="230" font-size="20" font-weight="500" fill="#d0e5ed" text-anchor="start">一个用户 ID</text>
+<path d="M228 188H254V123H280" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M254 188V275H280" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="285" y="72" width="240" height="130" rx="12" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="305" y="119" font-size="23" font-weight="680" fill="#056f66" text-anchor="start">甲公司 · 员工 07</text>
+<rect x="305" y="142" width="147" height="34" rx="7" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="378.5" y="166" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">当前办理公司</text>
+<rect x="285" y="236" width="240" height="79" rx="12" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="305" y="285" font-size="23" font-weight="680" fill="#245a94" text-anchor="start">乙公司 · 员工 15</text>
+<path d="M528 123H551V98H583" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M551 123V178H583" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M528 275H583" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="588" y="65" width="387" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="605" y="106" font-size="21" font-weight="650" fill="#12344a" text-anchor="start">设计一所</text>
+<rect x="754" y="81" width="204" height="34" rx="7" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="856" y="105" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">主职 · 设计人员</text>
+<rect x="588" y="145" width="387" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="605" y="186" font-size="21" font-weight="650" fill="#12344a" text-anchor="start">技术中心</text>
+<rect x="754" y="161" width="204" height="34" rx="7" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="856" y="185" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">兼职 · 专业顾问</text>
+<rect x="588" y="242" width="387" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="605" y="283" font-size="21" font-weight="650" fill="#12344a" text-anchor="start">项目部</text>
+<rect x="754" y="258" width="204" height="34" rx="7" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="856" y="282" font-size="19" font-weight="660" fill="#245a94" text-anchor="middle">独立任职 · 设计人员</text>
+<rect x="24" y="341" width="951" height="49" rx="10" fill="#fff1e5" stroke="none" stroke-width="1.5"/>
+<text x="499" y="373" font-size="20" font-weight="590" fill="#994523" text-anchor="middle">切到乙公司时重新核对乙公司的任职。甲公司的岗位权限不带入乙公司。</text>
+</g>
+</svg>

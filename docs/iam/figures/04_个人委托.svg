@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+<title id="title">开通使用资格和管理 Agent 令牌</title>
+<desc id="desc">张工获准使用 MCP 后为两个 Agent 各创建一份令牌。撤销单条不影响其他连接，收回资格停用该应用下所有连接。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="388" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<text x="24" y="43" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">① 管理员开通</text>
+<text x="333" y="43" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">② 张工自行创建</text>
+<text x="654" y="43" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">③ 逐个配置凭据</text>
+<rect x="24" y="81" width="248" height="132" rx="12" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="44" y="126" font-size="22" font-weight="680" fill="#056f66" text-anchor="start">张工的 MCP 使用权</text>
+<text x="44" y="161" font-size="20" font-weight="500" fill="#12344a" text-anchor="start">限定公司与应用</text>
+<text x="44" y="190" font-size="20" font-weight="500" fill="#12344a" text-anchor="start">不增加资料查阅权</text>
+<path d="M275 147H328" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="333" y="81" width="254" height="132" rx="12" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="354" y="126" font-size="21" font-weight="680" fill="#12344a" text-anchor="start">个人中心 · 我的 MCP</text>
+<text x="354" y="161" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">按 Agent 单独命名</text>
+<text x="354" y="190" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">本人领取，可单独撤销</text>
+<path d="M590 147H619V102H648" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M619 147V192H648" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="653" y="66" width="321" height="72" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="676" y="110" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">Agent 甲</text>
+<rect x="835" y="85" width="115" height="34" rx="7" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="892.5" y="109" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">令牌 01</text>
+<rect x="653" y="156" width="321" height="72" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="676" y="200" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">Agent 乙</text>
+<rect x="835" y="175" width="115" height="34" rx="7" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="892.5" y="199" font-size="19" font-weight="660" fill="#245a94" text-anchor="middle">令牌 02</text>
+<rect x="24" y="262" width="305" height="105" rx="12" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="41" y="303" font-size="21" font-weight="680" fill="#245a94" text-anchor="start">撤销令牌 01</text>
+<text x="41" y="340" font-size="19" font-weight="500" fill="#12344a" text-anchor="start">只停甲，乙仍可用</text>
+<rect x="347" y="262" width="305" height="105" rx="12" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="364" y="303" font-size="21" font-weight="680" fill="#056f66" text-anchor="start">收回该应用 MCP 使用权</text>
+<text x="364" y="340" font-size="19" font-weight="500" fill="#12344a" text-anchor="start">甲、乙停用，网页权限不变</text>
+<rect x="670" y="262" width="305" height="105" rx="12" fill="#fff1e5" stroke="none" stroke-width="1.5"/>
+<text x="687" y="303" font-size="21" font-weight="680" fill="#994523" text-anchor="start">停用张工个人账号</text>
+<text x="687" y="340" font-size="19" font-weight="500" fill="#12344a" text-anchor="start">本人会话与所有连接失效</text>
+</g>
+</svg>

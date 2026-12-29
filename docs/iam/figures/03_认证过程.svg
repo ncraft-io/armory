@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="472" viewBox="0 0 1000 472" role="img" aria-labelledby="title desc">
+<title id="title">多阶段登录与敏感操作追加验证</title>
+<desc id="desc">密码正确后按策略判定是否需要追加因素，必要步骤全部完成后才建立会话。敏感操作可再次验证，仍须检查动作权限。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="470" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<text x="24" y="45" font-size="23" font-weight="690" fill="#12344a" text-anchor="start">登录时</text>
+<text x="147" y="45" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">示例采用密码作为第一阶段</text>
+<rect x="24" y="78" width="187" height="95" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="117.5" y="116" font-size="22" font-weight="680" fill="#12344a" text-anchor="middle">核验密码</text>
+<text x="117.5" y="149" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">账号与用途</text>
+<rect x="255" y="78" width="213" height="95" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="361.5" y="116" font-size="22" font-weight="680" fill="#12344a" text-anchor="middle">检查认证策略</text>
+<text x="361.5" y="149" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">还需第二因素？</text>
+<rect x="763" y="78" width="213" height="95" rx="10" fill="#e3f4ef" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="869.5" y="116" font-size="22" font-weight="680" fill="#056f66" text-anchor="middle">建立会话</text>
+<text x="869.5" y="149" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">复验账号与任职</text>
+<path d="M214 125H250" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M471 125H758" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="617" y="110" font-size="19" font-weight="620" fill="#056f66" text-anchor="middle">否 · 已满足要求</text>
+<path d="M361 175V239H443" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="384" y="226" font-size="19" font-weight="700" fill="#12344a" text-anchor="start">是</text>
+<rect x="448" y="192" width="269" height="94" rx="12" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="582" y="227" font-size="21" font-weight="650" fill="#245a94" text-anchor="middle">验证获准的第二因素</text>
+<text x="582" y="260" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">动态口令或受限短信</text>
+<path d="M720 239H870V178" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="753" y="225" font-size="19" font-weight="650" fill="#056f66" text-anchor="start">通过</text>
+<rect x="24" y="201" width="280" height="85" rx="12" fill="#fff1e5" stroke="none" stroke-width="1.5"/>
+<text x="43" y="235" font-size="21" font-weight="680" fill="#994523" text-anchor="start">失败、取消或超时</text>
+<text x="43" y="266" font-size="19" font-weight="500" fill="#435f70" text-anchor="start">不发放业务会话</text>
+<path d="M24 311H975" fill="none" stroke="#bcced8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<text x="24" y="351" font-size="23" font-weight="690" fill="#12344a" text-anchor="start">会话内</text>
+<text x="147" y="351" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">以创建个人令牌为例，策略要求近期验证</text>
+<rect x="24" y="376" width="207" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="127.5" y="417" font-size="21" font-weight="670" fill="#12344a" text-anchor="middle">发起敏感操作</text>
+<path d="M233 409h34" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="272" y="376" width="207" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="375.5" y="417" font-size="21" font-weight="670" fill="#12344a" text-anchor="middle">核验本人</text>
+<path d="M481 409h34" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="520" y="376" width="207" height="66" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="623.5" y="417" font-size="21" font-weight="670" fill="#12344a" text-anchor="middle">再查签发权限</text>
+<path d="M729 409h34" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="768" y="376" width="207" height="66" rx="10" fill="#e3f4ef" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="871.5" y="417" font-size="21" font-weight="670" fill="#056f66" text-anchor="middle">获准后签发</text>
+</g>
+</svg>

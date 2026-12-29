@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="399" viewBox="0 0 1000 399" role="img" aria-labelledby="title desc">
+<title id="title">从接口到字段的授权核对</title>
+<desc id="desc">先验身份及入口，再查行与字段，输出前复验。案例说明不能跨行范围合并不同授权所提供的字段。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="397" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<rect x="24" y="23" width="219" height="97" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="133.5" y="62" font-size="22" font-weight="680" fill="#12344a" text-anchor="middle">身份与任职</text>
+<text x="133.5" y="96" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">有效员工及应用</text>
+<path d="M245 71h18" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="268" y="23" width="219" height="97" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="377.5" y="62" font-size="22" font-weight="680" fill="#12344a" text-anchor="middle">接口动作</text>
+<text x="377.5" y="96" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">允许且未被拒绝</text>
+<path d="M489 71h18" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="512" y="23" width="219" height="97" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="621.5" y="62" font-size="22" font-weight="680" fill="#12344a" text-anchor="middle">行与字段</text>
+<text x="621.5" y="96" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">保留各自范围</text>
+<path d="M733 71h18" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="756" y="23" width="219" height="97" rx="10" fill="#e3f4ef" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="865.5" y="62" font-size="22" font-weight="680" fill="#056f66" text-anchor="middle">复验与执行</text>
+<text x="865.5" y="96" font-size="19" font-weight="500" fill="#435f70" text-anchor="middle">按限制返回或写入</text>
+<text x="26" y="167" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">同一员工拥有两条授权</text>
+<text x="442" y="167" font-size="22" font-weight="680" fill="#12344a" text-anchor="start">实际返回</text>
+<rect x="25" y="191" width="335" height="56" rx="8" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="45" y="227" font-size="21" font-weight="620" fill="#056f66" text-anchor="start">甲   本部门可读手机号</text>
+<rect x="25" y="260" width="335" height="56" rx="8" fill="#e8f0fb" stroke="none" stroke-width="1.5"/>
+<text x="45" y="296" font-size="21" font-weight="620" fill="#245a94" text-anchor="start">乙   全公司可读姓名</text>
+<path d="M364 219H396V254H432" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M364 288H396V254" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="438" y="191" width="538" height="125" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<path d="M456 253H958" fill="none" stroke="#e0e9ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="462" y="230" font-size="21" font-weight="680" fill="#12344a" text-anchor="start">本部门</text>
+<text x="649" y="230" font-size="21" font-weight="660" fill="#056f66" text-anchor="start">姓名、手机号</text>
+<text x="462" y="293" font-size="21" font-weight="680" fill="#12344a" text-anchor="start">同公司其他部门</text>
+<text x="649" y="293" font-size="21" font-weight="660" fill="#245a94" text-anchor="start">仅姓名</text>
+<text x="500" y="367" font-size="20" font-weight="600" fill="#994523" text-anchor="middle">不能把“全公司”的行范围和“手机号”的字段许可拼成一条新授权。</text>
+</g>
+</svg>

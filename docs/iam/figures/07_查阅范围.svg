@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="362" viewBox="0 0 1000 362" role="img" aria-labelledby="title desc">
+<title id="title">员工查规与 Agent 查规的可见差异</title>
+<desc id="desc">甲、乙、丙、丁、戊均可供组织内部使用。按结构专业筛选后，保留甲、乙、丁。乙仅供人工阅读，Agent 只能查甲、丁。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="360" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<rect x="24" y="24" width="952" height="91" rx="12" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="45" y="78" font-size="22" font-weight="690" fill="#12344a" text-anchor="start">组织内部可用</text>
+<rect x="262" y="41" width="58" height="57" rx="9" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="291" y="78" font-size="23" font-weight="630" fill="white" text-anchor="middle">甲</text>
+<rect x="338" y="41" width="58" height="57" rx="9" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="367" y="78" font-size="23" font-weight="630" fill="white" text-anchor="middle">乙</text>
+<rect x="414" y="41" width="58" height="57" rx="9" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="443" y="78" font-size="23" font-weight="630" fill="white" text-anchor="middle">丙</text>
+<rect x="490" y="41" width="58" height="57" rx="9" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="519" y="78" font-size="23" font-weight="630" fill="white" text-anchor="middle">丁</text>
+<rect x="566" y="41" width="58" height="57" rx="9" fill="#12344a" stroke="none" stroke-width="1.5"/>
+<text x="595" y="78" font-size="23" font-weight="630" fill="white" text-anchor="middle">戊</text>
+<text x="658" y="78" font-size="20" font-weight="570" fill="#12344a" text-anchor="start">假设五个版次均有效</text>
+<rect x="24" y="132" width="952" height="91" rx="12" fill="#e3f4ef" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="45" y="186" font-size="22" font-weight="690" fill="#056f66" text-anchor="start">张工本人 · 结构</text>
+<rect x="262" y="149" width="58" height="57" rx="9" fill="#056f66" stroke="none" stroke-width="1.5"/>
+<text x="291" y="186" font-size="23" font-weight="630" fill="white" text-anchor="middle">甲</text>
+<rect x="338" y="149" width="58" height="57" rx="9" fill="#056f66" stroke="none" stroke-width="1.5"/>
+<text x="367" y="186" font-size="23" font-weight="630" fill="white" text-anchor="middle">乙</text>
+<rect x="414" y="149" width="58" height="57" rx="9" fill="#e2e8ec" stroke="none" stroke-width="1.5"/>
+<text x="443" y="186" font-size="23" font-weight="630" fill="#617786" text-anchor="middle">丙</text>
+<path d="M422 197l42 -39" fill="none" stroke="#435f70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="490" y="149" width="58" height="57" rx="9" fill="#056f66" stroke="none" stroke-width="1.5"/>
+<text x="519" y="186" font-size="23" font-weight="630" fill="white" text-anchor="middle">丁</text>
+<rect x="566" y="149" width="58" height="57" rx="9" fill="#e2e8ec" stroke="none" stroke-width="1.5"/>
+<text x="595" y="186" font-size="23" font-weight="630" fill="#617786" text-anchor="middle">戊</text>
+<path d="M574 197l42 -39" fill="none" stroke="#435f70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="658" y="186" font-size="20" font-weight="570" fill="#12344a" text-anchor="start">丙、戊不适用于结构</text>
+<rect x="24" y="240" width="952" height="91" rx="12" fill="#e8f0fb" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="45" y="294" font-size="22" font-weight="690" fill="#245a94" text-anchor="start">张工的 Agent</text>
+<rect x="262" y="257" width="58" height="57" rx="9" fill="#245a94" stroke="none" stroke-width="1.5"/>
+<text x="291" y="294" font-size="23" font-weight="630" fill="white" text-anchor="middle">甲</text>
+<rect x="338" y="257" width="58" height="57" rx="9" fill="#e2e8ec" stroke="none" stroke-width="1.5"/>
+<text x="367" y="294" font-size="23" font-weight="630" fill="#617786" text-anchor="middle">乙</text>
+<path d="M346 305l42 -39" fill="none" stroke="#435f70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="414" y="257" width="58" height="57" rx="9" fill="#e2e8ec" stroke="none" stroke-width="1.5"/>
+<text x="443" y="294" font-size="23" font-weight="630" fill="#617786" text-anchor="middle">丙</text>
+<path d="M422 305l42 -39" fill="none" stroke="#435f70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="490" y="257" width="58" height="57" rx="9" fill="#245a94" stroke="none" stroke-width="1.5"/>
+<text x="519" y="294" font-size="23" font-weight="630" fill="white" text-anchor="middle">丁</text>
+<rect x="566" y="257" width="58" height="57" rx="9" fill="#e2e8ec" stroke="none" stroke-width="1.5"/>
+<text x="595" y="294" font-size="23" font-weight="630" fill="#617786" text-anchor="middle">戊</text>
+<path d="M574 305l42 -39" fill="none" stroke="#435f70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="658" y="294" font-size="20" font-weight="570" fill="#12344a" text-anchor="start">乙仅允许人工阅读</text>
+<path d="M140 116V130" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M140 224V238" fill="none" stroke="#668091" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+</g>
+</svg>

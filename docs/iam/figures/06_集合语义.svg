@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="343" viewBox="0 0 1000 343" role="img" aria-labelledby="title desc">
+<title id="title">包含与相交的区别</title>
+<desc id="desc">员工专业 A 为结构和电气，版次专业 B 为建筑和结构。二者相交于结构，A 不包含 B，但 A 包含单个结构。</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#668091"/></marker></defs>
+<g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="998" height="341" rx="18" fill="#f5f8fa" stroke="#d7e4eb" stroke-width="1.5"/>
+<text x="160" y="48" font-size="21" font-weight="680" fill="#056f66" text-anchor="middle">A   员工专业</text>
+<text x="370" y="48" font-size="21" font-weight="680" fill="#245a94" text-anchor="middle">B   版次适用专业</text>
+<circle cx="175" cy="180" r="115" fill="#e3f4ef"/>
+<circle cx="327" cy="180" r="115" fill="#e8f0fb"/>
+<path d="M251 93.704 A115 115 0 0 1 251 266.296 A115 115 0 0 1 251 93.704Z" fill="none" stroke="#12344a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M251 93.704 A115 115 0 1 0 251 266.296" fill="none" stroke="#056f66" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M251 93.704 A115 115 0 1 1 251 266.296" fill="none" stroke="#245a94" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="132" y="188" font-size="23" font-weight="680" fill="#056f66" text-anchor="middle">电气</text>
+<text x="251" y="188" font-size="23" font-weight="720" fill="#12344a" text-anchor="middle">结构</text>
+<text x="369" y="188" font-size="23" font-weight="680" fill="#245a94" text-anchor="middle">建筑</text>
+<rect x="477" y="20" width="498" height="94" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="500" y="58" font-size="22" font-weight="670" fill="#12344a" text-anchor="start">contains(A, "结构")</text>
+<text x="500" y="92" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">结构是 A 的成员</text>
+<rect x="873" y="49" width="75" height="34" rx="7" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="910.5" y="73" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">真</text>
+<rect x="477" y="124" width="498" height="94" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="500" y="162" font-size="22" font-weight="670" fill="#12344a" text-anchor="start">contains(A, B)</text>
+<text x="500" y="196" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">A 缺少 B 中的建筑</text>
+<rect x="873" y="153" width="75" height="34" rx="7" fill="#fff1e5" stroke="none" stroke-width="1.5"/>
+<text x="910.5" y="177" font-size="19" font-weight="660" fill="#994523" text-anchor="middle">假</text>
+<rect x="477" y="228" width="498" height="94" rx="10" fill="white" stroke="#e0e9ee" stroke-width="1.5"/>
+<text x="500" y="266" font-size="22" font-weight="670" fill="#12344a" text-anchor="start">intersects(A, B)</text>
+<text x="500" y="300" font-size="20" font-weight="500" fill="#435f70" text-anchor="start">A 与 B 至少共享一个专业</text>
+<rect x="873" y="257" width="75" height="34" rx="7" fill="#e3f4ef" stroke="none" stroke-width="1.5"/>
+<text x="910.5" y="281" font-size="19" font-weight="660" fill="#056f66" text-anchor="middle">真</text>
+</g>
+</svg>
