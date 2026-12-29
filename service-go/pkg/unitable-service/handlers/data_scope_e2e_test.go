@@ -161,6 +161,16 @@ func TestPublishedScopeAcrossServices(t *testing.T) {
 	if decision.Allowed {
 		t.Fatal("boolean downgrade")
 	}
+	// Reuse the exact published policy, generated endpoints and denial
+	// cases with business rows in PostgreSQL and identity in SQLite.
+	if os.Getenv("ARMORY_TEST_PG_SOCKET") != "" {
+		business := privatePostgres(t)
+		requireOK(t, business.Exec(`CREATE TABLE scope_e2e(id text PRIMARY KEY,company_id text,project_id text,applicable_disciplines jsonb,model_allowed boolean,title text,department_id text,phone text,extra text)`).Error)
+		ds := synchro.GetDataDB("test")
+		original := ds.DB
+		ds.DB = business
+		t.Cleanup(func() { ds.DB = original })
+	}
 	var samples []scope.Facts
 	for _, row := range fixture.Rows {
 		sample := scope.Facts{}

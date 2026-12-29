@@ -179,10 +179,10 @@ func (m *Manager) DataAccess(ctx context.Context, resource, action, database, na
 // WithDataWrite reserves the SQLite authority before opening the business
 // write transaction. No concurrent revocation can commit between revalidation
 // and the business commit. The inner transaction's only side effect is the
-// guarded row batch. Unrelated hooks, arbitrary SQL and cross-driver writes
+// guarded row batch. Unrelated hooks, arbitrary SQL and non-transactional writes
 // cannot participate in this protocol.
 func (m *Manager) WithDataWrite(ctx context.Context, resource, action, digest string, data *gorm.DB, mutate func(*gorm.DB, *scope.Plan, *Principal) error) error {
-	if action != "row.create" && action != "row.update" || data == nil || data.Dialector.Name() != "sqlite" || m.DB.Dialector.Name() != "sqlite" || mutate == nil {
+	if action != "row.create" && action != "row.update" || data == nil || (data.Dialector.Name() != "sqlite" && data.Dialector.Name() != "postgres") || m.DB.Dialector.Name() != "sqlite" || mutate == nil {
 		return scopeDenied()
 	}
 	pool, err := data.DB()
@@ -194,7 +194,7 @@ func (m *Manager) WithDataWrite(ctx context.Context, resource, action, digest st
 		return DBError(err)
 	}
 	same := pool == authDB
-	if !same {
+	if !same && data.Dialector.Name() == "sqlite" {
 		file := func(db *gorm.DB) (string, error) {
 			var path string
 			err := db.WithContext(ctx).Raw("SELECT file FROM pragma_database_list WHERE name='main'").Row().Scan(&path)

@@ -22,6 +22,7 @@ const recordService = "armory.file.v1.File"
 // wire methods expose only a record ID and a version, never an object key or
 // self-reported business attributes.
 type FileRecord struct {
+	PreviewRegion         *fileaccess.Region `json:"previewRegion,omitempty"`
 	ID                    string             `json:"id"`
 	Domain                string             `json:"domain"`
 	Application           string             `json:"application"`
@@ -66,6 +67,9 @@ func (r FileRecord) valid() bool {
 		if strings.TrimSpace(value) == "" || len(value) > 128 {
 			return false
 		}
+	}
+	if r.PreviewRegion != nil && (!r.PreviewRegion.Valid() || r.Preview == nil || r.Preview.MediaType != "image/png" || (r.Original.MediaType != "image/png" && r.Original.MediaType != "image/jpeg")) {
+		return false
 	}
 	if r.Preview != nil {
 		if !r.Preview.Valid() || r.Preview.SHA256 == r.Original.SHA256 {
@@ -241,6 +245,10 @@ func (m *Manager) resolveFile(ctx context.Context, target fileaccess.Target, pin
 			return scopeDenied()
 		}
 		result = fileaccess.Decision{Contract: fileaccess.Contract, Target: target, Object: obj, Revision: rev}
+		if target.Purpose == fileaccess.Preview && r.PreviewRegion != nil {
+			result.Source = r.Original
+			result.Region = *r.PreviewRegion
+		}
 		if pinned != nil {
 			if result != *pinned {
 				return core.NewAlreadyExistsError("file authorization changed")

@@ -14,6 +14,7 @@ def verify(src, race):
     env = {**os.environ, "GOWORK": "off"}
     env.pop("ARCKNOWLEDGE_BROWSER_TEST", None)
     env.pop("ARCKNOWLEDGE_ARMORY_KEY", None)
+    env.pop("ARCKNOWLEDGE_IAM_CONFIG", None)
     flags = ["-mod=readonly"] + (["-race"] if race else [])
     with tempfile.TemporaryDirectory(prefix="armory-iam-2c-") as tmp:
         binary = Path(tmp) / "arcknowledge"
@@ -22,10 +23,12 @@ def verify(src, race):
         subprocess.run(["go", "build", *flags, "-o", binary, "./service-go/cmd/api"],
                        cwd=src, env=env, check=True)
         env["ARCKNOWLEDGE_API_BIN"] = str(binary)
-        subprocess.run(["go", "test", *flags, "-count=1", "-v", "-run",
-                        "^(TestKnowledgeTrustAndCeilings|TestArcKnowledgeJointPilot)$",
-                        "./pkg/authing-service/handlers"],
-                       cwd=armory / "service-go", env=env, check=True)
+        for mode in ("", "iam"):
+            env["ARMORY_IAM_ENTRY"] = mode
+            subprocess.run(["go", "test", *flags, "-count=1", "-v", "-run",
+                            "^(TestKnowledgeTrustAndCeilings|TestArcKnowledgeJointPilot)$",
+                            "./pkg/authing-service/handlers"],
+                           cwd=armory / "service-go", env=env, check=True)
 
 
 if __name__ == "__main__":

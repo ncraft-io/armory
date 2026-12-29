@@ -57,11 +57,11 @@ func (s unitableServer) readPage(ctx context.Context, access *readScope, in *pb.
 	if db == nil {
 		return nil, core.NewUnavailableError("data source unavailable")
 	}
-	if db.Dialector.Name() != "sqlite" {
+	if db.Dialector.Name() != "sqlite" && db.Dialector.Name() != "postgres" {
 		return nil, unsupportedScope()
 	}
 	var result scope.Result
-	err = db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err = scope.ReadSnapshot(db.WithContext(ctx), func(tx *gorm.DB) error {
 		if err := checkPhysicalColumns(tx, in.Table, fields); err != nil {
 			return err
 		}
@@ -158,6 +158,12 @@ func columnAliases(table *unitable.Table, fields scope.Schema) (*readColumns, er
 }
 
 func checkPhysicalColumns(tx *gorm.DB, table string, fields scope.Schema) error {
+	if tx.Dialector.Name() == "postgres" {
+		return scope.CheckPostgres(tx, table, fields, false)
+	}
+	if tx.Dialector.Name() != "sqlite" {
+		return scope.ErrUnsupported
+	}
 	var count int64
 	if err := tx.Raw("SELECT count(*) FROM pragma_table_list WHERE schema='main' AND type='table' AND name=?", table).Scan(&count).Error; err != nil {
 		return err

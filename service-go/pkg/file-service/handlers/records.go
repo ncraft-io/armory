@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/mojo-lang/mojo/go/pkg/mojo/core"
@@ -32,17 +30,13 @@ func newRecordService(ctx context.Context, cfg *util.Config) (*fileServer, error
 	r := cfg.Records
 	invalid := errors.New("invalid record file configuration")
 	if cfg.Provider != "records" || cfg.StaticProviderConfig != nil || cfg.S3ProviderConfig != nil || cfg.RootUrl != "" || r == nil ||
-		!filepath.IsAbs(r.Root) || r.Domain == "" || r.Application == "" || r.Environment == "" || r.Audience == "" {
-		return nil, invalid
-	}
-	dir, err := os.Stat(r.Root)
-	if err != nil || !dir.IsDir() {
+		r.Domain == "" || r.Application == "" || r.Environment == "" || r.Audience == "" {
 		return nil, invalid
 	}
 	if err := checkRecordContract(); err != nil {
 		return nil, err
 	}
-	backend, err := storage.New(ctx, &util.Config{Provider: "local", StaticProviderConfig: &util.StaticProviderConfig{Root: r.Root}})
+	backend, err := storage.RecordStore(ctx, r)
 	if err != nil {
 		return nil, err
 	}

@@ -168,23 +168,34 @@ func (s unitableServer) writeScoped(ctx context.Context, access *readScope, data
 		if err := checkPhysicalColumns(tx, name, fields); err != nil {
 			return err
 		}
-		// Do not call legacy SQL hooks or allow implicit writes in SQLite.
-		var unsafe int
-		if err := tx.Raw(`SELECT EXISTS(SELECT 1 FROM main.sqlite_schema WHERE type='trigger' AND tbl_name=?)
-            OR EXISTS(SELECT 1 FROM temp.sqlite_schema WHERE type='trigger' AND tbl_name=?)
-            OR EXISTS(SELECT 1 FROM pragma_table_xinfo(?, 'main') WHERE hidden<>0)`, name, name, name).Row().Scan(&unsafe); err != nil {
-			return err
-		}
-		if unsafe != 0 {
-			return scope.ErrUnsupported
-		}
-		for _, k := range []string{"status", "reviewer_id"} {
-			var physical bool
-			if err := tx.Raw("SELECT EXISTS(SELECT 1 FROM pragma_table_xinfo(?, 'main') WHERE lower(name)=?)", name, k).Row().Scan(&physical); err != nil {
+		if tx.Dialector.Name() == "postgres" {
+			if err := scope.CheckPostgres(tx, name, fields, true); err != nil {
 				return err
 			}
-			if (physical || table.ColumnIndex()[k] != nil) && fields[k].Column == "" {
+			for _, k := range []string{"status", "reviewer_id", "company_id"} {
+				if table.ColumnIndex()[k] != nil && fields[k].Column == "" {
+					return scope.ErrUnsupported
+				}
+			}
+		} else {
+			// Do not call legacy SQL hooks or allow implicit writes in SQLite.
+			var unsafe int
+			if err := tx.Raw(`SELECT EXISTS(SELECT 1 FROM main.sqlite_schema WHERE type='trigger' AND tbl_name=?)
+            OR EXISTS(SELECT 1 FROM temp.sqlite_schema WHERE type='trigger' AND tbl_name=?)
+            OR EXISTS(SELECT 1 FROM pragma_table_xinfo(?, 'main') WHERE hidden<>0)`, name, name, name).Row().Scan(&unsafe); err != nil {
+				return err
+			}
+			if unsafe != 0 {
 				return scope.ErrUnsupported
+			}
+			for _, k := range []string{"status", "reviewer_id"} {
+				var physical bool
+				if err := tx.Raw("SELECT EXISTS(SELECT 1 FROM pragma_table_xinfo(?, 'main') WHERE lower(name)=?)", name, k).Row().Scan(&physical); err != nil {
+					return err
+				}
+				if (physical || table.ColumnIndex()[k] != nil) && fields[k].Column == "" {
+					return scope.ErrUnsupported
+				}
 			}
 		}
 		system := map[string]string{"company_id": p.Session.CompanyID, "status": "draft", "reviewer_id": p.Session.EmployeeID}

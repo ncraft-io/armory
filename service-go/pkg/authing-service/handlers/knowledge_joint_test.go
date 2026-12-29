@@ -115,7 +115,17 @@ func TestArcKnowledgeJointPilot(t *testing.T) {
 	check(t, err)
 	addr := listener.Addr().String()
 	check(t, listener.Close())
-	cmd := exec.Command(binary, "-addr", addr, "-iam-pilot", config)
+	entry := os.Getenv("ARMORY_IAM_ENTRY")
+	var cloud *sql.DB
+	args := []string{"-addr", addr, "-iam-pilot", config}
+	switch entry {
+	case "iam":
+		args[2] = "-iam"
+	case "cloud":
+		cloud = jointCloud(t, config, addr, editions, save)
+		args = []string{"-config", config}
+	}
+	cmd := exec.Command(binary, args...)
 	cmd.Env = append(os.Environ(), "ARCKNOWLEDGE_ARMORY_KEY="+f.key)
 	cmd.Stderr = os.Stderr
 	check(t, cmd.Start())
@@ -137,7 +147,14 @@ func TestArcKnowledgeJointPilot(t *testing.T) {
 		t.Helper()
 		data, err := jsoniter.Marshal(body)
 		check(t, err)
-		req, err := http.NewRequest("POST", base+"/arcknowledge/"+path, bytes.NewReader(data))
+		route := "/arcknowledge/" + path
+		if strings.HasPrefix(path, "/") {
+			route = path
+		}
+		if entry != "" && path == "mcp" {
+			route = "/mcp"
+		}
+		req, err := http.NewRequest("POST", base+route, bytes.NewReader(data))
 		check(t, err)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer "+token)
@@ -188,6 +205,36 @@ func TestArcKnowledgeJointPilot(t *testing.T) {
 		}
 	}
 	titles(post(f.session, "workbench", payload{"name": "search_standard", "arguments": query}, 200), "甲", "乙", "丁")
+	if entry != "" {
+		res, err := client.Get(base + "/workbench")
+		check(t, err)
+		res.Body.Close()
+		if res.Request.URL.Path != "/armory/iam/" || res.StatusCode != 200 {
+			t.Fatal("legacy workbench not protected")
+		}
+		post(f.session, "/api/preview/search", payload{"query": "限定正文"}, 200)
+		post(f.session, "/api/preview/search", payload{"query": "限定正文", "company": "B"}, 400)
+	}
+	if cloud != nil {
+		for _, pair := range [][2]string{
+			{"UPDATE arcknowledge.content_node SET position=12 WHERE key='1clause'", "UPDATE arcknowledge.content_node SET position=0 WHERE key='1clause'"},
+			{"UPDATE arcknowledge.content_revision SET organization='other' WHERE id=$1", "UPDATE arcknowledge.content_revision SET organization='test' WHERE id=$1"},
+			{"DELETE FROM arcknowledge.content_commit WHERE revision=$1", "INSERT INTO arcknowledge.content_commit VALUES($1)"},
+			{"UPDATE arcknowledge.catalog_file SET replacement=gen_random_uuid() WHERE id=$1", "UPDATE arcknowledge.catalog_file SET replacement=NULL WHERE id=$1"},
+		} {
+			execSQL := func(query string) {
+				var args []any
+				if strings.Contains(query, "$1") {
+					args = append(args, editions[0]["revision"])
+				}
+				_, err := cloud.Exec(query, args...)
+				check(t, err)
+			}
+			execSQL(pair[0])
+			titles(post(f.session, "workbench", payload{"name": "search_standard", "arguments": query}, 200), "乙", "丁")
+			execSQL(pair[1])
+		}
+	}
 	first, second := f.issue(t, readTools, nil), f.issue(t, readTools, nil)
 	inspect := func() payload {
 		return post(f.session, "connections", payload{"connectionId": first.Connection.ConnectionId, "generation": 1, "inspectOnly": true}, 200)

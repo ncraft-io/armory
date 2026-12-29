@@ -5,6 +5,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -256,6 +259,39 @@ func TestFileRecordDelivery(t *testing.T) {
 	if _, err := client.PreviewFile(ctx, unsupported); status.Code(err) != codes.PermissionDenied {
 		t.Fatal("accepted unregistered field", err)
 	}
+	// Only the original exists in storage. Render the published rectangle,
+	// then perform Range and HEAD against its pinned output.
+	img := image.NewRGBA(image.Rect(0, 0, 3, 1))
+	img.Set(0, 0, color.Black)
+	img.Set(1, 0, color.White)
+	var encoded bytes.Buffer
+	ok(t, png.Encode(&encoded, img))
+	regional := doc
+	regional.ID = "R1"
+	regional.PreviewRegion = &fileaccess.Region{X: 1, Width: 1, Height: 1}
+	regional.Original = save(encoded.String())
+	regional.Original.MediaType = "image/png"
+	rendered, err := fileaccess.RenderPreview(encoded.Bytes(), "image/png", *regional.PreviewRegion)
+	ok(t, err)
+	regional.Preview = &fileaccess.Object{MediaType: "image/png", Size: int64(len(rendered)), SHA256: fmt.Sprintf("%x", sha256.Sum256(rendered))}
+	ok(t, publish(regional))
+	regionURL := strings.Replace(previewURL, "A1", "R1", 1)
+	if got := request(a, "GET", regionURL, "", 200); !bytes.Equal(got.Body.Bytes(), rendered) {
+		t.Fatal("unexpected server-side preview")
+	}
+	if got := request(a, "GET", regionURL, "bytes=0-8", 206); !bytes.Equal(got.Body.Bytes(), rendered[:9]) {
+		t.Fatal("preview range")
+	}
+	if got := request(a, "HEAD", regionURL, "", 200); got.Header().Get("Content-Length") != fmt.Sprint(len(rendered)) {
+		t.Fatal("preview length")
+	}
+	request(b, "GET", regionURL, "", 403)
+	request(a, "GET", strings.Replace(downloadURL, "A1", "R1", 1), "", 403)
+	regional.Version++
+	regional.PreviewRegion.X = 0
+	ok(t, publish(regional))
+	request(a, "GET", strings.Replace(regionURL, "/1/", "/2/", 1), "", 503)
+
 	bind("A", "exporter")
 	httpFull, err := typed.DownloadFile(typedCtx, download)
 	ok(t, err)

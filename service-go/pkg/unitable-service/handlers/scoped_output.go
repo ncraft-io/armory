@@ -161,7 +161,7 @@ func (s unitableServer) statScoped(ctx context.Context, access *readScope, in *p
 		return nil, core.NewUnavailableError("data source unavailable")
 	}
 	out := core.NewObject()
-	err = db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err = scope.ReadSnapshot(db.WithContext(ctx), func(tx *gorm.DB) error {
 		if err := checkPhysicalColumns(tx, table.Name, fields); err != nil {
 			return err
 		}
