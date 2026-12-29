@@ -504,6 +504,171 @@ func (x *RevokeSessionInput) GetAll() bool {
 	return false
 }
 
+type SecurityNotice struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Id         string          `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind       string          `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	CreateTime *core.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"createTime,omitempty"`
+}
+
+func (x *SecurityNotice) Reset() {
+	*x = SecurityNotice{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_armory_auth_authentication_proto_msgTypes[7]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *SecurityNotice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SecurityNotice) ProtoMessage() {}
+
+func (x *SecurityNotice) ProtoReflect() protoreflect.Message {
+	mi := &file_armory_auth_authentication_proto_msgTypes[7]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SecurityNotice.ProtoReflect.Descriptor instead.
+func (*SecurityNotice) Descriptor() ([]byte, []int) {
+	return file_armory_auth_authentication_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SecurityNotice) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SecurityNotice) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *SecurityNotice) GetCreateTime() *core.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+type SecurityInbox struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Notices []*SecurityNotice `protobuf:"bytes,1,rep,name=notices,proto3" json:"notices,omitempty"`
+	HasMore bool              `protobuf:"varint,2,opt,name=has_more,json=hasMore,proto3" json:"hasMore,omitempty"`
+}
+
+func (x *SecurityInbox) Reset() {
+	*x = SecurityInbox{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_armory_auth_authentication_proto_msgTypes[8]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *SecurityInbox) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SecurityInbox) ProtoMessage() {}
+
+func (x *SecurityInbox) ProtoReflect() protoreflect.Message {
+	mi := &file_armory_auth_authentication_proto_msgTypes[8]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SecurityInbox.ProtoReflect.Descriptor instead.
+func (*SecurityInbox) Descriptor() ([]byte, []int) {
+	return file_armory_auth_authentication_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SecurityInbox) GetNotices() []*SecurityNotice {
+	if x != nil {
+		return x.Notices
+	}
+	return nil
+}
+
+func (x *SecurityInbox) GetHasMore() bool {
+	if x != nil {
+		return x.HasMore
+	}
+	return false
+}
+
+type ReadNoticeInput struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+}
+
+func (x *ReadNoticeInput) Reset() {
+	*x = ReadNoticeInput{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_armory_auth_authentication_proto_msgTypes[9]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *ReadNoticeInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadNoticeInput) ProtoMessage() {}
+
+func (x *ReadNoticeInput) ProtoReflect() protoreflect.Message {
+	mi := &file_armory_auth_authentication_proto_msgTypes[9]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadNoticeInput.ProtoReflect.Descriptor instead.
+func (*ReadNoticeInput) Descriptor() ([]byte, []int) {
+	return file_armory_auth_authentication_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ReadNoticeInput) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 var File_armory_auth_authentication_proto protoreflect.FileDescriptor
 
 var file_armory_auth_authentication_proto_rawDesc = []byte{
@@ -572,14 +737,29 @@ var file_armory_auth_authentication_proto_rawDesc = []byte{
 	0x6b, 0x65, 0x53, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x49, 0x6e, 0x70, 0x75, 0x74, 0x12, 0x1d,
 	0x0a, 0x0a, 0x73, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01,
 	0x28, 0x09, 0x52, 0x09, 0x73, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x49, 0x64, 0x12, 0x10, 0x0a,
-	0x03, 0x61, 0x6c, 0x6c, 0x18, 0x02, 0x20, 0x01, 0x28, 0x08, 0x52, 0x03, 0x61, 0x6c, 0x6c, 0x42,
-	0x63, 0x0a, 0x15, 0x69, 0x6f, 0x2e, 0x6e, 0x63, 0x72, 0x61, 0x66, 0x74, 0x2e, 0x61, 0x72, 0x6d,
-	0x6f, 0x72, 0x79, 0x2e, 0x61, 0x75, 0x74, 0x68, 0x42, 0x13, 0x41, 0x75, 0x74, 0x68, 0x65, 0x6e,
-	0x74, 0x69, 0x63, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x50, 0x72, 0x6f, 0x74, 0x6f, 0x50, 0x01, 0x5a,
-	0x33, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x6e, 0x63, 0x72, 0x61,
-	0x66, 0x74, 0x2d, 0x69, 0x6f, 0x2f, 0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2f, 0x67, 0x6f, 0x2f,
-	0x70, 0x6b, 0x67, 0x2f, 0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2f, 0x61, 0x75, 0x74, 0x68, 0x3b,
-	0x61, 0x75, 0x74, 0x68, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x03, 0x61, 0x6c, 0x6c, 0x18, 0x02, 0x20, 0x01, 0x28, 0x08, 0x52, 0x03, 0x61, 0x6c, 0x6c, 0x22,
+	0x6b, 0x0a, 0x0e, 0x53, 0x65, 0x63, 0x75, 0x72, 0x69, 0x74, 0x79, 0x4e, 0x6f, 0x74, 0x69, 0x63,
+	0x65, 0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x02, 0x69,
+	0x64, 0x12, 0x12, 0x0a, 0x04, 0x6b, 0x69, 0x6e, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52,
+	0x04, 0x6b, 0x69, 0x6e, 0x64, 0x12, 0x35, 0x0a, 0x0b, 0x63, 0x72, 0x65, 0x61, 0x74, 0x65, 0x5f,
+	0x74, 0x69, 0x6d, 0x65, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x14, 0x2e, 0x6d, 0x6f, 0x6a,
+	0x6f, 0x2e, 0x63, 0x6f, 0x72, 0x65, 0x2e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70,
+	0x52, 0x0a, 0x63, 0x72, 0x65, 0x61, 0x74, 0x65, 0x54, 0x69, 0x6d, 0x65, 0x22, 0x61, 0x0a, 0x0d,
+	0x53, 0x65, 0x63, 0x75, 0x72, 0x69, 0x74, 0x79, 0x49, 0x6e, 0x62, 0x6f, 0x78, 0x12, 0x35, 0x0a,
+	0x07, 0x6e, 0x6f, 0x74, 0x69, 0x63, 0x65, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x1b,
+	0x2e, 0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2e, 0x61, 0x75, 0x74, 0x68, 0x2e, 0x53, 0x65, 0x63,
+	0x75, 0x72, 0x69, 0x74, 0x79, 0x4e, 0x6f, 0x74, 0x69, 0x63, 0x65, 0x52, 0x07, 0x6e, 0x6f, 0x74,
+	0x69, 0x63, 0x65, 0x73, 0x12, 0x19, 0x0a, 0x08, 0x68, 0x61, 0x73, 0x5f, 0x6d, 0x6f, 0x72, 0x65,
+	0x18, 0x02, 0x20, 0x01, 0x28, 0x08, 0x52, 0x07, 0x68, 0x61, 0x73, 0x4d, 0x6f, 0x72, 0x65, 0x22,
+	0x21, 0x0a, 0x0f, 0x52, 0x65, 0x61, 0x64, 0x4e, 0x6f, 0x74, 0x69, 0x63, 0x65, 0x49, 0x6e, 0x70,
+	0x75, 0x74, 0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x02,
+	0x69, 0x64, 0x42, 0x63, 0x0a, 0x15, 0x69, 0x6f, 0x2e, 0x6e, 0x63, 0x72, 0x61, 0x66, 0x74, 0x2e,
+	0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2e, 0x61, 0x75, 0x74, 0x68, 0x42, 0x13, 0x41, 0x75, 0x74,
+	0x68, 0x65, 0x6e, 0x74, 0x69, 0x63, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x50, 0x72, 0x6f, 0x74, 0x6f,
+	0x50, 0x01, 0x5a, 0x33, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x6e,
+	0x63, 0x72, 0x61, 0x66, 0x74, 0x2d, 0x69, 0x6f, 0x2f, 0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2f,
+	0x67, 0x6f, 0x2f, 0x70, 0x6b, 0x67, 0x2f, 0x61, 0x72, 0x6d, 0x6f, 0x72, 0x79, 0x2f, 0x61, 0x75,
+	0x74, 0x68, 0x3b, 0x61, 0x75, 0x74, 0x68, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -594,7 +774,7 @@ func file_armory_auth_authentication_proto_rawDescGZIP() []byte {
 	return file_armory_auth_authentication_proto_rawDescData
 }
 
-var file_armory_auth_authentication_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_armory_auth_authentication_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_armory_auth_authentication_proto_goTypes = []interface{}{
 	(*BeginAuthenticationInput)(nil),    // 0: armory.auth.BeginAuthenticationInput
 	(*VerifyAuthenticationInput)(nil),   // 1: armory.auth.VerifyAuthenticationInput
@@ -603,19 +783,24 @@ var file_armory_auth_authentication_proto_goTypes = []interface{}{
 	(*AuthenticationStep)(nil),          // 4: armory.auth.AuthenticationStep
 	(*SessionDirectory)(nil),            // 5: armory.auth.SessionDirectory
 	(*RevokeSessionInput)(nil),          // 6: armory.auth.RevokeSessionInput
-	(*core.Timestamp)(nil),              // 7: mojo.core.Timestamp
-	(*TOTP)(nil),                        // 8: armory.auth.TOTP
-	(*SessionInfo)(nil),                 // 9: armory.auth.SessionInfo
+	(*SecurityNotice)(nil),              // 7: armory.auth.SecurityNotice
+	(*SecurityInbox)(nil),               // 8: armory.auth.SecurityInbox
+	(*ReadNoticeInput)(nil),             // 9: armory.auth.ReadNoticeInput
+	(*core.Timestamp)(nil),              // 10: mojo.core.Timestamp
+	(*TOTP)(nil),                        // 11: armory.auth.TOTP
+	(*SessionInfo)(nil),                 // 12: armory.auth.SessionInfo
 }
 var file_armory_auth_authentication_proto_depIdxs = []int32{
-	7, // 0: armory.auth.AuthenticationStep.expire_time:type_name -> mojo.core.Timestamp
-	8, // 1: armory.auth.AuthenticationStep.totp:type_name -> armory.auth.TOTP
-	9, // 2: armory.auth.SessionDirectory.sessions:type_name -> armory.auth.SessionInfo
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	10, // 0: armory.auth.AuthenticationStep.expire_time:type_name -> mojo.core.Timestamp
+	11, // 1: armory.auth.AuthenticationStep.totp:type_name -> armory.auth.TOTP
+	12, // 2: armory.auth.SessionDirectory.sessions:type_name -> armory.auth.SessionInfo
+	10, // 3: armory.auth.SecurityNotice.create_time:type_name -> mojo.core.Timestamp
+	7,  // 4: armory.auth.SecurityInbox.notices:type_name -> armory.auth.SecurityNotice
+	5,  // [5:5] is the sub-list for method output_type
+	5,  // [5:5] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_armory_auth_authentication_proto_init() }
@@ -709,6 +894,42 @@ func file_armory_auth_authentication_proto_init() {
 				return nil
 			}
 		}
+		file_armory_auth_authentication_proto_msgTypes[7].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*SecurityNotice); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_armory_auth_authentication_proto_msgTypes[8].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*SecurityInbox); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_armory_auth_authentication_proto_msgTypes[9].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*ReadNoticeInput); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -716,7 +937,7 @@ func file_armory_auth_authentication_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_armory_auth_authentication_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

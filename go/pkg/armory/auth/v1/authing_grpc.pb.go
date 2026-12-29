@@ -83,6 +83,8 @@ const (
 	Authing_CompleteAuthentication_FullMethodName  = "/armory.auth.v1.Authing/complete_authentication"
 	Authing_CancelAuthentication_FullMethodName    = "/armory.auth.v1.Authing/cancel_authentication"
 	Authing_GetMySessions_FullMethodName           = "/armory.auth.v1.Authing/get_my_sessions"
+	Authing_GetMyNotices_FullMethodName            = "/armory.auth.v1.Authing/get_my_notices"
+	Authing_ReadMyNotice_FullMethodName            = "/armory.auth.v1.Authing/read_my_notice"
 	Authing_RevokeSession_FullMethodName           = "/armory.auth.v1.Authing/revoke_session"
 	Authing_SwitchCompany_FullMethodName           = "/armory.auth.v1.Authing/switch_company"
 	Authing_OpenWorkItem_FullMethodName            = "/armory.auth.v1.Authing/open_work_item"
@@ -190,6 +192,8 @@ type AuthingClient interface {
 	CompleteAuthentication(ctx context.Context, in *CompleteAuthenticationRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
 	CancelAuthentication(ctx context.Context, in *CancelAuthenticationRequest, opts ...grpc.CallOption) (*core.Null, error)
 	GetMySessions(ctx context.Context, in *GetMySessionsRequest, opts ...grpc.CallOption) (*auth.SessionDirectory, error)
+	GetMyNotices(ctx context.Context, in *GetMyNoticesRequest, opts ...grpc.CallOption) (*auth.SecurityInbox, error)
+	ReadMyNotice(ctx context.Context, in *ReadMyNoticeRequest, opts ...grpc.CallOption) (*core.Null, error)
 	RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*core.Null, error)
 	SwitchCompany(ctx context.Context, in *SwitchCompanyRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
 	OpenWorkItem(ctx context.Context, in *OpenWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
@@ -781,6 +785,24 @@ func (c *authingClient) GetMySessions(ctx context.Context, in *GetMySessionsRequ
 	return out, nil
 }
 
+func (c *authingClient) GetMyNotices(ctx context.Context, in *GetMyNoticesRequest, opts ...grpc.CallOption) (*auth.SecurityInbox, error) {
+	out := new(auth.SecurityInbox)
+	err := c.cc.Invoke(ctx, Authing_GetMyNotices_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ReadMyNotice(ctx context.Context, in *ReadMyNoticeRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_ReadMyNotice_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authingClient) RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*core.Null, error) {
 	out := new(core.Null)
 	err := c.cc.Invoke(ctx, Authing_RevokeSession_FullMethodName, in, out, opts...)
@@ -1214,6 +1236,8 @@ type AuthingServer interface {
 	CompleteAuthentication(context.Context, *CompleteAuthenticationRequest) (*auth.LogonUser, error)
 	CancelAuthentication(context.Context, *CancelAuthenticationRequest) (*core.Null, error)
 	GetMySessions(context.Context, *GetMySessionsRequest) (*auth.SessionDirectory, error)
+	GetMyNotices(context.Context, *GetMyNoticesRequest) (*auth.SecurityInbox, error)
+	ReadMyNotice(context.Context, *ReadMyNoticeRequest) (*core.Null, error)
 	RevokeSession(context.Context, *RevokeSessionRequest) (*core.Null, error)
 	SwitchCompany(context.Context, *SwitchCompanyRequest) (*auth.LogonUser, error)
 	OpenWorkItem(context.Context, *OpenWorkItemRequest) (*auth.WorkItem, error)
@@ -1441,6 +1465,12 @@ func (UnimplementedAuthingServer) CancelAuthentication(context.Context, *CancelA
 }
 func (UnimplementedAuthingServer) GetMySessions(context.Context, *GetMySessionsRequest) (*auth.SessionDirectory, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetMySessions not implemented")
+}
+func (UnimplementedAuthingServer) GetMyNotices(context.Context, *GetMyNoticesRequest) (*auth.SecurityInbox, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyNotices not implemented")
+}
+func (UnimplementedAuthingServer) ReadMyNotice(context.Context, *ReadMyNoticeRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReadMyNotice not implemented")
 }
 func (UnimplementedAuthingServer) RevokeSession(context.Context, *RevokeSessionRequest) (*core.Null, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RevokeSession not implemented")
@@ -2658,6 +2688,42 @@ func _Authing_GetMySessions_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Authing_GetMyNotices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMyNoticesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetMyNotices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetMyNotices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetMyNotices(ctx, req.(*GetMyNoticesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ReadMyNotice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadMyNoticeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ReadMyNotice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ReadMyNotice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ReadMyNotice(ctx, req.(*ReadMyNoticeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Authing_RevokeSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RevokeSessionRequest)
 	if err := dec(in); err != nil {
@@ -3642,6 +3708,14 @@ var Authing_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "get_my_sessions",
 			Handler:    _Authing_GetMySessions_Handler,
+		},
+		{
+			MethodName: "get_my_notices",
+			Handler:    _Authing_GetMyNotices_Handler,
+		},
+		{
+			MethodName: "read_my_notice",
+			Handler:    _Authing_ReadMyNotice_Handler,
 		},
 		{
 			MethodName: "revoke_session",

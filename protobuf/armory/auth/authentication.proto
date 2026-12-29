@@ -58,3 +58,18 @@ message RevokeSessionInput {
     string session_id = 1;
     bool all = 2;
 }
+
+message SecurityNotice {
+    string id = 1;
+    string kind = 2;
+    mojo.core.Timestamp create_time = 3;
+}
+
+message SecurityInbox {
+    repeated SecurityNotice notices = 1;
+    bool has_more = 2;
+}
+
+message ReadNoticeInput {
+    string id = 1;
+}

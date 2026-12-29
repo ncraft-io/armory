@@ -51,3 +51,21 @@ type RevokeSessionInput {
     session_id: String @1
     all: Bool @2
 }
+
+/// 本人的站内安全提醒，仅返回通知编号、类别与产生时间。
+type SecurityNotice {
+    id: String @1
+    kind: String @2
+    create_time: Timestamp @3
+}
+
+/// 先返回最早的 50 条未读通知。确认后可继续读取。
+type SecurityInbox {
+    notices: [SecurityNotice] @1
+    has_more: Bool @2
+}
+
+/// 仅确认当前个人会话所属账号的单条通知。
+type ReadNoticeInput {
+    id: String @1
+}

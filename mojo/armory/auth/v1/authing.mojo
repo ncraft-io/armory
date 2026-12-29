@@ -440,6 +440,20 @@ interface Authing {
     @iam.requirement("auth.get_my_sessions")
     get_my_sessions() -> SessionDirectory
 
+    /// 本人未读的站内安全提醒。
+    @http.get("/armory/auth/v1/me/notices")
+    @iam.access("self")
+    @iam.credential("session")
+    @iam.requirement("auth.get_my_notices")
+    get_my_notices() -> SecurityInbox
+
+    /// 标记本人已收到的单条站内通知为已读。
+    @http.post("/armory/auth/v1/me/notices:read")
+    @iam.access("self")
+    @iam.credential("session")
+    @iam.requirement("auth.read_my_notice")
+    read_my_notice(input: ReadNoticeInput @1 @http.body)
+
     /// 撤销本人单个或全部设备会话。
     @http.post("/armory/auth/v1/me/sessions:revoke")
     @iam.access("self")

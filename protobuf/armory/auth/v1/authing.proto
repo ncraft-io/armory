@@ -362,6 +362,13 @@ message CancelAuthenticationRequest {
 message GetMySessionsRequest {
 }
 
+message GetMyNoticesRequest {
+}
+
+message ReadMyNoticeRequest {
+    armory.auth.ReadNoticeInput input = 1;
+}
+
 message RevokeSessionRequest {
     armory.auth.RevokeSessionInput input = 1;
 }
@@ -585,6 +592,8 @@ service Authing {
     rpc complete_authentication(CompleteAuthenticationRequest) returns (armory.auth.LogonUser);
     rpc cancel_authentication(CancelAuthenticationRequest) returns (mojo.core.Null);
     rpc get_my_sessions(GetMySessionsRequest) returns (armory.auth.SessionDirectory);
+    rpc get_my_notices(GetMyNoticesRequest) returns (armory.auth.SecurityInbox);
+    rpc read_my_notice(ReadMyNoticeRequest) returns (mojo.core.Null);
     rpc revoke_session(RevokeSessionRequest) returns (mojo.core.Null);
     rpc switch_company(SwitchCompanyRequest) returns (armory.auth.LogonUser);
     rpc open_work_item(OpenWorkItemRequest) returns (armory.auth.WorkItem);

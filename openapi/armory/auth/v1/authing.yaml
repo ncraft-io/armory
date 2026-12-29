@@ -1807,6 +1807,14 @@ components:
           type: string
       title: armory.auth.ProbeAgentInput
       type: object
+    armory.auth.ReadNoticeInput:
+      description: 仅确认当前个人会话所属账号的单条通知。
+      properties:
+        id:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.ReadNoticeInput
+      type: object
     armory.auth.RecoveryApproval:
       description: 经授权的人工核验，关联核验工单。
       properties:
@@ -1985,6 +1993,32 @@ components:
           title: mojo.core.String
           type: string
       title: armory.auth.SecurityFactorInput
+      type: object
+    armory.auth.SecurityInbox:
+      description: 先返回最早的 50 条未读通知。确认后可继续读取。
+      properties:
+        hasMore:
+          title: mojo.core.Bool
+          type: boolean
+        notices:
+          items:
+            $ref: '#/components/schemas/armory.auth.SecurityNotice'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.SecurityInbox
+      type: object
+    armory.auth.SecurityNotice:
+      description: 本人的站内安全提醒，仅返回通知编号、类别与产生时间。
+      properties:
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        id:
+          title: mojo.core.String
+          type: string
+        kind:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.SecurityNotice
       type: object
     armory.auth.SecurityResult:
       description: 预览或实际变更的数量
@@ -4025,6 +4059,32 @@ paths:
                 $ref: '#/components/schemas/armory.auth.DirectorySnapshot'
           description: OK
       summary: 本人查看任职和当前可进入的应用。
+  /armory/auth/v1/me/notices:
+    get:
+      description: ""
+      operationId: get_my_notices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/armory.auth.SecurityInbox'
+          description: OK
+      summary: 本人未读的站内安全提醒。
+  /armory/auth/v1/me/notices:read:
+    post:
+      description: ""
+      operationId: read_my_notice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/armory.auth.ReadNoticeInput'
+        required: true
+      responses:
+        "200":
+          description: OK
+      summary: 标记本人已收到的单条站内通知为已读。
   /armory/auth/v1/me/security:begin:
     post:
       description: ""

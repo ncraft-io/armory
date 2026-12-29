@@ -3846,6 +3846,54 @@ GET /armory/auth/v1/me/directory
 | `disabled` | `boolean` |  | N |  |
 
 
+## 本人未读的站内安全提醒。
+
+### 请求路径
+```http
+GET /armory/auth/v1/me/notices
+```
+
+
+### 请求参数
+
+### 返回值
+
+#### 返回对象
+| field | type | format | required | default | description |
+|---|---|---|---|---|---|
+| `notices` | `Array<armory.auth.SecurityNotice>` |  | N |  |
+| `hasMore` | `boolean` |  | N |  |
+
+
+#### `armory.auth.SecurityNotice`
+| field | type | format | required | default | description |
+|---|---|---|---|---|---|
+| `id` | `string` |  | N |  |
+| `kind` | `string` |  | N |  |
+| `createTime` | `string` | `Timestamp` | N |  |  |
+
+
+## 标记本人已收到的单条站内通知为已读。
+
+### 请求路径
+```http
+POST /armory/auth/v1/me/notices:read
+```
+
+
+### 请求参数
+
+#### Body 请求对象
+| field | type | format | required | default | description |
+|---|---|---|---|---|---|
+| `id` | `string` |  | N |  |
+
+
+### 返回值
+
+#### 返回对象
+对象为空
+
 ## 核实联系方式或变更验证器。
 
 ### 请求路径
