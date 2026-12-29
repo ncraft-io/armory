@@ -186,3 +186,33 @@ function securitySettings() {
       showCodes(await api('me/security:recovery_codes',{proof}))
     })))
 }
+
+async function securityInbox(version) {
+  const data = await api('me/notices')
+  if (version !== generation) return
+  const box = section('未读安全通知')
+  const names = {
+    new_device:'新设备登录', login_locked:'连续登录失败，账号暂时锁定', login_risk:'异常登录尝试',
+    recovery_started:'已开始找回账号', recovery_complete:'账号恢复已完成',
+    rate_limited_account:'账号访问次数达到限制', rate_limited_application:'应用访问次数达到限制',
+    rate_limited_connection:'MCP 连接访问次数达到限制',
+    agent_expiry:'MCP 连接将在七天内到期，请前往「我的 MCP」核对。',
+    recovery_codes_changed:'已生成新的恢复码', recovery_approved:'账号恢复申请已获批准',
+    verify_phone:'手机号码已验证', verify_email:'邮箱已验证',
+    replace_totp:'动态码已更新', remove_totp:'动态码已移除'
+  }
+  const rows = data.notices || []
+  if (!rows.length) box.append(node('p','没有未读通知。'))
+  else {
+    box.append(node('p','如果不是本人操作，请立即检查登录设备并联系管理员。'))
+    table(box,['时间','事件','操作'],rows.map(row=>[
+      new Date(row.createTime).toLocaleString('zh-CN',{hour12:false}),names[row.kind]||'账号安全设置已变更',
+      [action('标为已读',async()=>{
+        await api('me/notices:read',{id:row.id})
+        if (version===generation) await show('安全通知')
+      })]
+    ]))
+    if (data.hasMore) box.append(node('p','当前显示最早的 50 条，标为已读后将显示后续通知。'))
+  }
+  box.append(action('刷新通知',()=>show('安全通知')))
+}

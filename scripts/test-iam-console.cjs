@@ -140,6 +140,11 @@ async function run() {
     assert.equal(codes.length,8)
     await button('已保存，关闭',dialog)
     assert.equal(await page.locator('.secrets').count(),0)
+    stage='personal inbox'
+    await button('安全通知')
+    const notice = page.locator('tr').filter({hasText:'已生成新的恢复码'})
+    await button('标为已读',notice)
+    await notice.waitFor({state:'detached'})
     await button('退出')
     stage='recovery flow'
     await button('找回账号')

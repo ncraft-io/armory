@@ -142,3 +142,19 @@ func (s *authingServer) SwitchCompany(ctx context.Context, in *pb.SwitchCompanyR
 	}
 	return out, nil
 }
+
+func (s *authingServer) GetMyNotices(ctx context.Context, _ *pb.GetMyNoticesRequest) (*auth.SecurityInbox, error) {
+	m, err := s.security()
+	if err != nil {
+		return nil, err
+	}
+	return m.Inbox(ctx)
+}
+
+func (s *authingServer) ReadMyNotice(ctx context.Context, in *pb.ReadMyNoticeRequest) (*core.Null, error) {
+	m, err := s.security()
+	if err != nil {
+		return nil, err
+	}
+	return &core.Null{}, m.ReadNotice(ctx, in.GetInput().GetId())
+}

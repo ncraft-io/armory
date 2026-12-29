@@ -135,6 +135,8 @@ func NewEndpoints(options map[string]interface{}, services ...pb.AuthingServer) 
 		completeAuthenticationEndpoint  = svc.MakeCompleteAuthenticationEndpoint(service)
 		cancelAuthenticationEndpoint    = svc.MakeCancelAuthenticationEndpoint(service)
 		getMySessionsEndpoint           = svc.MakeGetMySessionsEndpoint(service)
+		getMyNoticesEndpoint            = svc.MakeGetMyNoticesEndpoint(service)
+		readMyNoticeEndpoint            = svc.MakeReadMyNoticeEndpoint(service)
 		revokeSessionEndpoint           = svc.MakeRevokeSessionEndpoint(service)
 		switchCompanyEndpoint           = svc.MakeSwitchCompanyEndpoint(service)
 		openWorkItemEndpoint            = svc.MakeOpenWorkItemEndpoint(service)
@@ -239,6 +241,8 @@ func NewEndpoints(options map[string]interface{}, services ...pb.AuthingServer) 
 		CompleteAuthenticationEndpoint:  completeAuthenticationEndpoint,
 		CancelAuthenticationEndpoint:    cancelAuthenticationEndpoint,
 		GetMySessionsEndpoint:           getMySessionsEndpoint,
+		GetMyNoticesEndpoint:            getMyNoticesEndpoint,
+		ReadMyNoticeEndpoint:            readMyNoticeEndpoint,
 		RevokeSessionEndpoint:           revokeSessionEndpoint,
 		SwitchCompanyEndpoint:           switchCompanyEndpoint,
 		OpenWorkItemEndpoint:            openWorkItemEndpoint,

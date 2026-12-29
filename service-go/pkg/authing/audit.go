@@ -38,6 +38,7 @@ func (AuditEvent) TableName() string { return "auth_audit_events" }
 // PendingEvent references an immutable event. Consumers must deduplicate by
 // EventID and remove this row only after durable acknowledgement.
 type PendingEvent struct {
+	DispatchState
 	EventID   string    `gorm:"primaryKey;size:64"`
 	CreatedAt time.Time `gorm:"index"`
 }

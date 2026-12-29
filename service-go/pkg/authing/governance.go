@@ -48,10 +48,12 @@ func (PolicyDraft) TableName() string { return "auth_policy_draft" }
 // DepartureNotice is an immutable per-application receipt and delivery ledger.
 // A downstream consumer must deduplicate on ID. The change_id groups all receivers.
 type DepartureNotice struct {
+	DispatchState
 	ID                                                            string `gorm:"primaryKey;size:64"`
 	ChangeID                                                      string `gorm:"size:64;index"`
 	Domain, CompanyID, EmployeeID, Application, Environment, Kind string
 	ReleaseCount                                                  int64
+	HasManifest                                                   bool
 	CreateTime                                                    time.Time
 	DeliveredTime                                                 *time.Time
 }
@@ -111,21 +113,31 @@ func ReleaseClaims(tx *gorm.DB, e *auth.Employee, change, kind string) error {
 	}
 	for _, app := range d.Applications {
 		// Only notify deployments previously associated with this employee.
-		var n int64
+		var items []auth.WorkItem
 		work := tx.Model(&auth.WorkItem{}).Where("domain=? AND employee_id=? AND company_id=? AND application=? AND environment=? AND state=?", e.Domain, e.Id, e.CompanyId, app.Id, app.Environment, "claimed")
-		if err := work.Session(&gorm.Session{}).Count(&n).Error; err != nil {
+		if err := work.Session(&gorm.Session{}).Clauses(clause.Locking{Strength: "UPDATE"}).Select("id", "revision").Order("id").Find(&items).Error; err != nil {
 			return err
 		}
+		n := int64(len(items))
 		if n == 0 && len(d.AdmittedJobs(e, app)) == 0 {
 			continue
 		}
-		r := &DepartureNotice{ID: fingerprint(change, e.Id, app.Id, app.Environment), ChangeID: change, Domain: e.Domain, CompanyID: e.CompanyId, EmployeeID: e.Id, Application: app.Id, Environment: app.Environment, Kind: kind, CreateTime: time.Now().UTC(), ReleaseCount: n}
+		r := &DepartureNotice{ID: fingerprint(change, e.Id, app.Id, app.Environment), ChangeID: change, Domain: e.Domain, CompanyID: e.CompanyId, EmployeeID: e.Id, Application: app.Id, Environment: app.Environment, Kind: kind, CreateTime: time.Now().UTC(), ReleaseCount: n, HasManifest: true}
 		db := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(r)
 		if db.Error != nil {
 			return db.Error
 		}
 		if db.RowsAffected == 0 {
 			continue
+		}
+		if n > 0 {
+			released := make([]ReleasedClaim, len(items))
+			for i, item := range items {
+				released[i] = ReleasedClaim{NoticeID: r.ID, WorkID: item.Id, Revision: item.Revision + 1}
+			}
+			if err := tx.CreateInBatches(&released, 200).Error; err != nil {
+				return err
+			}
 		}
 		result := work.Updates(map[string]any{"state": "open", "employee_id": "", "user_id": "", "revision": gorm.Expr("revision + 1")})
 		if result.Error != nil {

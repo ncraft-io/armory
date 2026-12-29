@@ -370,10 +370,10 @@ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/nacos-group/nacos-sdk-go/v2 v2.3.5 h1:Hux7C4N4rWhwBF5Zm4yyYskrs9VTgrRTA8DZjoEhQTs=
 github.com/nacos-group/nacos-sdk-go/v2 v2.3.5/go.mod h1:ygUBdt7eGeYBt6Lz2HO3wx7crKXk25Mp80568emGMWU=
-github.com/ncraft-io/armory/client-go v0.0.0-20261229092141-e6b869311466 h1:sj/ffzUVM0ALGjtdWyvaJzYXQVkgQ+Jc5jPjfALT8t8=
-github.com/ncraft-io/armory/client-go v0.0.0-20261229092141-e6b869311466/go.mod h1:2NnvmF5I8sSsv7Fca8n4OausY0oLGxVNNw6JEhlWfFY=
-github.com/ncraft-io/armory/go v0.0.0-20261229092046-365ec9c6e226 h1:aMDlY7dBw/HRaJmQYSQtMmrfKR/YN/nP559Mscw91D4=
-github.com/ncraft-io/armory/go v0.0.0-20261229092046-365ec9c6e226/go.mod h1:g0EPA7m3CCwBId1RxskWzUup1XIKidc0bs87luAuJbU=
+github.com/ncraft-io/armory/client-go v0.0.0-20261229114052-08dc2b63ae3d h1:9nEkneOGKIPX1hztIIQ+ZC0aZ18aZKw4umHpn2o3I38=
+github.com/ncraft-io/armory/client-go v0.0.0-20261229114052-08dc2b63ae3d/go.mod h1:XuiC4cVdYIJi9bcW2PLkoH2ZpSbwnDY9GowbTWkYJos=
+github.com/ncraft-io/armory/go v0.0.0-20261229113908-9bc42b6950df h1:kGaySDAT23o01mop8bNWfiUvbp9sq9SKhcFGxyohsaU=
+github.com/ncraft-io/armory/go v0.0.0-20261229113908-9bc42b6950df/go.mod h1:g0EPA7m3CCwBId1RxskWzUup1XIKidc0bs87luAuJbU=
 github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d h1:nkezFutiaoCzAbldJSLxdMoRtkk3mN2Aqm3VzkOSeCc=
 github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d/go.mod h1:HnqcB610Bp9gZ6wm40vta6vh6bPdgdQ9p2w0/zcuO00=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=

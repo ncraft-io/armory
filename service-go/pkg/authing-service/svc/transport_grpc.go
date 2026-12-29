@@ -63,6 +63,8 @@ var (
 	_ = auth.CompleteAuthenticationInput{}
 	_ = auth.CancelAuthenticationInput{}
 	_ = auth.SessionDirectory{}
+	_ = auth.SecurityInbox{}
+	_ = auth.ReadNoticeInput{}
 	_ = auth.RevokeSessionInput{}
 	_ = auth.WorkItemInput{}
 	_ = auth.WorkItem{}
@@ -549,6 +551,20 @@ func MakeGRPCServer(endpoints Endpoints, tracer stdopentracing.Tracer, logger lo
 			addTracerOption("get_my_sessions")...,
 		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_my_sessions", logger)))...,
 		),
+		getMyNotices: grpctransport.NewServer(
+			endpoints.GetMyNoticesEndpoint,
+			DecodeGRPCGetMyNoticesRequest,
+			EncodeGRPCGetMyNoticesResponse,
+			addTracerOption("get_my_notices")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "get_my_notices", logger)))...,
+		),
+		readMyNotice: grpctransport.NewServer(
+			endpoints.ReadMyNoticeEndpoint,
+			DecodeGRPCReadMyNoticeRequest,
+			EncodeGRPCReadMyNoticeResponse,
+			addTracerOption("read_my_notice")...,
+		//append(serverOptions, grpctransport.ServerBefore(opentracing.GRPCToContext(tracer, "read_my_notice", logger)))...,
+		),
 		revokeSession: grpctransport.NewServer(
 			endpoints.RevokeSessionEndpoint,
 			DecodeGRPCRevokeSessionRequest,
@@ -903,6 +919,8 @@ type grpcServer struct {
 	completeAuthentication  grpctransport.Handler
 	cancelAuthentication    grpctransport.Handler
 	getMySessions           grpctransport.Handler
+	getMyNotices            grpctransport.Handler
+	readMyNotice            grpctransport.Handler
 	revokeSession           grpctransport.Handler
 	switchCompany           grpctransport.Handler
 	openWorkItem            grpctransport.Handler
@@ -1426,6 +1444,22 @@ func (s *grpcServer) GetMySessions(ctx context.Context, req *pb.GetMySessionsReq
 		return nil, err
 	}
 	return rep.(*auth.SessionDirectory), nil
+}
+
+func (s *grpcServer) GetMyNotices(ctx context.Context, req *pb.GetMyNoticesRequest) (*auth.SecurityInbox, error) {
+	_, rep, err := s.getMyNotices.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*auth.SecurityInbox), nil
+}
+
+func (s *grpcServer) ReadMyNotice(ctx context.Context, req *pb.ReadMyNoticeRequest) (*core.Null, error) {
+	_, rep, err := s.readMyNotice.ServeGRPC(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return rep.(*core.Null), nil
 }
 
 func (s *grpcServer) RevokeSession(ctx context.Context, req *pb.RevokeSessionRequest) (*core.Null, error) {
@@ -2178,6 +2212,20 @@ func DecodeGRPCGetMySessionsRequest(_ context.Context, grpcReq interface{}) (int
 	return req, nil
 }
 
+// DecodeGRPCGetMyNoticesRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC GetMyNotices request to a user-domain GetMyNotices request. Primarily useful in a server.
+func DecodeGRPCGetMyNoticesRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.GetMyNoticesRequest)
+	return req, nil
+}
+
+// DecodeGRPCReadMyNoticeRequest is a transport/grpc.DecodeRequestFunc that converts a
+// gRPC ReadMyNotice request to a user-domain ReadMyNotice request. Primarily useful in a server.
+func DecodeGRPCReadMyNoticeRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
+	req := grpcReq.(*pb.ReadMyNoticeRequest)
+	return req, nil
+}
+
 // DecodeGRPCRevokeSessionRequest is a transport/grpc.DecodeRequestFunc that converts a
 // gRPC RevokeSession request to a user-domain RevokeSession request. Primarily useful in a server.
 func DecodeGRPCRevokeSessionRequest(_ context.Context, grpcReq interface{}) (interface{}, error) {
@@ -2884,6 +2932,20 @@ func EncodeGRPCCancelAuthenticationResponse(_ context.Context, response interfac
 // user-domain GetMySessions response to a gRPC GetMySessions reply. Primarily useful in a server.
 func EncodeGRPCGetMySessionsResponse(_ context.Context, response interface{}) (interface{}, error) {
 	resp := response.(*auth.SessionDirectory)
+	return resp, nil
+}
+
+// EncodeGRPCGetMyNoticesResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain GetMyNotices response to a gRPC GetMyNotices reply. Primarily useful in a server.
+func EncodeGRPCGetMyNoticesResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*auth.SecurityInbox)
+	return resp, nil
+}
+
+// EncodeGRPCReadMyNoticeResponse is a transport/grpc.EncodeResponseFunc that converts a
+// user-domain ReadMyNotice response to a gRPC ReadMyNotice reply. Primarily useful in a server.
+func EncodeGRPCReadMyNoticeResponse(_ context.Context, response interface{}) (interface{}, error) {
+	resp := response.(*core.Null)
 	return resp, nil
 }
 

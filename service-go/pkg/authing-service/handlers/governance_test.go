@@ -28,6 +28,11 @@ func TestGovernanceHandoff(t *testing.T) {
 	check(t, err)
 	var ledger authing.DepartureNotice
 	check(t, f.m.DB.First(&ledger, "employee_id=?", "Aalice").Error)
+	var released []authing.ReleasedClaim
+	check(t, f.m.DB.Where("notice_id=?", ledger.ID).Find(&released).Error)
+	if !ledger.HasManifest || len(released) != 1 || released[0].WorkID != "claimed" || released[0].Revision != 3 {
+		t.Fatal("incorrect handoff manifest")
+	}
 	var current auth.WorkItem
 	check(t, f.m.DB.First(&current, "id=?", "claimed").Error)
 	if ledger.ReleaseCount != 1 || current.State != "open" || current.Revision != 3 || current.EmployeeId != "" {

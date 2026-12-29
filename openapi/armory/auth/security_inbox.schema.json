@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.SecurityInbox",
+    "description": "先返回最早的 50 条未读通知。确认后可继续读取。",
+    "type": "object",
+    "properties": {
+        "hasMore": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "notices": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.SecurityNotice"
+            }
+        }
+    }
+}

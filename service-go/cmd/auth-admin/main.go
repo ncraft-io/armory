@@ -13,6 +13,7 @@ import (
 	"github.com/mojo-lang/mojo/go/pkg/mojo/core"
 	"github.com/ncraft-io/armory/go/pkg/armory/auth"
 	"github.com/ncraft-io/armory/service-go/pkg/authing"
+	"github.com/ncraft-io/armory/service-go/pkg/dispatch"
 	"github.com/ncraft-io/armory/service-go/pkg/model"
 	"github.com/ncraft-io/ncraft/go/pkg/gokit/credential"
 	"github.com/ncraft-io/ncraft/go/pkg/ncraft/config"
@@ -22,7 +23,7 @@ import (
 )
 
 func run() error {
-	command := flag.String("command", "", "migrate, bootstrap-admin, migrate-passwords, reset-password, verify-contact, check-conditions, migrate-conditions, retire-shared, notify-agent-expiry, sync-qualifications, sync-file-records")
+	command := flag.String("command", "", "migrate, bootstrap-admin, migrate-passwords, reset-password, verify-contact, check-conditions, migrate-conditions, retire-shared, notify-agent-expiry, deliver, delivery-status, retry-delivery, sync-qualifications, sync-file-records")
 	configFile := flag.String("config", "", "configuration file containing db")
 	name := flag.String("name", "", "bootstrap login name")
 	domain := flag.String("domain", "", "bootstrap domain")
@@ -32,6 +33,10 @@ func run() error {
 	contactFile := flag.String("contact-file", "", "file containing the verified contact")
 	qualificationFile := flag.String("qualification-file", "", "application-owned JSON qualification snapshot")
 	fileRecords := flag.String("file-records", "", "application-owned versioned file record snapshot")
+	routes := flag.String("routes", "", "JSON delivery routes with token environment variable names")
+	limit := flag.Int("limit", 100, "maximum records per queue in one delivery pass")
+	queue := flag.String("queue", "", "audit, notice, departure")
+	deliveryID := flag.String("delivery-id", "", "single failed delivery to requeue")
 	flag.Parse()
 	if *configFile == "" {
 		return fmt.Errorf("--config is required")
@@ -45,6 +50,34 @@ func run() error {
 	}
 	tx := database.WithContext(credential.WithRequestID(context.Background())).Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)})
 	switch *command {
+	case "delivery-status":
+		state, err := dispatch.Inspect(tx)
+		if err != nil {
+			return err
+		}
+		return jsoniter.NewEncoder(os.Stdout).Encode(state)
+	case "retry-delivery":
+		return dispatch.Retry(tx, *queue, *deliveryID)
+	case "deliver":
+		raw, err := os.ReadFile(*routes)
+		if err != nil {
+			return err
+		}
+		worker, err := dispatch.New(raw)
+		if err != nil {
+			return err
+		}
+		result, err := worker.Run(tx, *limit)
+		if err != nil {
+			return err
+		}
+		if err := jsoniter.NewEncoder(os.Stdout).Encode(result); err != nil {
+			return err
+		}
+		if result.Failed > 0 || result.LostLease > 0 {
+			return fmt.Errorf("delivery incomplete; inspect delivery-status")
+		}
+		return nil
 	case "sync-file-records":
 		raw, err := os.ReadFile(*fileRecords)
 		if err != nil {
@@ -180,5 +213,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("completed")
+	if flag.Lookup("command").Value.String() != "delivery-status" && flag.Lookup("command").Value.String() != "deliver" {
+		fmt.Println("completed")
+	}
 }

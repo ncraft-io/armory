@@ -1,6 +1,7 @@
 package authing
 
 import (
+	"context"
 	"crypto/rand"
 	"time"
 
@@ -13,15 +14,22 @@ import (
 // Notice is a transactional delivery queue. Credentials never enter this table.
 // A worker acknowledges delivery using ID as its idempotency key.
 type Notice struct {
+	DispatchState
 	ID                                             string `gorm:"primaryKey;size:191"`
 	Kind, UserID, Channel, Destination, EmployeeID string
 	CreatedAt                                      time.Time
-	DeliveredAt                                    *time.Time
+	DeliveredAt, ReadAt                            *time.Time
 }
 
 func (Notice) TableName() string { return "auth_notices" }
 func Notify(tx *gorm.DB, user, kind, channel, destination string) error {
-	return tx.Create(&Notice{ID: rand.Text(), Kind: kind, UserID: user, Channel: channel, Destination: destination}).Error
+	notice := &Notice{ID: rand.Text(), Kind: kind, UserID: user, Channel: channel, Destination: destination}
+	if channel == "inbox" {
+		now := time.Now().UTC()
+		notice.Destination = ""
+		notice.DeliveredAt = &now
+	}
+	return tx.Create(notice).Error
 }
 func ActivationNotice(tx *gorm.DB, u *auth.User) error {
 	channel, to := "operator", u.Id
@@ -104,5 +112,50 @@ func CloseEmployment(tx *gorm.DB, e *auth.Employee, change string) error {
 	if err := tx.Where("employee_id = ?", e.Id).Delete(&Session{}).Error; err != nil {
 		return err
 	}
-	return tx.Create(&Notice{ID: change, Kind: "company_exit", EmployeeID: e.Id, UserID: e.UserId, Channel: "application"}).Error
+	summary := &Notice{ID: change, Kind: "company_exit", EmployeeID: e.Id, UserID: e.UserId, Channel: "application"}
+	var receivers int64
+	if err := tx.Model(&DepartureNotice{}).Where("change_id=? AND employee_id=?", change, e.Id).Count(&receivers).Error; err != nil {
+		return err
+	}
+	if receivers == 0 {
+		// No application was admitted and no unfinished work was held.
+		now := time.Now().UTC()
+		summary.DeliveredAt = &now
+	}
+	return tx.Create(summary).Error
+}
+
+// Inbox is an account-level facility. Company and application sessions cannot
+// discover activity in a user's other memberships.
+func (m *Manager) Inbox(ctx context.Context) (*auth.SecurityInbox, error) {
+	out := &auth.SecurityInbox{}
+	err := m.personalTransaction(ctx, func(tx *gorm.DB, p *Principal, _ *Directory) error {
+		var rows []Notice
+		if err := tx.Select("id", "kind", "created_at").Where("user_id = ? AND channel = ? AND delivered_at IS NOT NULL AND read_at IS NULL", p.User.Id, "inbox").Order("created_at, id").Limit(51).Find(&rows).Error; err != nil {
+			return err
+		}
+		if len(rows) > 50 {
+			out.HasMore = true
+			rows = rows[:50]
+		}
+		for _, row := range rows {
+			out.Notices = append(out.Notices, &auth.SecurityNotice{Id: row.ID, Kind: row.Kind, CreateTime: core.FromTime(row.CreatedAt)})
+		}
+		return nil
+	})
+	return out, err
+}
+
+func (m *Manager) ReadNotice(ctx context.Context, id string) error {
+	if id == "" || len(id) > 191 {
+		return agentBad()
+	}
+	return m.personalTransaction(ctx, func(tx *gorm.DB, p *Principal, _ *Directory) error {
+		// Repeated and foreign IDs are indistinguishable to callers.
+		r := tx.Model(&Notice{}).Where("user_id = ? AND channel = ? AND id = ? AND delivered_at IS NOT NULL AND read_at IS NULL", p.User.Id, "inbox", id).UpdateColumn("read_at", time.Now().UTC())
+		if r.Error != nil || r.RowsAffected == 0 {
+			return r.Error
+		}
+		return RecordChange(tx, "read_my_notice", id)
+	})
 }

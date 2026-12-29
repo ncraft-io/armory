@@ -86,6 +86,7 @@ func NewManager(database *db.DB, j *jwt.JWT, cfg Config) (*Manager, error) {
 	}{
 		{&Flow{}, "OriginalDigest"}, {&Flow{}, "RecoverActive"}, {&Flow{}, "AllowTOTP"}, {&Flow{}, "DeviceDigest"}, {&Flow{}, "ContactDigest"}, {&Flow{}, "OwnerSession"}, {&Session{}, "DeviceDigest"},
 		{&auth.Delegation{}, "DepartmentId"}, {&auth.Binding{}, "IncludeDescendants"}, {&auth.Policy{}, "Disabled"},
+		{&Notice{}, "ReadAt"}, {&Notice{}, "DispatchDue"}, {&DepartureNotice{}, "DispatchDue"}, {&PendingEvent{}, "DispatchDue"},
 		{&AuditEvent{}, "Channel"}, {&AuditEvent{}, "ConnectionID"}, {&AuditEvent{}, "QuotaLimit"},
 		{&agentToken{}, "Ceiling"}, {&agentToken{}, "MembershipRevision"}, {&agentToken{}, "Digest"}, {&stepUpRecord{}, "Verified"},
 		{&DataPolicyRecord{}, "Published"}, {&DataPolicyRecord{}, "Database"}, {&Qualification{}, "ExpiresAt"},
@@ -143,7 +144,7 @@ func Migrate(database *db.DB) error {
 
 func schema() []interface{} {
 	return append([]interface{}{
-		&credential.Quota{}, &fileRecord{}, &DirectoryRevision{}, &PolicyRevision{}, &PolicyDraft{}, &DepartureNotice{},
+		&credential.Quota{}, &fileRecord{}, &DirectoryRevision{}, &PolicyRevision{}, &PolicyDraft{}, &DepartureNotice{}, &ReleasedClaim{},
 		&SecurityCode{}, &RecoveryCode{}, &KnownDevice{}, &Delivery{},
 		&stepUpRecord{}, &agentMembership{}, &agentToken{}, &knowledgeTask{},
 		&auth.User{}, &auth.Role{}, &auth.Policy{}, &auth.Binding{}, &auth.Resource{}, &auth.Group{},

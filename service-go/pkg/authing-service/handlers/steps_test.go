@@ -221,7 +221,8 @@ func TestOfflinePolicyConversionAndConflict(t *testing.T) {
 	}
 }
 
-func TestNamedEmployeeSubmissions(t *testing.T) {
+func workbenchEmployees(t *testing.T) (*enterprise, context.Context, context.Context) {
+	t.Helper()
 	f := directoryFixture(t)
 	_, err := f.SaveApplication(f.admin, &pb.SaveApplicationRequest{Input: &auth.Application{Id: "desk", Name: "Workbench", Domain: "d1", OwnerId: "admin", Environment: "prod", Service: "armory.auth.v1.Authing", Audience: "desk-prod"}})
 	check(t, err)
@@ -244,9 +245,13 @@ func TestNamedEmployeeSubmissions(t *testing.T) {
 		check(t, err)
 		return testauth.Context(session.Token)
 	}
-	alice, bob := employee("alice"), employee("bob")
+	return f, employee("alice"), employee("bob")
+}
+
+func TestNamedEmployeeSubmissions(t *testing.T) {
+	f, alice, bob := workbenchEmployees(t)
 	open := &pb.OpenWorkItemRequest{Input: &auth.WorkItemInput{ItemId: "task", Title: "Review"}}
-	_, err = f.OpenWorkItem(f.admin, open)
+	_, err := f.OpenWorkItem(f.admin, open)
 	denied(t, err)
 	_, err = f.OpenWorkItem(alice, open)
 	check(t, err)

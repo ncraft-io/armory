@@ -60,6 +60,8 @@ var (
 	_ = auth.CompleteAuthenticationInput{}
 	_ = auth.CancelAuthenticationInput{}
 	_ = auth.SessionDirectory{}
+	_ = auth.SecurityInbox{}
+	_ = auth.ReadNoticeInput{}
 	_ = auth.RevokeSessionInput{}
 	_ = auth.WorkItemInput{}
 	_ = auth.WorkItem{}
@@ -174,6 +176,8 @@ type Endpoints struct {
 	CompleteAuthenticationEndpoint  endpoint.Endpoint
 	CancelAuthenticationEndpoint    endpoint.Endpoint
 	GetMySessionsEndpoint           endpoint.Endpoint
+	GetMyNoticesEndpoint            endpoint.Endpoint
+	ReadMyNoticeEndpoint            endpoint.Endpoint
 	RevokeSessionEndpoint           endpoint.Endpoint
 	SwitchCompanyEndpoint           endpoint.Endpoint
 	OpenWorkItemEndpoint            endpoint.Endpoint
@@ -697,6 +701,22 @@ func (e Endpoints) GetMySessions(ctx context.Context, in *pb.GetMySessionsReques
 		return nil, err
 	}
 	return response.(*auth.SessionDirectory), nil
+}
+
+func (e Endpoints) GetMyNotices(ctx context.Context, in *pb.GetMyNoticesRequest) (*auth.SecurityInbox, error) {
+	response, err := e.GetMyNoticesEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*auth.SecurityInbox), nil
+}
+
+func (e Endpoints) ReadMyNotice(ctx context.Context, in *pb.ReadMyNoticeRequest) (*core.Null, error) {
+	response, err := e.ReadMyNoticeEndpoint(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return response.(*core.Null), nil
 }
 
 func (e Endpoints) RevokeSession(ctx context.Context, in *pb.RevokeSessionRequest) (*core.Null, error) {
@@ -1689,6 +1709,28 @@ func MakeGetMySessionsEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	}
 }
 
+func MakeGetMyNoticesEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.GetMyNoticesRequest)
+		v, err := s.GetMyNotices(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
+func MakeReadMyNoticeEndpoint(s pb.AuthingServer) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
+		req := request.(*pb.ReadMyNoticeRequest)
+		v, err := s.ReadMyNotice(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return v, nil
+	}
+}
+
 func MakeRevokeSessionEndpoint(s pb.AuthingServer) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (response interface{}, err error) {
 		req := request.(*pb.RevokeSessionRequest)
@@ -2207,6 +2249,8 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		"complete_authentication":   struct{}{},
 		"cancel_authentication":     struct{}{},
 		"get_my_sessions":           struct{}{},
+		"get_my_notices":            struct{}{},
+		"read_my_notice":            struct{}{},
 		"revoke_session":            struct{}{},
 		"switch_company":            struct{}{},
 		"open_work_item":            struct{}{},
@@ -2438,6 +2482,12 @@ func (e *Endpoints) WrapAllExcept(middleware endpoint.Middleware, excluded ...st
 		if inc == "get_my_sessions" {
 			e.GetMySessionsEndpoint = middleware(e.GetMySessionsEndpoint)
 		}
+		if inc == "get_my_notices" {
+			e.GetMyNoticesEndpoint = middleware(e.GetMyNoticesEndpoint)
+		}
+		if inc == "read_my_notice" {
+			e.ReadMyNoticeEndpoint = middleware(e.ReadMyNoticeEndpoint)
+		}
 		if inc == "revoke_session" {
 			e.RevokeSessionEndpoint = middleware(e.RevokeSessionEndpoint)
 		}
@@ -2635,6 +2685,8 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		"complete_authentication":   struct{}{},
 		"cancel_authentication":     struct{}{},
 		"get_my_sessions":           struct{}{},
+		"get_my_notices":            struct{}{},
+		"read_my_notice":            struct{}{},
 		"revoke_session":            struct{}{},
 		"switch_company":            struct{}{},
 		"open_work_item":            struct{}{},
@@ -2865,6 +2917,12 @@ func (e *Endpoints) WrapAllLabeledExcept(middleware func(string, endpoint.Endpoi
 		}
 		if inc == "get_my_sessions" {
 			e.GetMySessionsEndpoint = middleware("get_my_sessions", e.GetMySessionsEndpoint)
+		}
+		if inc == "get_my_notices" {
+			e.GetMyNoticesEndpoint = middleware("get_my_notices", e.GetMyNoticesEndpoint)
+		}
+		if inc == "read_my_notice" {
+			e.ReadMyNoticeEndpoint = middleware("read_my_notice", e.ReadMyNoticeEndpoint)
 		}
 		if inc == "revoke_session" {
 			e.RevokeSessionEndpoint = middleware("revoke_session", e.RevokeSessionEndpoint)

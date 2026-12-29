@@ -10,8 +10,8 @@ require (
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/json-iterator/go v1.1.12
 	github.com/mojo-lang/mojo/go v0.1.1-0.20261229091939-b9c6dea1ba53
-	github.com/ncraft-io/armory/client-go v0.0.0-20261229092141-e6b869311466
-	github.com/ncraft-io/armory/go v0.0.0-20261229092046-365ec9c6e226
+	github.com/ncraft-io/armory/client-go v0.0.0-20261229114052-08dc2b63ae3d
+	github.com/ncraft-io/armory/go v0.0.0-20261229113908-9bc42b6950df
 	github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d
 	github.com/opentracing/opentracing-go v1.2.1-0.20220228012449-10b1cf09e00b
 	github.com/pkg/errors v0.9.1

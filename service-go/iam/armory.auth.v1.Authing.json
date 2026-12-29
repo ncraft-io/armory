@@ -331,6 +331,15 @@
       "requirement": "auth.get_my_directory"
     },
     {
+      "rpc": "/armory.auth.v1.Authing/get_my_notices",
+      "http": [
+        "GET /armory/auth/v1/me/notices"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.get_my_notices"
+    },
+    {
       "rpc": "/armory.auth.v1.Authing/get_my_sessions",
       "http": [
         "GET /armory/auth/v1/me/sessions"
@@ -601,6 +610,15 @@
       "access": "delegated",
       "credential": "session",
       "requirement": "auth.query_audit"
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/read_my_notice",
+      "http": [
+        "POST /armory/auth/v1/me/notices:read"
+      ],
+      "access": "self",
+      "credential": "session",
+      "requirement": "auth.read_my_notice"
     },
     {
       "rpc": "/armory.auth.v1.Authing/refresh_session",

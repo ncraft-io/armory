@@ -347,6 +347,7 @@ async function renderPage(name,version,initial) {
   if (name==='我的 MCP') return myAgents(version)
   if (name==='登录设备') return devices(version)
   if (name==='员工工作台') return workbench(version)
+  if (name==='安全通知') return securityInbox(version)
   if (name==='安全设置') return securitySettings()
   if (name==='权限试算') return simulateAccess()
   if (name==='安全审计') return auditConsole()
@@ -377,7 +378,7 @@ async function renderPage(name,version,initial) {
   else editor(['applications','admissions','attributes'])
 }
 function consolePages() {
-  const entries=['个人中心','员工工作台','我的 MCP','登录设备','安全设置']
+  const entries=['个人中心','员工工作台','我的 MCP','登录设备','安全设置','安全通知']
   const can=kind=>delegations.some(d=>d.kind===kind)
   if (me.isAdmin || can('organization')) entries.push('组织与任职')
   if (me.isAdmin) entries.push('账号与导入','应用与准入','角色与策略')

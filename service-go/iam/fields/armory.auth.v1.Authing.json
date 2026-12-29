@@ -15459,6 +15459,76 @@
       ]
     },
     {
+      "rpc": "/armory.auth.v1.Authing/get_my_notices",
+      "requirement": "auth.get_my_notices",
+      "capabilities": [],
+      "fields": [
+        {
+          "direction": "response",
+          "path": "notices",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "notices",
+          "type": "mojo.core.Array\u003carmory.auth.SecurityNotice\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "notices.id",
+          "numbers": [
+            1,
+            1
+          ],
+          "jsonPath": "notices.id",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "notices.kind",
+          "numbers": [
+            1,
+            2
+          ],
+          "jsonPath": "notices.kind",
+          "type": "mojo.core.String",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "notices.create_time",
+          "numbers": [
+            1,
+            3
+          ],
+          "jsonPath": "notices.createTime",
+          "type": "mojo.core.Timestamp",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "has_more",
+          "numbers": [
+            2
+          ],
+          "jsonPath": "hasMore",
+          "type": "mojo.core.Bool",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        }
+      ]
+    },
+    {
       "rpc": "/armory.auth.v1.Authing/get_my_sessions",
       "requirement": "auth.get_my_sessions",
       "capabilities": [],
@@ -27658,6 +27728,38 @@
           "type": "mojo.core.String",
           "many": false,
           "sensitive": true,
+          "registered": false
+        }
+      ]
+    },
+    {
+      "rpc": "/armory.auth.v1.Authing/read_my_notice",
+      "requirement": "auth.read_my_notice",
+      "capabilities": [],
+      "fields": [
+        {
+          "direction": "request",
+          "path": "input",
+          "numbers": [
+            1
+          ],
+          "jsonPath": "input",
+          "type": "armory.auth.ReadNoticeInput",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "input.id",
+          "numbers": [
+            1,
+            1
+          ],
+          "jsonPath": "input.id",
+          "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
           "registered": false
         }
       ]

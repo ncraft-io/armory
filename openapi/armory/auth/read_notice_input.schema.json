@@ -1,0 +1,11 @@
+{
+    "title": "armory.auth.ReadNoticeInput",
+    "description": "仅确认当前个人会话所属账号的单条通知。",
+    "type": "object",
+    "properties": {
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

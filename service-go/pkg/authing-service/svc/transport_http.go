@@ -96,6 +96,8 @@ var (
 	_ = auth.CompleteAuthenticationInput{}
 	_ = auth.CancelAuthenticationInput{}
 	_ = auth.SessionDirectory{}
+	_ = auth.SecurityInbox{}
+	_ = auth.ReadNoticeInput{}
 	_ = auth.RevokeSessionInput{}
 	_ = auth.WorkItemInput{}
 	_ = auth.WorkItem{}
@@ -747,6 +749,24 @@ func RegisterHttpHandler(router *mux.Router, endpoints Endpoints, tracer stdopen
 			EncodeHTTPGenericResponse,
 			addTracerOption("get_my_sessions")...,
 		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_my_sessions", logger)))...,
+		))
+
+	router.Methods("GET").Path("/armory/auth/v1/me/notices").Handler(
+		httptransport.NewServer(
+			endpoints.GetMyNoticesEndpoint,
+			DecodeHTTPGetMyNoticesZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("get_my_notices")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "get_my_notices", logger)))...,
+		))
+
+	router.Methods("POST").Path("/armory/auth/v1/me/notices:read").Handler(
+		httptransport.NewServer(
+			endpoints.ReadMyNoticeEndpoint,
+			DecodeHTTPReadMyNoticeZeroRequest,
+			EncodeHTTPGenericResponse,
+			addTracerOption("read_my_notice")...,
+		//append(serverOptions, httptransport.ServerBefore(opentracing.HTTPToContext(tracer, "read_my_notice", logger)))...,
 		))
 
 	router.Methods("POST").Path("/armory/auth/v1/me/sessions:revoke").Handler(
@@ -4961,6 +4981,102 @@ func DecodeHTTPGetMySessionsZeroRequest(_ context.Context, r *http.Request) (int
 
 	if r.ContentLength != 0 {
 		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPGetMyNoticesZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded get_my_notices request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPGetMyNoticesZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.GetMyNoticesRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.ContentLength != 0 {
+		return nil, core.NewInvalidArgumentError("unexpected request body")
+	}
+
+	pathParams := mux.Vars(r)
+	_ = pathParams
+
+	queryParams := core.NewUrlQueryFrom(values)
+	_ = queryParams
+
+	parsedQueryParams := make(map[string]bool)
+	_ = parsedQueryParams
+
+	return &req, nil
+}
+
+// DecodeHTTPReadMyNoticeZeroRequest is a transport/http.DecodeRequestFunc that
+// decodes a JSON-encoded read_my_notice request from the HTTP request
+// body. Primarily useful in a server.
+func DecodeHTTPReadMyNoticeZeroRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req pb.ReadMyNoticeRequest
+
+	values, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request query")
+	}
+
+	for key := range values {
+
+		if strings.EqualFold(key, "input") ||
+			strings.HasPrefix(strings.ToLower(key), "input.") ||
+			strings.HasPrefix(strings.ToLower(key), "input[") {
+			return nil, core.NewInvalidArgumentError("conflicting request sources")
+		}
+
+	}
+
+	if decoder, ok := interface{}(&req).(nhttp.RequestDecoder); ok {
+		if err := decoder.DecodeHttpRequest(r); err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request")
+		}
+		return &req, nil
+	}
+
+	if r.Body == nil {
+		return nil, core.NewInvalidArgumentError("missing request body")
+	}
+	var reader io.Reader = r.Body
+	if r.Header.Get("Content-Encoding") == "gzip" {
+		compressed, err := gzip.NewReader(r.Body)
+		if err != nil {
+			return nil, core.NewInvalidArgumentError("invalid request encoding")
+		}
+		defer compressed.Close()
+		reader = compressed
+	}
+	buf, err := ioutil.ReadAll(reader)
+	if err != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
+	}
+
+	if len(buf) == 0 || bytes.Equal(bytes.TrimSpace(buf), []byte("null")) ||
+		jsoniter.ConfigFastest.Unmarshal(buf, &req.Input) != nil {
+		return nil, core.NewInvalidArgumentError("invalid request body")
 	}
 
 	pathParams := mux.Vars(r)

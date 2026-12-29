@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.SecurityNotice",
+    "description": "本人的站内安全提醒，仅返回通知编号、类别与产生时间。",
+    "type": "object",
+    "properties": {
+        "createTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

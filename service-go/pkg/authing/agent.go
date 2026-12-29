@@ -460,7 +460,7 @@ func EnqueueAgentExpiry(tx *gorm.DB, now time.Time) error {
 		if n > 0 {
 			continue
 		}
-		notice := &Notice{ID: "agent_expiry/" + t.reference(), Kind: "agent_expiry", UserID: t.UserID, EmployeeID: t.EmployeeID, Channel: "inbox"}
+		notice := &Notice{ID: "agent_expiry/" + t.reference(), Kind: "agent_expiry", UserID: t.UserID, EmployeeID: t.EmployeeID, Channel: "inbox", DeliveredAt: &now}
 		if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(notice).Error; err != nil {
 			return err
 		}

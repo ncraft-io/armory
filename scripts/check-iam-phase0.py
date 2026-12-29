@@ -102,6 +102,8 @@ def check(root, baseline):
             additions.update({"begin_authentication","verify_authentication","complete_authentication",
                               "cancel_authentication","get_my_sessions","revoke_session","switch_company",
                               "open_work_item","get_work_item","claim_work_item","submit_work_item","release_work_item"})
+        if "get_my_notices()" in (root / "mojo/armory/auth/v1/authing.mojo").read_text():
+            additions.update({"get_my_notices", "read_my_notice"})
         phase2 = (root / "mojo/armory/auth/agent.mojo").exists()
         if phase2:
             additions.update({"begin_step_up", "verify_step_up", "set_agent_access", "preview_agent_access",
