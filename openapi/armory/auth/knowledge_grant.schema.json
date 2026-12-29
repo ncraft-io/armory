@@ -1,0 +1,84 @@
+{
+    "title": "armory.auth.KnowledgeGrant",
+    "description": "仅供受信服务执行一次请求，版本不替代当前授权。",
+    "type": "object",
+    "properties": {
+        "canPublish": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "credentialId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disciplines": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "editionIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "generation": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "projectIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "requestId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "subjectId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "taskToken": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "tools": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "version": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

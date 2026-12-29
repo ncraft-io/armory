@@ -1,0 +1,57 @@
+{
+    "title": "armory.auth.DataPolicyDraft",
+    "description": "受控表草稿。修订号用于并发检查，版本由发布事务分配。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "columns": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.DataColumn"
+            }
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "mapping": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "policyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "queries": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.DataQuery"
+            }
+        },
+        "resource": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "rules": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.DataRule"
+            }
+        }
+    }
+}

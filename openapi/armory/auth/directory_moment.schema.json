@@ -1,0 +1,14 @@
+{
+    "title": "armory.auth.DirectoryMoment",
+    "description": "按指定时间查看组织快照。",
+    "type": "object",
+    "properties": {
+        "at": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "title": "armory.auth.ImportReport",
+    "description": "预检或提交结果，不返回凭据",
+    "type": "object",
+    "properties": {
+        "batchId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "conflicts": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.ImportConflict"
+            }
+        },
+        "count": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        }
+    }
+}

@@ -26,6 +26,7 @@ message Policy {
         string operator = 1;
         string key = 2;
         repeated mojo.core.Value values = 3;
+        bool negated = 4;
     }
 
     string id = 1;
@@ -36,6 +37,8 @@ message Policy {
     repeated Subject subjects = 11 [(mojo.reference)="", (mojo.db_json)=true];
     repeated Permission permissions = 12 [(mojo.reference)="", (mojo.db_json)=true];
     repeated Condition conditions = 13 [(mojo.db_json)=true];
+    int64 revision = 14;
     mojo.core.Timestamp create_time = 1000;
     mojo.core.Timestamp update_time = 1001;
+    bool disabled = 15;
 }

@@ -7,6 +7,11 @@
             "title": "mojo.core.String",
             "type": "string"
         },
+        "negated": {
+            "title": "mojo.core.Bool",
+            "description": "仅 contains 允许显式逻辑否定",
+            "type": "boolean"
+        },
         "operator": {
             "title": "mojo.core.String",
             "type": "string"

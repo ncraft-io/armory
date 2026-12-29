@@ -1,0 +1,20 @@
+{
+    "title": "armory.auth.DataPolicyTarget",
+    "description": "指定一个已保存的策略和操作版本。",
+    "type": "object",
+    "properties": {
+        "policyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

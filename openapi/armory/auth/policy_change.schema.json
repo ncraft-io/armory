@@ -1,0 +1,41 @@
+{
+    "title": "armory.auth.PolicyChange",
+    "description": "按现行版本和草稿修订号编辑、发布、停用或回退动作策略。",
+    "type": "object",
+    "properties": {
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "draftRevision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "operation": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "policy": {
+            "$ref": "#/components/schemas/armory.auth.Policy"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "sourceRevision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

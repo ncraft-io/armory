@@ -1,0 +1,55 @@
+{
+    "title": "armory.auth.SessionInfo",
+    "description": "本人会话摘要，设备名称仅用于辨认。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "authenticationTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "createTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "current": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "device": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "expireTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "lastUseTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "policyVersion": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "sessionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "strength": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

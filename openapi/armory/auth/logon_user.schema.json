@@ -3,15 +3,23 @@
     "description": "",
     "type": "object",
     "properties": {
+        "deviceToken": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
         "loginTime": {
             "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "session": {
+            "$ref": "#/components/schemas/armory.auth.SessionInfo"
         },
         "token": {
             "title": "mojo.core.String",
             "type": "string"
         },
         "totp": {
-            "$ref": "#/components/schemas/armory.auth.TOTP"
+            "$ref": "#/components/schemas/armory.auth.TOTP",
+            "description": "need user to set the totp app when the user login first time."
         },
         "user": {
             "$ref": "#/components/schemas/armory.auth.User"

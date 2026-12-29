@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.VerifyAuthenticationInput",
+    "description": "各步骤仅接受本阶段需要的材料。",
+    "type": "object",
+    "properties": {
+        "factor": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "flowId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "secret": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

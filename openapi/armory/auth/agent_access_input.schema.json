@@ -1,0 +1,44 @@
+{
+    "title": "armory.auth.AgentAccessInput",
+    "description": "管理员为应用成员开通或收回个人 MCP 使用权。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "enabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "expiresBefore": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "maxDays": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "title": "armory.auth.StepUpProof",
+    "description": "短时一次性证明。",
+    "type": "object",
+    "properties": {
+        "expireTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

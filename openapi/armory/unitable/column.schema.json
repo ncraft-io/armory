@@ -4,7 +4,8 @@
     "type": "object",
     "properties": {
         "createTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "表单列创建时间"
         },
         "database": {
             "title": "mojo.core.String",
@@ -27,7 +28,8 @@
             "type": "boolean"
         },
         "example": {
-            "$ref": "#/components/schemas/mojo.core.Value"
+            "$ref": "#/components/schemas/mojo.core.Value",
+            "description": "示例的值"
         },
         "exportName": {
             "title": "mojo.core.String",
@@ -110,7 +112,8 @@
             "type": "boolean"
         },
         "updateTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "表单列更新时间"
         }
     }
 }

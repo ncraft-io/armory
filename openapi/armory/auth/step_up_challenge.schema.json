@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.StepUpChallenge",
+    "description": "追加验证要求。流程和完成证明均不能用于登录。",
+    "type": "object",
+    "properties": {
+        "challenge": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "expireTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "requireTotp": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "title": "armory.auth.OrgUnit",
+    "description": "组织节点，company 为公司根，department 为部门",
+    "type": "object",
+    "properties": {
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "parentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "sortOrder": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        }
+    }
+}

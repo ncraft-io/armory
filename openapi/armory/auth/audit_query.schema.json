@@ -1,0 +1,63 @@
+{
+    "title": "armory.auth.AuditQuery",
+    "description": "仅查询当前获委派的公司和应用。时间区间左闭右开。",
+    "type": "object",
+    "properties": {
+        "actorId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "channel": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "endTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "limit": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "offset": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "operation": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "outcome": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "requestId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "startTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "title": "armory.auth.CompanyExit",
+    "description": "终止指定员工在公司的任职",
+    "type": "object",
+    "properties": {
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

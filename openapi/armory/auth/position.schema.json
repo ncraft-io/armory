@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.Position",
+    "description": "部门岗位，不隐含管理权",
+    "type": "object",
+    "properties": {
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "departmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

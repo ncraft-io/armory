@@ -24,9 +24,18 @@
         },
         "policies": {
             "title": "mojo.core.Array",
+            "description": "保留协议字段；授权使用 policy_ids",
             "type": "array",
             "items": {
                 "$ref": "#/components/schemas/armory.auth.Policy"
+            }
+        },
+        "policyIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
             }
         },
         "updateTime": {

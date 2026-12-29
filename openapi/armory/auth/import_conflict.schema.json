@@ -1,0 +1,20 @@
+{
+    "title": "armory.auth.ImportConflict",
+    "description": "行号从一开始，指出冲突类型",
+    "type": "object",
+    "properties": {
+        "field": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "row": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        }
+    }
+}

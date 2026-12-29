@@ -1,0 +1,39 @@
+{
+    "title": "armory.auth.Application",
+    "description": "独立应用部署，环境和目标服务固定",
+    "type": "object",
+    "properties": {
+        "audience": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "ownerId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "service": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

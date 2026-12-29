@@ -1,0 +1,47 @@
+{
+    "title": "armory.auth.BeginAuthenticationInput",
+    "description": "发起认证。服务端解析所属账号、部署、应用策略与认证目的。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "device": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "deviceToken": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "method": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "purpose": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "type": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "user": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "title": "armory.auth.ActivateAccountInput",
+    "description": "使用本人激活会话设置初始密码及验证码。",
+    "type": "object",
+    "properties": {
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "passcode": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "resetPassword": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "userId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

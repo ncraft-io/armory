@@ -18,7 +18,8 @@ message Role {
     string name = 2;
     string description = 3;
     string domain = 4;
-    repeated Policy policies = 10 [(mojo.reference)=""];
+    repeated Policy policies = 10 [(mojo.reference)="", (mojo.db_ignore)=true];
+    repeated string policy_ids = 11 [(mojo.db_json)=true];
     mojo.core.Timestamp create_time = 1000;
     mojo.core.Timestamp update_time = 1001;
 }

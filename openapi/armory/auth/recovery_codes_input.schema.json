@@ -1,0 +1,11 @@
+{
+    "title": "armory.auth.RecoveryCodesInput",
+    "description": "本人重新生成恢复码。",
+    "type": "object",
+    "properties": {
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

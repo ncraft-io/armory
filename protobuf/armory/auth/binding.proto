@@ -4,10 +4,34 @@ syntax = "proto3";
 
 package armory.auth;
 
+import "mojo/core/time.proto";
+import "mojo/mojo.proto";
+
 option go_package = "github.com/ncraft-io/armory/go/pkg/armory/auth;auth";
 option java_multiple_files = true;
 option java_outer_classname = "BindingProto";
 option java_package = "io.ncraft.armory.auth";
 
 message Binding {
+    string id = 1;
+    string domain = 2 [(mojo.db_index)=""];
+    string subject_id = 3 [(mojo.db_index)=""];
+    string subject_type = 4;
+    string role_id = 5 [(mojo.db_index)=""];
+    string resource = 6;
+    string company_id = 7;
+    string employee_id = 8;
+    string application = 9;
+    string environment = 10;
+    string assignment_id = 11;
+    mojo.core.Timestamp start_time = 12;
+    mojo.core.Timestamp end_time = 13;
+    string source = 14;
+    string delegation_id = 15;
+    repeated string role_ceiling = 16 [(mojo.db_json)=true];
+    string proof = 17 [(mojo.db_ignore)=true];
+    mojo.core.Timestamp create_time = 1000;
+    mojo.core.Timestamp update_time = 1001;
+    bool include_descendants = 18;
+    string reason = 19;
 }

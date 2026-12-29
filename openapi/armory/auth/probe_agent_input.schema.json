@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.ProbeAgentInput",
+    "description": "试连只接受隔离工具，实际使用权和范围由服务端核对。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "audience": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "purpose": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "service": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "tool": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -23,9 +23,14 @@ message User {
     string phone_number = 10;
     string email_address = 11;
     string nick_name = 13;
+    bool email_verified = 14;
+    bool phone_verified = 15;
     bool active = 20;
     string otp_secret = 21;
+    bool disabled = 22;
+    bool locked = 23;
     bool is_admin = 25;
+    int64 session_version = 26;
     mojo.core.Timestamp login_time = 30;
     mojo.core.Timestamp create_time = 1000;
     mojo.core.Timestamp update_time = 1001;

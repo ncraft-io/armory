@@ -1,0 +1,44 @@
+{
+    "title": "armory.auth.DirectoryChange",
+    "description": "转岗、合并和排序在同一份预览范围内提交。",
+    "type": "object",
+    "properties": {
+        "assignmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "departmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "sortOrder": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "targetId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "version": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

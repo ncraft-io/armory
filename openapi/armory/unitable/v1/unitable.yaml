@@ -1,21 +1,1602 @@
 components:
   schemas:
+    armory.auth.AccessDecision:
+      description: 当前用户对资源操作的判定结果；不包含行级或字段级授权。
+      properties:
+        action:
+          title: mojo.core.String
+          type: string
+        allowed:
+          title: mojo.core.Bool
+          type: boolean
+        policyIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        reason:
+          title: mojo.core.String
+          type: string
+        resource:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AccessDecision
+      type: object
+    armory.auth.ActivateAccountInput:
+      description: 使用本人激活会话设置初始密码及验证码。
+      properties:
+        domain:
+          title: mojo.core.String
+          type: string
+        passcode:
+          title: mojo.core.String
+          type: string
+        resetPassword:
+          title: mojo.core.String
+          type: string
+        userId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.ActivateAccountInput
+      type: object
+    armory.auth.Admission:
+      description: 公司内的应用准入规则
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        domain:
+          title: mojo.core.String
+          type: string
+        endTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        startTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        subjectId:
+          title: mojo.core.String
+          type: string
+        subjectType:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.Admission
+      type: object
+    armory.auth.AgentAccess:
+      description: 应用成员的使用资格，独立于资料权限。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        audience:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        enabled:
+          title: mojo.core.Bool
+          type: boolean
+        environment:
+          title: mojo.core.String
+          type: string
+        maxDays:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        purpose:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        service:
+          title: mojo.core.String
+          type: string
+        tools:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.AgentAccess
+      type: object
+    armory.auth.AgentAccessInput:
+      description: 管理员为应用成员开通或收回个人 MCP 使用权。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        enabled:
+          title: mojo.core.Bool
+          type: boolean
+        environment:
+          title: mojo.core.String
+          type: string
+        expiresBefore:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        maxDays:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        proof:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.AgentAccessInput
+      type: object
+    armory.auth.AgentBatch:
+      description: 选中的连接及其全部代次一起失效
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        connectionIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        preview:
+          title: mojo.core.Bool
+          type: boolean
+        reason:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AgentBatch
+      type: object
+    armory.auth.AgentConnection:
+      description: 本人的连接及单个签发代次。模板使用本地环境变量占位。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        editionIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        expiresSoon:
+          title: mojo.core.Bool
+          type: boolean
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        lastUseTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        name:
+          title: mojo.core.String
+          type: string
+        projectIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        purpose:
+          title: mojo.core.String
+          type: string
+        status:
+          title: mojo.core.String
+          type: string
+        template:
+          title: mojo.core.String
+          type: string
+        tools:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.AgentConnection
+      type: object
+    armory.auth.AgentDirectory:
+      description: 本人连接或管理员在目标员工范围内的预览。
+      properties:
+        access:
+          items:
+            $ref: '#/components/schemas/armory.auth.AgentAccess'
+          title: mojo.core.Array
+          type: array
+        connections:
+          items:
+            $ref: '#/components/schemas/armory.auth.AgentConnection'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.AgentDirectory
+      type: object
+    armory.auth.AgentProbe:
+      description: 仅返回试连状态，不提供真实资料。
+      properties:
+        connectionId:
+          title: mojo.core.String
+          type: string
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        status:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AgentProbe
+      type: object
+    armory.auth.Application:
+      description: 独立应用部署，环境和目标服务固定
+      properties:
+        audience:
+          title: mojo.core.String
+          type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        domain:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+        ownerId:
+          title: mojo.core.String
+          type: string
+        service:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.Application
+      type: object
+    armory.auth.ApplicationEntry:
+      description: 选择本人有效员工和应用环境
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.ApplicationEntry
+      type: object
+    armory.auth.Assignment:
+      description: 任职，起始时间包含在内，终止时间不包含在内
+      properties:
+        companyId:
+          title: mojo.core.String
+          type: string
+        departmentId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        duties:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        endTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        id:
+          title: mojo.core.String
+          type: string
+        isPrimary:
+          title: mojo.core.Bool
+          type: boolean
+        positionId:
+          title: mojo.core.String
+          type: string
+        startTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+      title: armory.auth.Assignment
+      type: object
+    armory.auth.AttributeDefinition:
+      description: 应用负责维护的业务属性定义
+      properties:
+        allowedValues:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        application:
+          title: mojo.core.String
+          type: string
+        authority:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        fieldKey:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        missing:
+          title: mojo.core.String
+          type: string
+        multi:
+          title: mojo.core.Bool
+          type: boolean
+        objectType:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        valueType:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AttributeDefinition
+      type: object
+    armory.auth.AuditCleanup:
+      description: 清理已过保留期并已投递的记录
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        beforeTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        companyId:
+          title: mojo.core.String
+          type: string
+        preview:
+          title: mojo.core.Bool
+          type: boolean
+        proof:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AuditCleanup
+      type: object
+    armory.auth.AuditEntry:
+      description: 安全审计仅包含标识、分类、结果和时长
+      properties:
+        actorId:
+          title: mojo.core.String
+          type: string
+        application:
+          title: mojo.core.String
+          type: string
+        channel:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        elapsedMs:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        eventTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        id:
+          title: mojo.core.String
+          type: string
+        operation:
+          title: mojo.core.String
+          type: string
+        outcome:
+          title: mojo.core.String
+          type: string
+        policyVersion:
+          title: mojo.core.String
+          type: string
+        quotaLimit:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        quotaUsed:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        reason:
+          title: mojo.core.String
+          type: string
+        requestId:
+          title: mojo.core.String
+          type: string
+        targetId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AuditEntry
+      type: object
+    armory.auth.AuditPage:
+      description: 分页结果与独立导出的审计数据
+      properties:
+        count:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        entries:
+          items:
+            $ref: '#/components/schemas/armory.auth.AuditEntry'
+          title: mojo.core.Array
+          type: array
+        exportData:
+          title: mojo.core.String
+          type: string
+        retentionDays:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        totals:
+          items:
+            $ref: '#/components/schemas/armory.auth.AuditTotal'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.AuditPage
+      type: object
+    armory.auth.AuditQuery:
+      description: 仅查询当前获委派的公司和应用。时间区间左闭右开。
+      properties:
+        actorId:
+          title: mojo.core.String
+          type: string
+        application:
+          title: mojo.core.String
+          type: string
+        channel:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        endTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        limit:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        offset:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        operation:
+          title: mojo.core.String
+          type: string
+        outcome:
+          title: mojo.core.String
+          type: string
+        proof:
+          title: mojo.core.String
+          type: string
+        requestId:
+          title: mojo.core.String
+          type: string
+        startTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+      title: armory.auth.AuditQuery
+      type: object
+    armory.auth.AuditTotal:
+      description: 在已授权的相同筛选范围内汇总
+      properties:
+        count:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        elapsedMs:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        lastTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        outcome:
+          title: mojo.core.String
+          type: string
+        reason:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.AuditTotal
+      type: object
+    armory.auth.AuthenticationStep:
+      description: 流程引用仅限验证、完成和取消，不能用于访问资源。
+      properties:
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        flowId:
+          title: mojo.core.String
+          type: string
+        methods:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        nextFactor:
+          title: mojo.core.String
+          type: string
+        purpose:
+          title: mojo.core.String
+          type: string
+        totp:
+          $ref: '#/components/schemas/armory.auth.TOTP'
+      title: armory.auth.AuthenticationStep
+      type: object
+    armory.auth.BeginAuthenticationInput:
+      description: 发起认证。服务端解析所属账号、部署、应用策略与认证目的。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        device:
+          title: mojo.core.String
+          type: string
+        deviceToken:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        method:
+          title: mojo.core.String
+          type: string
+        purpose:
+          title: mojo.core.String
+          type: string
+        type:
+          title: mojo.core.String
+          type: string
+        user:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.BeginAuthenticationInput
+      type: object
     armory.auth.Binding:
+      description: 在指定域和资源范围内将主体绑定到角色。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        assignmentId:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        delegationId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        endTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        includeDescendants:
+          title: mojo.core.Bool
+          type: boolean
+        proof:
+          description: 可选的提权操作证明，输入专用
+          title: mojo.core.String
+          type: string
+        reason:
+          title: mojo.core.String
+          type: string
+        resource:
+          description: 精确资源 ID 或 *；仍受策略和域限制
+          title: mojo.core.String
+          type: string
+        roleCeiling:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        roleId:
+          title: mojo.core.String
+          type: string
+        source:
+          title: mojo.core.String
+          type: string
+        startTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        subjectId:
+          title: mojo.core.String
+          type: string
+        subjectType:
+          description: user 或 group
+          title: mojo.core.String
+          type: string
+        updateTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
       title: armory.auth.Binding
+      type: object
+    armory.auth.CancelAuthenticationInput:
+      description: 主动取消未完成的认证。
+      properties:
+        flowId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.CancelAuthenticationInput
+      type: object
+    armory.auth.CatalogImpact:
+      description: 修改策略前核对引用和历史。
+      properties:
+        changedFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        draft:
+          $ref: '#/components/schemas/armory.auth.Policy'
+        references:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        revisions:
+          items:
+            $ref: '#/components/schemas/armory.auth.Policy'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.CatalogImpact
+      type: object
+    armory.auth.CatalogInspection:
+      description: 列举对象引用，查看或比较策略版本。
+      properties:
+        compareRevision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        domain:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        kind:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.CatalogInspection
+      type: object
+    armory.auth.ChangePasswordInput:
+      description: 本人改密需要旧密码，管理员重置受账号管理规则约束。
+      properties:
+        domain:
+          title: mojo.core.String
+          type: string
+        newPassword:
+          title: mojo.core.String
+          type: string
+        oldPassword:
+          title: mojo.core.String
+          type: string
+        userId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.ChangePasswordInput
+      type: object
+    armory.auth.CompanyExit:
+      description: 终止指定员工在公司的任职
+      properties:
+        employeeId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.CompanyExit
+      type: object
+    armory.auth.CompleteAuthenticationInput:
+      description: 激活和受控恢复须设置新密码。
+      properties:
+        destination:
+          title: mojo.core.String
+          type: string
+        flowId:
+          title: mojo.core.String
+          type: string
+        newPassword:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.CompleteAuthenticationInput
+      type: object
+    armory.auth.DataColumn:
+      description: 应用在指定资源登记的实际列，扩展字段必须引用已核实版本的属性。
+      properties:
+        attributeId:
+          title: mojo.core.String
+          type: string
+        attributeRevision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        key:
+          title: mojo.core.String
+          type: string
+        many:
+          title: mojo.core.Bool
+          type: boolean
+        valueType:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DataColumn
+      type: object
+    armory.auth.DataExpression:
+      description: and、or、not 只使用 args，比对运算只使用 left 和 right。
+      properties:
+        args:
+          items:
+            $ref: '#/components/schemas/armory.auth.DataExpression'
+          title: mojo.core.Array
+          type: array
+        left:
+          $ref: '#/components/schemas/armory.auth.DataOperand'
+        op:
+          title: mojo.core.String
+          type: string
+        right:
+          $ref: '#/components/schemas/armory.auth.DataOperand'
+      title: armory.auth.DataExpression
+      type: object
+    armory.auth.DataOperand:
+      description: 属性键与规范常量必须二选一。
+      properties:
+        constant:
+          $ref: '#/components/schemas/armory.auth.DataValue'
+        key:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DataOperand
+      type: object
+    armory.auth.DataPolicyDraft:
+      description: 受控表草稿。修订号用于并发检查，版本由发布事务分配。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        columns:
+          items:
+            $ref: '#/components/schemas/armory.auth.DataColumn'
+          title: mojo.core.Array
+          type: array
+        domain:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        mapping:
+          title: mojo.core.String
+          type: string
+        policyId:
+          title: mojo.core.String
+          type: string
+        queries:
+          items:
+            $ref: '#/components/schemas/armory.auth.DataQuery'
+          title: mojo.core.Array
+          type: array
+        resource:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        rules:
+          items:
+            $ref: '#/components/schemas/armory.auth.DataRule'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.DataPolicyDraft
+      type: object
+    armory.auth.DataPolicyState:
+      description: 当前草稿、最近发布的不可变副本和生效状态。
+      properties:
+        draft:
+          $ref: '#/components/schemas/armory.auth.DataPolicyDraft'
+        enabled:
+          title: mojo.core.Bool
+          type: boolean
+        published:
+          $ref: '#/components/schemas/armory.auth.DataPolicyDraft'
+        version:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.DataPolicyState
+      type: object
+    armory.auth.DataPolicyTarget:
+      description: 指定一个已保存的策略和操作版本。
+      properties:
+        policyId:
+          title: mojo.core.String
+          type: string
+        proof:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.DataPolicyTarget
+      type: object
+    armory.auth.DataPreview:
+      description: 返回解释和字段名称，绝不返回真实记录值。
+      properties:
+        allowed:
+          title: mojo.core.Bool
+          type: boolean
+        masked:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        reason:
+          title: mojo.core.String
+          type: string
+        version:
+          title: mojo.core.String
+          type: string
+        visible:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.DataPreview
+      type: object
+    armory.auth.DataPreviewInput:
+      description: 试算指定员工当前角色和任职对草稿的可见范围。
+      properties:
+        delegated:
+          title: mojo.core.Bool
+          type: boolean
+        employeeId:
+          title: mojo.core.String
+          type: string
+        policyId:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        row:
+          items:
+            $ref: '#/components/schemas/armory.auth.DataSample'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.DataPreviewInput
+      type: object
+    armory.auth.DataQuery:
+      description: 只允许可重建的单表投影和可选的等值参数。关联须核验双方的行和字段。
+      properties:
+        definitionDigest:
+          title: mojo.core.String
+          type: string
+        fields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        name:
+          title: mojo.core.String
+          type: string
+        parameter:
+          title: mojo.core.String
+          type: string
+        relatedFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        relatedTable:
+          title: mojo.core.String
+          type: string
+        relationKey:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DataQuery
+      type: object
+    armory.auth.DataRule:
+      description: 仅在当前角色命中对应动作策略且行条件成立时应用字段约束。
+      properties:
+        createFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        deny:
+          title: mojo.core.Bool
+          type: boolean
+        exportFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        filterFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        hide:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        mask:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        policyId:
+          title: mojo.core.String
+          type: string
+        read:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        sortFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        statFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        updateFields:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        when:
+          $ref: '#/components/schemas/armory.auth.DataExpression'
+      title: armory.auth.DataRule
+      type: object
+    armory.auth.DataSample:
+      description: 管理员提供的假设行，仅用于试算，绝不作为实际调用的事实。
+      properties:
+        key:
+          title: mojo.core.String
+          type: string
+        value:
+          $ref: '#/components/schemas/armory.auth.DataValue'
+      title: armory.auth.DataSample
+      type: object
+    armory.auth.DataValue:
+      description: 带有明确类型和基数的常量。集合使用规范值字符串数组。
+      properties:
+        many:
+          title: mojo.core.Bool
+          type: boolean
+        valueType:
+          title: mojo.core.String
+          type: string
+        values:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.DataValue
+      type: object
+    armory.auth.Delegation:
+      description: 指定员工的组织维护或应用授权上限
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        departmentId:
+          title: mojo.core.String
+          type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        endTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        includeDescendants:
+          title: mojo.core.Bool
+          type: boolean
+        kind:
+          title: mojo.core.String
+          type: string
+        roleIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        startTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+      title: armory.auth.Delegation
+      type: object
+    armory.auth.DirectoryChange:
+      description: 转岗、合并和排序在同一份预览范围内提交。
+      properties:
+        assignmentId:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        departmentId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        kind:
+          title: mojo.core.String
+          type: string
+        reason:
+          title: mojo.core.String
+          type: string
+        sortOrder:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        targetId:
+          title: mojo.core.String
+          type: string
+        version:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DirectoryChange
+      type: object
+    armory.auth.DirectoryChangeResult:
+      description: 预览只给出影响标识，提交后同时返回变更编号。
+      properties:
+        changeId:
+          title: mojo.core.String
+          type: string
+        impact:
+          $ref: '#/components/schemas/armory.auth.ScopePreview'
+        version:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DirectoryChangeResult
+      type: object
+    armory.auth.DirectoryMoment:
+      description: 按指定时间查看组织快照。
+      properties:
+        at:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        domain:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DirectoryMoment
+      type: object
+    armory.auth.DirectoryScope:
+      description: 按组织或员工预览有效准入和角色
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        departmentId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.DirectoryScope
+      type: object
+    armory.auth.DirectorySnapshot:
+      description: 可见的目录和应用范围
+      properties:
+        admissions:
+          items:
+            $ref: '#/components/schemas/armory.auth.Admission'
+          title: mojo.core.Array
+          type: array
+        applications:
+          items:
+            $ref: '#/components/schemas/armory.auth.Application'
+          title: mojo.core.Array
+          type: array
+        assignments:
+          items:
+            $ref: '#/components/schemas/armory.auth.Assignment'
+          title: mojo.core.Array
+          type: array
+        attributes:
+          items:
+            $ref: '#/components/schemas/armory.auth.AttributeDefinition'
+          title: mojo.core.Array
+          type: array
+        delegations:
+          items:
+            $ref: '#/components/schemas/armory.auth.Delegation'
+          title: mojo.core.Array
+          type: array
+        domains:
+          items:
+            $ref: '#/components/schemas/armory.auth.IdentityDomain'
+          title: mojo.core.Array
+          type: array
+        employees:
+          items:
+            $ref: '#/components/schemas/armory.auth.Employee'
+          title: mojo.core.Array
+          type: array
+        positions:
+          items:
+            $ref: '#/components/schemas/armory.auth.Position'
+          title: mojo.core.Array
+          type: array
+        units:
+          items:
+            $ref: '#/components/schemas/armory.auth.OrgUnit'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.DirectorySnapshot
+      type: object
+    armory.auth.Employee:
+      description: 员工档案，离岗后保留历史关联
+      properties:
+        companyId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        externalCode:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        leftTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        userId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.Employee
+      type: object
+    armory.auth.Group:
+      description: 同一域内的用户组。
+      properties:
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        description:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+        updateTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        userIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.Group
+      type: object
+    armory.auth.IdentityDomain:
+      description: 身份域与已验证登录别名策略
+      properties:
+        allowEmail:
+          title: mojo.core.Bool
+          type: boolean
+        allowPhone:
+          title: mojo.core.Bool
+          type: boolean
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        id:
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.IdentityDomain
+      type: object
+    armory.auth.ImportBatch:
+      description: 一个事务内处理同域的一批账号
+      properties:
+        domain:
+          title: mojo.core.String
+          type: string
+        rows:
+          items:
+            $ref: '#/components/schemas/armory.auth.ImportRow'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.ImportBatch
+      type: object
+    armory.auth.ImportConflict:
+      description: 行号从一开始，指出冲突类型
+      properties:
+        field:
+          title: mojo.core.String
+          type: string
+        reason:
+          title: mojo.core.String
+          type: string
+        row:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+      title: armory.auth.ImportConflict
+      type: object
+    armory.auth.ImportReport:
+      description: 预检或提交结果，不返回凭据
+      properties:
+        batchId:
+          title: mojo.core.String
+          type: string
+        conflicts:
+          items:
+            $ref: '#/components/schemas/armory.auth.ImportConflict'
+          title: mojo.core.Array
+          type: array
+        count:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+      title: armory.auth.ImportReport
+      type: object
+    armory.auth.ImportRow:
+      description: 待激活用户和可选员工档案
+      properties:
+        companyId:
+          title: mojo.core.String
+          type: string
+        externalCode:
+          title: mojo.core.String
+          type: string
+        user:
+          $ref: '#/components/schemas/armory.auth.User'
+      title: armory.auth.ImportRow
+      type: object
+    armory.auth.IssueAgentInput:
+      description: 新建使用本人任职。换发指定连接和当前代次，保留原用途和工具上限。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        days:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        editionIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        name:
+          title: mojo.core.String
+          type: string
+        overlapSeconds:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+        projectIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        proof:
+          title: mojo.core.String
+          type: string
+        purpose:
+          title: mojo.core.String
+          type: string
+        requestId:
+          title: mojo.core.String
+          type: string
+        tools:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.IssueAgentInput
+      type: object
+    armory.auth.IssuedAgent:
+      description: 只有首次成功领取时包含令牌。重试只返回同一代次的状态。
+      properties:
+        connection:
+          $ref: '#/components/schemas/armory.auth.AgentConnection'
+        replayed:
+          title: mojo.core.Bool
+          type: boolean
+        token:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.IssuedAgent
+      type: object
+    armory.auth.KnowledgeGrant:
+      description: 仅供受信服务执行一次请求，版本不替代当前授权。
+      properties:
+        canPublish:
+          title: mojo.core.Bool
+          type: boolean
+        companyId:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        credentialId:
+          title: mojo.core.String
+          type: string
+        disciplines:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        domain:
+          title: mojo.core.String
+          type: string
+        editionIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        employeeId:
+          title: mojo.core.String
+          type: string
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        projectIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        requestId:
+          title: mojo.core.String
+          type: string
+        subjectId:
+          title: mojo.core.String
+          type: string
+        taskToken:
+          title: mojo.core.String
+          type: string
+        tools:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        version:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.KnowledgeGrant
+      type: object
+    armory.auth.KnowledgeRequest:
+      description: 受信应用绑定部署和用途。员工身份始终由当前凭据确定。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        audience:
+          title: mojo.core.String
+          type: string
+        connectionId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        generation:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        purpose:
+          title: mojo.core.String
+          type: string
+        service:
+          title: mojo.core.String
+          type: string
+        target:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.KnowledgeRequest
       type: object
     armory.auth.LogonUser:
       description: ""
       properties:
+        deviceToken:
+          title: mojo.core.String
+          type: string
         loginTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+        session:
+          $ref: '#/components/schemas/armory.auth.SessionInfo'
         token:
           title: mojo.core.String
           type: string
         totp:
           $ref: '#/components/schemas/armory.auth.TOTP'
+          description: need user to set the totp app when the user login first time.
         user:
           $ref: '#/components/schemas/armory.auth.User'
       title: armory.auth.LogonUser
+      type: object
+    armory.auth.OrgUnit:
+      description: 组织节点，company 为公司根，department 为部门
+      properties:
+        companyId:
+          title: mojo.core.String
+          type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        domain:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        kind:
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+        parentId:
+          title: mojo.core.String
+          type: string
+        sortOrder:
+          format: Int32
+          title: mojo.core.Int32
+          type: integer
+      title: armory.auth.OrgUnit
       type: object
     armory.auth.Permission:
       description: ""
@@ -59,6 +1640,9 @@ components:
         description:
           title: mojo.core.String
           type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
         domain:
           title: mojo.core.String
           type: string
@@ -79,6 +1663,11 @@ components:
             $ref: '#/components/schemas/armory.auth.Permission'
           title: mojo.core.Array
           type: array
+        revision:
+          description: 更新须携带读取时的修订号
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
         subjects:
           items:
             $ref: '#/components/schemas/armory.auth.Subject'
@@ -94,6 +1683,10 @@ components:
         key:
           title: mojo.core.String
           type: string
+        negated:
+          description: 仅 contains 允许显式逻辑否定
+          title: mojo.core.Bool
+          type: boolean
         operator:
           title: mojo.core.String
           type: string
@@ -103,6 +1696,207 @@ components:
           title: mojo.core.Array
           type: array
       title: armory.auth.Policy.Condition
+      type: object
+    armory.auth.PolicyChange:
+      description: 按现行版本和草稿修订号编辑、发布、停用或回退动作策略。
+      properties:
+        domain:
+          title: mojo.core.String
+          type: string
+        draftRevision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        id:
+          title: mojo.core.String
+          type: string
+        operation:
+          title: mojo.core.String
+          type: string
+        policy:
+          $ref: '#/components/schemas/armory.auth.Policy'
+        reason:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        sourceRevision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.PolicyChange
+      type: object
+    armory.auth.PolicySimulation:
+      description: 试算只返回授权解释，不能换取凭据或读取业务数据。
+      properties:
+        action:
+          title: mojo.core.String
+          type: string
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        resource:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.auth.PolicySimulation
+      type: object
+    armory.auth.Position:
+      description: 部门岗位，不隐含管理权
+      properties:
+        companyId:
+          title: mojo.core.String
+          type: string
+        departmentId:
+          title: mojo.core.String
+          type: string
+        disabled:
+          title: mojo.core.Bool
+          type: boolean
+        domain:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.Position
+      type: object
+    armory.auth.ProbeAgentInput:
+      description: 试连只接受隔离工具，实际使用权和范围由服务端核对。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        audience:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        purpose:
+          title: mojo.core.String
+          type: string
+        service:
+          title: mojo.core.String
+          type: string
+        tool:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.ProbeAgentInput
+      type: object
+    armory.auth.RecoveryApproval:
+      description: 经授权的人工核验，关联核验工单。
+      properties:
+        caseId:
+          title: mojo.core.String
+          type: string
+        proof:
+          title: mojo.core.String
+          type: string
+        userId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.RecoveryApproval
+      type: object
+    armory.auth.RecoveryCodes:
+      description: 仅本次返回。人工核验返回独立的短时凭证。
+      properties:
+        codes:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+      title: armory.auth.RecoveryCodes
+      type: object
+    armory.auth.RecoveryCodesInput:
+      description: 本人重新生成恢复码。
+      properties:
+        proof:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.RecoveryCodesInput
+      type: object
+    armory.auth.Resource:
+      description: 可授权资源目录；ID 必须与业务服务映射的规范资源标识一致。
+      properties:
+        actions:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        application:
+          title: mojo.core.String
+          type: string
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        description:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        kind:
+          description: system、database、table、query、page、form
+          title: mojo.core.String
+          type: string
+        name:
+          title: mojo.core.String
+          type: string
+        updateTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+      title: armory.auth.Resource
+      type: object
+    armory.auth.RevokeAgentInput:
+      description: 本人立即撤销单个连接的全部代次。
+      properties:
+        connectionId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.RevokeAgentInput
+      type: object
+    armory.auth.RevokeSessionInput:
+      description: 终止本人指定会话，或明确终止全部设备。
+      properties:
+        all:
+          title: mojo.core.Bool
+          type: boolean
+        sessionId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.RevokeSessionInput
       type: object
     armory.auth.Role:
       description: ""
@@ -122,19 +1916,222 @@ components:
           title: mojo.core.String
           type: string
         policies:
+          description: 保留协议字段；授权使用 policy_ids
           items:
             $ref: '#/components/schemas/armory.auth.Policy'
+          title: mojo.core.Array
+          type: array
+        policyIds:
+          items:
+            title: mojo.core.String
+            type: string
           title: mojo.core.Array
           type: array
         updateTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
       title: armory.auth.Role
       type: object
+    armory.auth.ScopePreview:
+      description: 当前范围内受影响的员工、应用和角色
+      properties:
+        applications:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        assignmentIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        connectionIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        employeeIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        roleIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+        workItemIds:
+          items:
+            title: mojo.core.String
+            type: string
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.ScopePreview
+      type: object
+    armory.auth.SecurityFactorInput:
+      description: 本人追加验证后开始核对联系方式或变更验证器。
+      properties:
+        destination:
+          title: mojo.core.String
+          type: string
+        factor:
+          title: mojo.core.String
+          type: string
+        proof:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.SecurityFactorInput
+      type: object
+    armory.auth.SecurityResult:
+      description: 预览或实际变更的数量
+      properties:
+        count:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        preview:
+          title: mojo.core.Bool
+          type: boolean
+      title: armory.auth.SecurityResult
+      type: object
+    armory.auth.SessionDirectory:
+      description: 本人当前及其他有效会话。
+      properties:
+        sessions:
+          items:
+            $ref: '#/components/schemas/armory.auth.SessionInfo'
+          title: mojo.core.Array
+          type: array
+      title: armory.auth.SessionDirectory
+      type: object
+    armory.auth.SessionInfo:
+      description: 本人会话摘要，设备名称仅用于辨认。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        authenticationTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        companyId:
+          title: mojo.core.String
+          type: string
+        createTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        current:
+          title: mojo.core.Bool
+          type: boolean
+        device:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        lastUseTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        policyVersion:
+          title: mojo.core.String
+          type: string
+        sessionId:
+          title: mojo.core.String
+          type: string
+        strength:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.SessionInfo
+      type: object
+    armory.auth.SignInInput:
+      description: 登录材料。兼容入口与分步认证使用相同的验证策略。
+      properties:
+        captcha:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        otp:
+          title: mojo.core.String
+          type: string
+        password:
+          title: mojo.core.String
+          type: string
+        type:
+          title: mojo.core.String
+          type: string
+        user:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.SignInInput
+      type: object
+    armory.auth.StepUpChallenge:
+      description: 追加验证要求。流程和完成证明均不能用于登录。
+      properties:
+        challenge:
+          title: mojo.core.String
+          type: string
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        requireTotp:
+          title: mojo.core.Bool
+          type: boolean
+      title: armory.auth.StepUpChallenge
+      type: object
+    armory.auth.StepUpInput:
+      description: 本人提交当前密码，并按策略同时验证动态码。
+      properties:
+        challenge:
+          title: mojo.core.String
+          type: string
+        otp:
+          title: mojo.core.String
+          type: string
+        password:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.StepUpInput
+      type: object
+    armory.auth.StepUpProof:
+      description: 短时一次性证明。
+      properties:
+        expireTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        proof:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.StepUpProof
+      type: object
+    armory.auth.StepUpTarget:
+      description: 申请与当前会话、应用、操作和目标绑定的短时验证。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        operation:
+          title: mojo.core.String
+          type: string
+        target:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.StepUpTarget
+      type: object
     armory.auth.Subject:
       description: ""
       properties:
         attributes:
           $ref: '#/components/schemas/mojo.core.Object'
+          description: 'attributes of the subject for the policy, like: {department:
+            "Finance"}'
         domain:
           title: mojo.core.String
           type: string
@@ -173,24 +2170,37 @@ components:
           $ref: '#/components/schemas/mojo.core.Timestamp'
         deleteTime:
           $ref: '#/components/schemas/mojo.db.DeleteTime'
+          description: 是否删除
         description:
           title: mojo.core.String
           type: string
+        disabled:
+          description: 管理员禁用账号
+          title: mojo.core.Bool
+          type: boolean
         domain:
           title: mojo.core.String
           type: string
         emailAddress:
           title: mojo.core.String
           type: string
+        emailVerified:
+          title: mojo.core.Bool
+          type: boolean
         id:
           title: mojo.core.String
           type: string
         isAdmin:
-          description: 是否是管理员
+          description: 平台管理员，仅离线初始化设置
+          title: mojo.core.Bool
+          type: boolean
+        locked:
+          description: 管理员锁定账号
           title: mojo.core.Bool
           type: boolean
         loginTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 用户最近的登录时间
         name:
           title: mojo.core.String
           type: string
@@ -201,23 +2211,121 @@ components:
           title: mojo.core.String
           type: string
         password:
-          description: 存储密码 sh256(md5(raw_password) + salt)，客户端传输的密码必须采用md5加密
+          description: 创建时提交密码材料，服务端存储 Argon2id；响应不返回
           title: mojo.core.String
           type: string
         passwordAlgorithm:
-          description: default is md5
+          description: 服务端管理，argon2id
           title: mojo.core.String
           type: string
         phoneNumber:
           title: mojo.core.String
           type: string
+        phoneVerified:
+          title: mojo.core.Bool
+          type: boolean
         salt:
           description: 密码盐
           title: mojo.core.String
           type: string
+        sessionVersion:
+          description: 服务端会话版本，响应不返回
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
         updateTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
       title: armory.auth.User
+      type: object
+    armory.auth.VerificationCodeInput:
+      description: 为指定流程发送或重发验证码，送达地址由服务端确定。
+      properties:
+        channel:
+          title: mojo.core.String
+          type: string
+        destination:
+          title: mojo.core.String
+          type: string
+        flowId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.VerificationCodeInput
+      type: object
+    armory.auth.VerifyAuthenticationInput:
+      description: 各步骤仅接受本阶段需要的材料。
+      properties:
+        factor:
+          title: mojo.core.String
+          type: string
+        flowId:
+          title: mojo.core.String
+          type: string
+        secret:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.VerifyAuthenticationInput
+      type: object
+    armory.auth.WorkItem:
+      description: 员工工作台的独立工作项，提交后保存原始署名。
+      properties:
+        application:
+          title: mojo.core.String
+          type: string
+        companyId:
+          title: mojo.core.String
+          type: string
+        conclusion:
+          title: mojo.core.String
+          type: string
+        domain:
+          title: mojo.core.String
+          type: string
+        employeeId:
+          title: mojo.core.String
+          type: string
+        environment:
+          title: mojo.core.String
+          type: string
+        id:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        signature:
+          title: mojo.core.String
+          type: string
+        state:
+          title: mojo.core.String
+          type: string
+        submitTime:
+          $ref: '#/components/schemas/mojo.core.Timestamp'
+        title:
+          title: mojo.core.String
+          type: string
+        userId:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.WorkItem
+      type: object
+    armory.auth.WorkItemInput:
+      description: 发放、领取、交回和提交时核对工作项版本。
+      properties:
+        conclusion:
+          title: mojo.core.String
+          type: string
+        itemId:
+          title: mojo.core.String
+          type: string
+        revision:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        title:
+          title: mojo.core.String
+          type: string
+      title: armory.auth.WorkItemInput
       type: object
     armory.file.BinaryFile:
       description: 二进制文件，包括文件的元信息及内容
@@ -229,6 +2337,7 @@ components:
           type: string
         createTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 文件创建时间
         mineType:
           description: 文件的mine-type
           title: mojo.core.String
@@ -244,13 +2353,47 @@ components:
           type: integer
         url:
           $ref: '#/components/schemas/mojo.core.Url'
+          description: 文件的url
       title: armory.file.BinaryFile
+      type: object
+    armory.file.RecordContent:
+      description: 经当前授权核验的记录附件。局部预览只返回独立预览件。
+      properties:
+        content:
+          description: HTTP 为文件响应，RPC 在此返回内容
+          format: Bytes
+          title: mojo.core.Bytes
+          type: string
+        mediaType:
+          description: 本次返回文件的媒体类型
+          title: mojo.core.String
+          type: string
+        recordId:
+          description: 所属记录
+          title: mojo.core.String
+          type: string
+        size:
+          description: 本次返回的字节数
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+        url:
+          description: 同一用途的相对地址，使用时重新核权
+          title: mojo.core.String
+          type: string
+        version:
+          description: 记录当前版次
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
+      title: armory.file.RecordContent
       type: object
     armory.unitable.Column:
       description: unitable的列的元信息
       properties:
         createTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 表单列创建时间
         database:
           description: 所属的表单所在的数据库名称
           title: mojo.core.String
@@ -269,6 +2412,7 @@ components:
           type: boolean
         example:
           $ref: '#/components/schemas/mojo.core.Value'
+          description: 示例的值
         exportName:
           description: 导出时使用的名称，比如Excel导出时
           title: mojo.core.String
@@ -335,6 +2479,7 @@ components:
           type: boolean
         updateTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 表单列更新时间
       title: armory.unitable.Column
       type: object
     armory.unitable.Database:
@@ -424,6 +2569,7 @@ components:
           type: array
         createTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 表单创建时间
         database:
           description: 表单所在的数据库名
           title: mojo.core.String
@@ -454,6 +2600,7 @@ components:
           type: string
         updateTime:
           $ref: '#/components/schemas/mojo.core.Timestamp'
+          description: 表单更新时间
       title: armory.unitable.Table
       type: object
     mojo.core.FieldMask:
@@ -617,6 +2764,7 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -686,6 +2834,7 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -710,11 +2859,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -728,11 +2879,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -755,11 +2908,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -780,11 +2935,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -856,6 +3013,7 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -920,6 +3078,7 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -944,11 +3103,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -967,11 +3128,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -989,11 +3152,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1019,11 +3184,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1042,11 +3209,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1111,11 +3280,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1140,16 +3311,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1163,16 +3337,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1190,16 +3367,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1220,11 +3400,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1246,11 +3428,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1273,11 +3457,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1302,12 +3488,14 @@ paths:
       - description: specify the database name
         in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - description: specify the table name
         in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1378,11 +3566,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1407,16 +3597,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1430,16 +3623,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1457,19 +3653,26 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: id
+        required: true
         schema:
           title: mojo.core.String
           type: string
+      - in: query
+        name: update_mask
+        schema:
+          $ref: '#/components/schemas/mojo.core.FieldMask'
       requestBody:
         content:
           application/json:
@@ -1487,11 +3690,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1513,11 +3718,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1546,11 +3753,13 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1580,14 +3789,20 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
+      - in: query
+        name: update_mask
+        schema:
+          $ref: '#/components/schemas/mojo.core.FieldMask'
       requestBody:
         content:
           application/json:
@@ -1615,15 +3830,17 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
-      - in: path
+      - in: query
         name: filename
         schema:
           title: mojo.core.String
@@ -1690,16 +3907,19 @@ paths:
       parameters:
       - in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - in: path
         name: filename
+        required: true
         schema:
           title: mojo.core.String
           type: string
@@ -1766,12 +3986,14 @@ paths:
       - description: specify the database name
         in: path
         name: database
+        required: true
         schema:
           title: mojo.core.String
           type: string
       - description: specify the table name
         in: path
         name: table
+        required: true
         schema:
           title: mojo.core.String
           type: string

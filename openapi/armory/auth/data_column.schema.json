@@ -1,0 +1,28 @@
+{
+    "title": "armory.auth.DataColumn",
+    "description": "应用在指定资源登记的实际列，扩展字段必须引用已核实版本的属性。",
+    "type": "object",
+    "properties": {
+        "attributeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "attributeRevision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "key": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "many": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "valueType": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

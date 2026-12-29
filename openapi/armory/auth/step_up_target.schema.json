@@ -1,0 +1,23 @@
+{
+    "title": "armory.auth.StepUpTarget",
+    "description": "申请与当前会话、应用、操作和目标绑定的短时验证。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "operation": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "target": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

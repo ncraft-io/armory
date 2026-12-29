@@ -1,0 +1,28 @@
+{
+    "title": "armory.auth.AuditTotal",
+    "description": "在已授权的相同筛选范围内汇总",
+    "type": "object",
+    "properties": {
+        "count": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "elapsedMs": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "lastTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "outcome": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

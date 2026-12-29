@@ -6,6 +6,7 @@ package armory.auth;
 
 import "mojo/core/time.proto";
 import "mojo/core/value.proto";
+import "mojo/mojo.proto";
 
 option go_package = "github.com/ncraft-io/armory/go/pkg/armory/auth;auth";
 option java_multiple_files = true;
@@ -19,7 +20,7 @@ message Permission {
     string domain = 4;
     string resource = 10;
     string action = 11;
-    mojo.core.Object attributes = 12;
+    mojo.core.Object attributes = 12 [(mojo.db_json)=true];
     mojo.core.Timestamp create_time = 1000;
     mojo.core.Timestamp update_time = 1001;
 }

@@ -25,6 +25,8 @@ const (
 	File_GetFile_FullMethodName         = "/armory.file.v1.File/get_file"
 	File_CreateFile_FullMethodName      = "/armory.file.v1.File/create_file"
 	File_BatchCreateFile_FullMethodName = "/armory.file.v1.File/batch_create_file"
+	File_PreviewFile_FullMethodName     = "/armory.file.v1.File/preview_file"
+	File_DownloadFile_FullMethodName    = "/armory.file.v1.File/download_file"
 )
 
 // FileClient is the client API for File service.
@@ -34,6 +36,8 @@ type FileClient interface {
 	GetFile(ctx context.Context, in *GetFileRequest, opts ...grpc.CallOption) (*file.BinaryFile, error)
 	CreateFile(ctx context.Context, in *CreateFileRequest, opts ...grpc.CallOption) (*file.BinaryFile, error)
 	BatchCreateFile(ctx context.Context, in *BatchCreateFileRequest, opts ...grpc.CallOption) (*BatchCreateFileResponse, error)
+	PreviewFile(ctx context.Context, in *PreviewFileRequest, opts ...grpc.CallOption) (*file.RecordContent, error)
+	DownloadFile(ctx context.Context, in *DownloadFileRequest, opts ...grpc.CallOption) (*file.RecordContent, error)
 }
 
 type fileClient struct {
@@ -71,6 +75,24 @@ func (c *fileClient) BatchCreateFile(ctx context.Context, in *BatchCreateFileReq
 	return out, nil
 }
 
+func (c *fileClient) PreviewFile(ctx context.Context, in *PreviewFileRequest, opts ...grpc.CallOption) (*file.RecordContent, error) {
+	out := new(file.RecordContent)
+	err := c.cc.Invoke(ctx, File_PreviewFile_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fileClient) DownloadFile(ctx context.Context, in *DownloadFileRequest, opts ...grpc.CallOption) (*file.RecordContent, error) {
+	out := new(file.RecordContent)
+	err := c.cc.Invoke(ctx, File_DownloadFile_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // FileServer is the server API for File service.
 // All implementations must embed UnimplementedFileServer
 // for forward compatibility
@@ -78,6 +100,8 @@ type FileServer interface {
 	GetFile(context.Context, *GetFileRequest) (*file.BinaryFile, error)
 	CreateFile(context.Context, *CreateFileRequest) (*file.BinaryFile, error)
 	BatchCreateFile(context.Context, *BatchCreateFileRequest) (*BatchCreateFileResponse, error)
+	PreviewFile(context.Context, *PreviewFileRequest) (*file.RecordContent, error)
+	DownloadFile(context.Context, *DownloadFileRequest) (*file.RecordContent, error)
 	mustEmbedUnimplementedFileServer()
 }
 
@@ -93,6 +117,12 @@ func (UnimplementedFileServer) CreateFile(context.Context, *CreateFileRequest) (
 }
 func (UnimplementedFileServer) BatchCreateFile(context.Context, *BatchCreateFileRequest) (*BatchCreateFileResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BatchCreateFile not implemented")
+}
+func (UnimplementedFileServer) PreviewFile(context.Context, *PreviewFileRequest) (*file.RecordContent, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewFile not implemented")
+}
+func (UnimplementedFileServer) DownloadFile(context.Context, *DownloadFileRequest) (*file.RecordContent, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DownloadFile not implemented")
 }
 func (UnimplementedFileServer) mustEmbedUnimplementedFileServer() {}
 
@@ -161,6 +191,42 @@ func _File_BatchCreateFile_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _File_PreviewFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileServer).PreviewFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: File_PreviewFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileServer).PreviewFile(ctx, req.(*PreviewFileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _File_DownloadFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileServer).DownloadFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: File_DownloadFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileServer).DownloadFile(ctx, req.(*DownloadFileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // File_ServiceDesc is the grpc.ServiceDesc for File service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -179,6 +245,14 @@ var File_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "batch_create_file",
 			Handler:    _File_BatchCreateFile_Handler,
+		},
+		{
+			MethodName: "preview_file",
+			Handler:    _File_PreviewFile_Handler,
+		},
+		{
+			MethodName: "download_file",
+			Handler:    _File_DownloadFile_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

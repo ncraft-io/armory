@@ -1,0 +1,29 @@
+{
+    "title": "armory.auth.CatalogInspection",
+    "description": "列举对象引用，查看或比较策略版本。",
+    "type": "object",
+    "properties": {
+        "compareRevision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

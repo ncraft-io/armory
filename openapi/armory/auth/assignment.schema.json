@@ -1,0 +1,45 @@
+{
+    "title": "armory.auth.Assignment",
+    "description": "任职，起始时间包含在内，终止时间不包含在内",
+    "type": "object",
+    "properties": {
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "departmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "duties": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "endTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "isPrimary": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "positionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "startTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
+}

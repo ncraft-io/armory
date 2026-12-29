@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.DirectoryChangeResult",
+    "description": "预览只给出影响标识，提交后同时返回变更编号。",
+    "type": "object",
+    "properties": {
+        "changeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "impact": {
+            "$ref": "#/components/schemas/armory.auth.ScopePreview"
+        },
+        "version": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

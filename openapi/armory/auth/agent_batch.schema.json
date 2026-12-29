@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.AgentBatch",
+    "description": "选中的连接及其全部代次一起失效",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "preview": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.StepUpInput",
+    "description": "本人提交当前密码，并按策略同时验证动态码。",
+    "type": "object",
+    "properties": {
+        "challenge": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "otp": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "password": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

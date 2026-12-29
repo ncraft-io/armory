@@ -1,0 +1,14 @@
+{
+    "title": "armory.auth.SessionDirectory",
+    "description": "本人当前及其他有效会话。",
+    "type": "object",
+    "properties": {
+        "sessions": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.SessionInfo"
+            }
+        }
+    }
+}

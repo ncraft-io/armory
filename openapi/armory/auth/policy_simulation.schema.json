@@ -1,0 +1,44 @@
+{
+    "title": "armory.auth.PolicySimulation",
+    "description": "试算只返回授权解释，不能换取凭据或读取业务数据。",
+    "type": "object",
+    "properties": {
+        "action": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "resource": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

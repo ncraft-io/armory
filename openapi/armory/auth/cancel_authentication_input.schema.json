@@ -1,0 +1,11 @@
+{
+    "title": "armory.auth.CancelAuthenticationInput",
+    "description": "主动取消未完成的认证。",
+    "type": "object",
+    "properties": {
+        "flowId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

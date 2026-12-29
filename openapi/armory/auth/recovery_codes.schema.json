@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.RecoveryCodes",
+    "description": "仅本次返回。人工核验返回独立的短时凭证。",
+    "type": "object",
+    "properties": {
+        "codes": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "expireTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
+}

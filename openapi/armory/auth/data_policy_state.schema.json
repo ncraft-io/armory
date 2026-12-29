@@ -1,0 +1,22 @@
+{
+    "title": "armory.auth.DataPolicyState",
+    "description": "当前草稿、最近发布的不可变副本和生效状态。",
+    "type": "object",
+    "properties": {
+        "draft": {
+            "$ref": "#/components/schemas/armory.auth.DataPolicyDraft"
+        },
+        "enabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "published": {
+            "$ref": "#/components/schemas/armory.auth.DataPolicyDraft"
+        },
+        "version": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

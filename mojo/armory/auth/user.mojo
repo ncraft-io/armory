@@ -5,19 +5,26 @@ type User {
     description: String @3
     domain: String @4
 
-    password: String @5 //< 存储密码 sh256(md5(raw_password) + salt)，客户端传输的密码必须采用md5加密
-    salt: String @6 //< 密码盐
-    password_algorithm: String @7 //< default is md5
+    password: String @5 @http.sensitive //< 创建时提交密码材料，服务端存储 Argon2id；响应不返回
+    salt: String @6 @http.sensitive //< 密码盐
+    password_algorithm: String @7 //< 服务端管理，argon2id
 
     phone_number: String @10
     email_address: String @11
 
     nick_name: String @13
 
-    active: Bool @20 //< 是否激活
-    otp_secret: String @21
+    email_verified: Bool @14
+    phone_verified: Bool @15
 
-    is_admin: Bool @25 //< 是否是管理员
+    active: Bool @20 //< 是否激活
+    otp_secret: String @21 @http.sensitive
+
+    disabled: Bool @22 //< 管理员禁用账号
+    locked: Bool @23 //< 管理员锁定账号
+
+    is_admin: Bool @25 //< 平台管理员，仅离线初始化设置
+    session_version: Int64 @26 //< 服务端会话版本，响应不返回
 
     login_time: Timestamp @30 //< 用户最近的登录时间
 

@@ -13,6 +13,7 @@ type Policy {
         operator: String @1
         key: String @2
         values: [Value] @3
+        negated: Bool @4 //< 仅 contains 允许显式逻辑否定
     }
 
     id: String @1
@@ -26,7 +27,10 @@ type Policy {
     permissions: [Permission] @12 @db.json
     conditions: [Condition] @13 @db.json
 
+    revision: Int64 @14 //< 更新须携带读取时的修订号
+
     create_time: Timestamp @1000
     update_time: Timestamp @1001
+    disabled: Bool @15
 }
 

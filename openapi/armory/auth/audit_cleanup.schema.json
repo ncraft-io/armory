@@ -1,0 +1,26 @@
+{
+    "title": "armory.auth.AuditCleanup",
+    "description": "清理已过保留期并已投递的记录",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "beforeTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "preview": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

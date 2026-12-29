@@ -17,6 +17,10 @@
             "title": "mojo.core.String",
             "type": "string"
         },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
         "domain": {
             "title": "mojo.core.String",
             "type": "string"
@@ -43,6 +47,12 @@
             "items": {
                 "$ref": "#/components/schemas/armory.auth.Permission"
             }
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "description": "更新须携带读取时的修订号",
+            "type": "integer",
+            "format": "Int64"
         },
         "subjects": {
             "title": "mojo.core.Array",

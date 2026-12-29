@@ -1,0 +1,78 @@
+{
+    "title": "armory.auth.IssueAgentInput",
+    "description": "新建使用本人任职。换发指定连接和当前代次，保留原用途和工具上限。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "days": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "editionIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "generation": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "overlapSeconds": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "projectIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "purpose": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "requestId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "tools": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        }
+    }
+}

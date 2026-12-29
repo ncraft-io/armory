@@ -1,0 +1,86 @@
+{
+    "title": "armory.auth.AuditEntry",
+    "description": "安全审计仅包含标识、分类、结果和时长",
+    "type": "object",
+    "properties": {
+        "actorId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "channel": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "elapsedMs": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "eventTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "generation": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "operation": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "outcome": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "policyVersion": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "quotaLimit": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "quotaUsed": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "requestId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "targetId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

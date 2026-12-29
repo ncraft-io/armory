@@ -5,6 +5,7 @@ syntax = "proto3";
 package armory.file.v1;
 
 import "armory/file/binary_file.proto";
+import "armory/file/record_content.proto";
 
 option go_package = "github.com/ncraft-io/armory/go/pkg/armory/file/v1;file";
 option java_multiple_files = true;
@@ -27,8 +28,20 @@ message BatchCreateFileResponse {
     repeated armory.file.BinaryFile binary_files = 1;
 }
 
+message PreviewFileRequest {
+    string record_id = 1;
+    int64 version = 2;
+}
+
+message DownloadFileRequest {
+    string record_id = 1;
+    int64 version = 2;
+}
+
 service File {
     rpc get_file(GetFileRequest) returns (armory.file.BinaryFile);
     rpc create_file(CreateFileRequest) returns (armory.file.BinaryFile);
     rpc batch_create_file(BatchCreateFileRequest) returns (BatchCreateFileResponse);
+    rpc preview_file(PreviewFileRequest) returns (armory.file.RecordContent);
+    rpc download_file(DownloadFileRequest) returns (armory.file.RecordContent);
 }

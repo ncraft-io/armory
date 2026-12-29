@@ -1,0 +1,35 @@
+{
+    "title": "armory.auth.AuditPage",
+    "description": "分页结果与独立导出的审计数据",
+    "type": "object",
+    "properties": {
+        "count": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "entries": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.AuditEntry"
+            }
+        },
+        "exportData": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "retentionDays": {
+            "title": "mojo.core.Int32",
+            "type": "integer",
+            "format": "Int32"
+        },
+        "totals": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.AuditTotal"
+            }
+        }
+    }
+}

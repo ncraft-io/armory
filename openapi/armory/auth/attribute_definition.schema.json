@@ -1,0 +1,60 @@
+{
+    "title": "armory.auth.AttributeDefinition",
+    "description": "应用负责维护的业务属性定义",
+    "type": "object",
+    "properties": {
+        "allowedValues": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "authority": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "fieldKey": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "missing": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "multi": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "objectType": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "valueType": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -8,7 +8,7 @@ type Permission {
 
     resource: String @10
     action: String @11
-    attributes: Object @12
+    attributes: Object @12 @db.json
 
     create_time: Timestamp @1000
     update_time: Timestamp @1001

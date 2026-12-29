@@ -1,0 +1,40 @@
+{
+    "title": "armory.file.RecordContent",
+    "description": "经当前授权核验的记录附件。局部预览只返回独立预览件。",
+    "type": "object",
+    "properties": {
+        "content": {
+            "title": "mojo.core.Bytes",
+            "description": "HTTP 为文件响应，RPC 在此返回内容",
+            "type": "string",
+            "format": "Bytes"
+        },
+        "mediaType": {
+            "title": "mojo.core.String",
+            "description": "本次返回文件的媒体类型",
+            "type": "string"
+        },
+        "recordId": {
+            "title": "mojo.core.String",
+            "description": "所属记录",
+            "type": "string"
+        },
+        "size": {
+            "title": "mojo.core.Int64",
+            "description": "本次返回的字节数",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "url": {
+            "title": "mojo.core.String",
+            "description": "同一用途的相对地址，使用时重新核权",
+            "type": "string"
+        },
+        "version": {
+            "title": "mojo.core.Int64",
+            "description": "记录当前版次",
+            "type": "integer",
+            "format": "Int64"
+        }
+    }
+}

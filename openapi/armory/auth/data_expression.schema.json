@@ -1,0 +1,24 @@
+{
+    "title": "armory.auth.DataExpression",
+    "description": "and、or、not 只使用 args，比对运算只使用 left 和 right。",
+    "type": "object",
+    "properties": {
+        "args": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.DataExpression"
+            }
+        },
+        "left": {
+            "$ref": "#/components/schemas/armory.auth.DataOperand"
+        },
+        "op": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "right": {
+            "$ref": "#/components/schemas/armory.auth.DataOperand"
+        }
+    }
+}

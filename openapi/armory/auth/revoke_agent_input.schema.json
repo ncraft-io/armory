@@ -1,0 +1,11 @@
+{
+    "title": "armory.auth.RevokeAgentInput",
+    "description": "本人立即撤销单个连接的全部代次。",
+    "type": "object",
+    "properties": {
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

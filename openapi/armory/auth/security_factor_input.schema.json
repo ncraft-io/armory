@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.SecurityFactorInput",
+    "description": "本人追加验证后开始核对联系方式或变更验证器。",
+    "type": "object",
+    "properties": {
+        "destination": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "factor": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

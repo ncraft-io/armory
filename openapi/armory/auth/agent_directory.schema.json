@@ -1,0 +1,21 @@
+{
+    "title": "armory.auth.AgentDirectory",
+    "description": "本人连接或管理员在目标员工范围内的预览。",
+    "type": "object",
+    "properties": {
+        "access": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.AgentAccess"
+            }
+        },
+        "connections": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.AgentConnection"
+            }
+        }
+    }
+}

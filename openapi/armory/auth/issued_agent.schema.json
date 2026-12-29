@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.IssuedAgent",
+    "description": "只有首次成功领取时包含令牌。重试只返回同一代次的状态。",
+    "type": "object",
+    "properties": {
+        "connection": {
+            "$ref": "#/components/schemas/armory.auth.AgentConnection"
+        },
+        "replayed": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "token": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

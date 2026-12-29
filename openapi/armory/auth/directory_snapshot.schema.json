@@ -1,0 +1,70 @@
+{
+    "title": "armory.auth.DirectorySnapshot",
+    "description": "可见的目录和应用范围",
+    "type": "object",
+    "properties": {
+        "admissions": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Admission"
+            }
+        },
+        "applications": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Application"
+            }
+        },
+        "assignments": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Assignment"
+            }
+        },
+        "attributes": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.AttributeDefinition"
+            }
+        },
+        "delegations": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Delegation"
+            }
+        },
+        "domains": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.IdentityDomain"
+            }
+        },
+        "employees": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Employee"
+            }
+        },
+        "positions": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Position"
+            }
+        },
+        "units": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.OrgUnit"
+            }
+        }
+    }
+}

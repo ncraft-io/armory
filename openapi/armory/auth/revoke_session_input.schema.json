@@ -1,0 +1,15 @@
+{
+    "title": "armory.auth.RevokeSessionInput",
+    "description": "终止本人指定会话，或明确终止全部设备。",
+    "type": "object",
+    "properties": {
+        "all": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "sessionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.AccessDecision",
+    "description": "当前用户对资源操作的判定结果；不包含行级或字段级授权。",
+    "type": "object",
+    "properties": {
+        "action": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "allowed": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "policyIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "resource": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

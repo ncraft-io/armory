@@ -23,16 +23,107 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	Authing_CreateUser_FullMethodName       = "/armory.auth.v1.Authing/create_user"
-	Authing_BatchCreateUsers_FullMethodName = "/armory.auth.v1.Authing/batch_create_users"
-	Authing_UpdateUser_FullMethodName       = "/armory.auth.v1.Authing/update_user"
-	Authing_ActiveUser_FullMethodName       = "/armory.auth.v1.Authing/active_user"
-	Authing_GetUser_FullMethodName          = "/armory.auth.v1.Authing/get_user"
-	Authing_ListUser_FullMethodName         = "/armory.auth.v1.Authing/list_user"
-	Authing_DeleteUser_FullMethodName       = "/armory.auth.v1.Authing/delete_user"
-	Authing_UpdatePassword_FullMethodName   = "/armory.auth.v1.Authing/update_password"
-	Authing_Login_FullMethodName            = "/armory.auth.v1.Authing/login"
-	Authing_Logout_FullMethodName           = "/armory.auth.v1.Authing/logout"
+	Authing_CreateUser_FullMethodName              = "/armory.auth.v1.Authing/create_user"
+	Authing_BatchCreateUsers_FullMethodName        = "/armory.auth.v1.Authing/batch_create_users"
+	Authing_UpdateUser_FullMethodName              = "/armory.auth.v1.Authing/update_user"
+	Authing_ActivateAccount_FullMethodName         = "/armory.auth.v1.Authing/activate_account"
+	Authing_GetUser_FullMethodName                 = "/armory.auth.v1.Authing/get_user"
+	Authing_ListUser_FullMethodName                = "/armory.auth.v1.Authing/list_user"
+	Authing_DeleteUser_FullMethodName              = "/armory.auth.v1.Authing/delete_user"
+	Authing_ChangePassword_FullMethodName          = "/armory.auth.v1.Authing/change_password"
+	Authing_SignIn_FullMethodName                  = "/armory.auth.v1.Authing/sign_in"
+	Authing_Logout_FullMethodName                  = "/armory.auth.v1.Authing/logout"
+	Authing_SetUserStatus_FullMethodName           = "/armory.auth.v1.Authing/set_user_status"
+	Authing_RefreshSession_FullMethodName          = "/armory.auth.v1.Authing/refresh_session"
+	Authing_GetCurrentUser_FullMethodName          = "/armory.auth.v1.Authing/get_current_user"
+	Authing_CheckAccess_FullMethodName             = "/armory.auth.v1.Authing/check_access"
+	Authing_CreateRole_FullMethodName              = "/armory.auth.v1.Authing/create_role"
+	Authing_UpdateRole_FullMethodName              = "/armory.auth.v1.Authing/update_role"
+	Authing_GetRole_FullMethodName                 = "/armory.auth.v1.Authing/get_role"
+	Authing_ListRoles_FullMethodName               = "/armory.auth.v1.Authing/list_roles"
+	Authing_DeleteRole_FullMethodName              = "/armory.auth.v1.Authing/delete_role"
+	Authing_CreatePolicy_FullMethodName            = "/armory.auth.v1.Authing/create_policy"
+	Authing_UpdatePolicy_FullMethodName            = "/armory.auth.v1.Authing/update_policy"
+	Authing_GetPolicy_FullMethodName               = "/armory.auth.v1.Authing/get_policy"
+	Authing_ListPolicies_FullMethodName            = "/armory.auth.v1.Authing/list_policies"
+	Authing_DeletePolicy_FullMethodName            = "/armory.auth.v1.Authing/delete_policy"
+	Authing_CreateBinding_FullMethodName           = "/armory.auth.v1.Authing/create_binding"
+	Authing_UpdateBinding_FullMethodName           = "/armory.auth.v1.Authing/update_binding"
+	Authing_GetBinding_FullMethodName              = "/armory.auth.v1.Authing/get_binding"
+	Authing_ListBindings_FullMethodName            = "/armory.auth.v1.Authing/list_bindings"
+	Authing_DeleteBinding_FullMethodName           = "/armory.auth.v1.Authing/delete_binding"
+	Authing_CreateResource_FullMethodName          = "/armory.auth.v1.Authing/create_resource"
+	Authing_UpdateResource_FullMethodName          = "/armory.auth.v1.Authing/update_resource"
+	Authing_GetResource_FullMethodName             = "/armory.auth.v1.Authing/get_resource"
+	Authing_ListResources_FullMethodName           = "/armory.auth.v1.Authing/list_resources"
+	Authing_DeleteResource_FullMethodName          = "/armory.auth.v1.Authing/delete_resource"
+	Authing_CreateGroup_FullMethodName             = "/armory.auth.v1.Authing/create_group"
+	Authing_UpdateGroup_FullMethodName             = "/armory.auth.v1.Authing/update_group"
+	Authing_GetGroup_FullMethodName                = "/armory.auth.v1.Authing/get_group"
+	Authing_ListGroups_FullMethodName              = "/armory.auth.v1.Authing/list_groups"
+	Authing_DeleteGroup_FullMethodName             = "/armory.auth.v1.Authing/delete_group"
+	Authing_SaveIdentityDomain_FullMethodName      = "/armory.auth.v1.Authing/save_identity_domain"
+	Authing_SaveOrgUnit_FullMethodName             = "/armory.auth.v1.Authing/save_org_unit"
+	Authing_SaveEmployee_FullMethodName            = "/armory.auth.v1.Authing/save_employee"
+	Authing_SavePosition_FullMethodName            = "/armory.auth.v1.Authing/save_position"
+	Authing_SaveAssignment_FullMethodName          = "/armory.auth.v1.Authing/save_assignment"
+	Authing_SaveApplication_FullMethodName         = "/armory.auth.v1.Authing/save_application"
+	Authing_SaveAdmission_FullMethodName           = "/armory.auth.v1.Authing/save_admission"
+	Authing_SaveDelegation_FullMethodName          = "/armory.auth.v1.Authing/save_delegation"
+	Authing_SaveAttributeDefinition_FullMethodName = "/armory.auth.v1.Authing/save_attribute_definition"
+	Authing_GetDirectory_FullMethodName            = "/armory.auth.v1.Authing/get_directory"
+	Authing_GetMyDirectory_FullMethodName          = "/armory.auth.v1.Authing/get_my_directory"
+	Authing_PreviewScope_FullMethodName            = "/armory.auth.v1.Authing/preview_scope"
+	Authing_LeaveCompany_FullMethodName            = "/armory.auth.v1.Authing/leave_company"
+	Authing_PreviewUsers_FullMethodName            = "/armory.auth.v1.Authing/preview_users"
+	Authing_ImportUsers_FullMethodName             = "/armory.auth.v1.Authing/import_users"
+	Authing_EnterApplication_FullMethodName        = "/armory.auth.v1.Authing/enter_application"
+	Authing_BeginAuthentication_FullMethodName     = "/armory.auth.v1.Authing/begin_authentication"
+	Authing_VerifyAuthentication_FullMethodName    = "/armory.auth.v1.Authing/verify_authentication"
+	Authing_CompleteAuthentication_FullMethodName  = "/armory.auth.v1.Authing/complete_authentication"
+	Authing_CancelAuthentication_FullMethodName    = "/armory.auth.v1.Authing/cancel_authentication"
+	Authing_GetMySessions_FullMethodName           = "/armory.auth.v1.Authing/get_my_sessions"
+	Authing_RevokeSession_FullMethodName           = "/armory.auth.v1.Authing/revoke_session"
+	Authing_SwitchCompany_FullMethodName           = "/armory.auth.v1.Authing/switch_company"
+	Authing_OpenWorkItem_FullMethodName            = "/armory.auth.v1.Authing/open_work_item"
+	Authing_ClaimWorkItem_FullMethodName           = "/armory.auth.v1.Authing/claim_work_item"
+	Authing_ReleaseWorkItem_FullMethodName         = "/armory.auth.v1.Authing/release_work_item"
+	Authing_SubmitWorkItem_FullMethodName          = "/armory.auth.v1.Authing/submit_work_item"
+	Authing_GetWorkItem_FullMethodName             = "/armory.auth.v1.Authing/get_work_item"
+	Authing_BeginStepUp_FullMethodName             = "/armory.auth.v1.Authing/begin_step_up"
+	Authing_VerifyStepUp_FullMethodName            = "/armory.auth.v1.Authing/verify_step_up"
+	Authing_PreviewAgentAccess_FullMethodName      = "/armory.auth.v1.Authing/preview_agent_access"
+	Authing_SetAgentAccess_FullMethodName          = "/armory.auth.v1.Authing/set_agent_access"
+	Authing_ListMyAgents_FullMethodName            = "/armory.auth.v1.Authing/list_my_agents"
+	Authing_IssueAgent_FullMethodName              = "/armory.auth.v1.Authing/issue_agent"
+	Authing_RotateAgent_FullMethodName             = "/armory.auth.v1.Authing/rotate_agent"
+	Authing_RevokeAgent_FullMethodName             = "/armory.auth.v1.Authing/revoke_agent"
+	Authing_RevokeAllCredentials_FullMethodName    = "/armory.auth.v1.Authing/revoke_all_credentials"
+	Authing_ProbeAgent_FullMethodName              = "/armory.auth.v1.Authing/probe_agent"
+	Authing_SaveDataPolicy_FullMethodName          = "/armory.auth.v1.Authing/save_data_policy"
+	Authing_GetDataPolicy_FullMethodName           = "/armory.auth.v1.Authing/get_data_policy"
+	Authing_PreviewDataPolicy_FullMethodName       = "/armory.auth.v1.Authing/preview_data_policy"
+	Authing_PublishDataPolicy_FullMethodName       = "/armory.auth.v1.Authing/publish_data_policy"
+	Authing_DisableDataPolicy_FullMethodName       = "/armory.auth.v1.Authing/disable_data_policy"
+	Authing_ResolveKnowledge_FullMethodName        = "/armory.auth.v1.Authing/resolve_knowledge"
+	Authing_ResolveKnowledgeAgent_FullMethodName   = "/armory.auth.v1.Authing/resolve_knowledge_agent"
+	Authing_DelegateKnowledgeTask_FullMethodName   = "/armory.auth.v1.Authing/delegate_knowledge_task"
+	Authing_ResolveKnowledgeTask_FullMethodName    = "/armory.auth.v1.Authing/resolve_knowledge_task"
+	Authing_SendCode_FullMethodName                = "/armory.auth.v1.Authing/send_code"
+	Authing_BeginSecurityFactor_FullMethodName     = "/armory.auth.v1.Authing/begin_security_factor"
+	Authing_IssueRecoveryCodes_FullMethodName      = "/armory.auth.v1.Authing/issue_recovery_codes"
+	Authing_ApproveRecovery_FullMethodName         = "/armory.auth.v1.Authing/approve_recovery"
+	Authing_ManagedDirectory_FullMethodName        = "/armory.auth.v1.Authing/managed_directory"
+	Authing_DirectoryHistory_FullMethodName        = "/armory.auth.v1.Authing/directory_history"
+	Authing_PreviewDirectoryChange_FullMethodName  = "/armory.auth.v1.Authing/preview_directory_change"
+	Authing_ApplyDirectoryChange_FullMethodName    = "/armory.auth.v1.Authing/apply_directory_change"
+	Authing_InspectCatalog_FullMethodName          = "/armory.auth.v1.Authing/inspect_catalog"
+	Authing_RevisePolicy_FullMethodName            = "/armory.auth.v1.Authing/revise_policy"
+	Authing_SimulatePolicy_FullMethodName          = "/armory.auth.v1.Authing/simulate_policy"
+	Authing_QueryAudit_FullMethodName              = "/armory.auth.v1.Authing/query_audit"
+	Authing_ExportAudit_FullMethodName             = "/armory.auth.v1.Authing/export_audit"
+	Authing_PurgeAudit_FullMethodName              = "/armory.auth.v1.Authing/purge_audit"
+	Authing_BatchRevokeAgents_FullMethodName       = "/armory.auth.v1.Authing/batch_revoke_agents"
 )
 
 // AuthingClient is the client API for Authing service.
@@ -42,13 +133,104 @@ type AuthingClient interface {
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*auth.User, error)
 	BatchCreateUsers(ctx context.Context, in *BatchCreateUsersRequest, opts ...grpc.CallOption) (*BatchCreateUsersResponse, error)
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*core.Null, error)
-	ActiveUser(ctx context.Context, in *ActiveUserRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	ActivateAccount(ctx context.Context, in *ActivateAccountRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*auth.User, error)
 	ListUser(ctx context.Context, in *ListUserRequest, opts ...grpc.CallOption) (*ListUserResponse, error)
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*core.Null, error)
-	UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*core.Null, error)
-	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*core.Null, error)
+	SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
 	Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*core.Null, error)
+	SetUserStatus(ctx context.Context, in *SetUserStatusRequest, opts ...grpc.CallOption) (*auth.User, error)
+	RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	GetCurrentUser(ctx context.Context, in *GetCurrentUserRequest, opts ...grpc.CallOption) (*auth.User, error)
+	CheckAccess(ctx context.Context, in *CheckAccessRequest, opts ...grpc.CallOption) (*auth.AccessDecision, error)
+	CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*auth.Role, error)
+	UpdateRole(ctx context.Context, in *UpdateRoleRequest, opts ...grpc.CallOption) (*auth.Role, error)
+	GetRole(ctx context.Context, in *GetRoleRequest, opts ...grpc.CallOption) (*auth.Role, error)
+	ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesResponse, error)
+	DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*core.Null, error)
+	CreatePolicy(ctx context.Context, in *CreatePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error)
+	UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error)
+	GetPolicy(ctx context.Context, in *GetPolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error)
+	ListPolicies(ctx context.Context, in *ListPoliciesRequest, opts ...grpc.CallOption) (*ListPoliciesResponse, error)
+	DeletePolicy(ctx context.Context, in *DeletePolicyRequest, opts ...grpc.CallOption) (*core.Null, error)
+	CreateBinding(ctx context.Context, in *CreateBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error)
+	UpdateBinding(ctx context.Context, in *UpdateBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error)
+	GetBinding(ctx context.Context, in *GetBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error)
+	ListBindings(ctx context.Context, in *ListBindingsRequest, opts ...grpc.CallOption) (*ListBindingsResponse, error)
+	DeleteBinding(ctx context.Context, in *DeleteBindingRequest, opts ...grpc.CallOption) (*core.Null, error)
+	CreateResource(ctx context.Context, in *CreateResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error)
+	UpdateResource(ctx context.Context, in *UpdateResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error)
+	GetResource(ctx context.Context, in *GetResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error)
+	ListResources(ctx context.Context, in *ListResourcesRequest, opts ...grpc.CallOption) (*ListResourcesResponse, error)
+	DeleteResource(ctx context.Context, in *DeleteResourceRequest, opts ...grpc.CallOption) (*core.Null, error)
+	CreateGroup(ctx context.Context, in *CreateGroupRequest, opts ...grpc.CallOption) (*auth.Group, error)
+	UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*auth.Group, error)
+	GetGroup(ctx context.Context, in *GetGroupRequest, opts ...grpc.CallOption) (*auth.Group, error)
+	ListGroups(ctx context.Context, in *ListGroupsRequest, opts ...grpc.CallOption) (*ListGroupsResponse, error)
+	DeleteGroup(ctx context.Context, in *DeleteGroupRequest, opts ...grpc.CallOption) (*core.Null, error)
+	SaveIdentityDomain(ctx context.Context, in *SaveIdentityDomainRequest, opts ...grpc.CallOption) (*auth.IdentityDomain, error)
+	SaveOrgUnit(ctx context.Context, in *SaveOrgUnitRequest, opts ...grpc.CallOption) (*auth.OrgUnit, error)
+	SaveEmployee(ctx context.Context, in *SaveEmployeeRequest, opts ...grpc.CallOption) (*auth.Employee, error)
+	SavePosition(ctx context.Context, in *SavePositionRequest, opts ...grpc.CallOption) (*auth.Position, error)
+	SaveAssignment(ctx context.Context, in *SaveAssignmentRequest, opts ...grpc.CallOption) (*auth.Assignment, error)
+	SaveApplication(ctx context.Context, in *SaveApplicationRequest, opts ...grpc.CallOption) (*auth.Application, error)
+	SaveAdmission(ctx context.Context, in *SaveAdmissionRequest, opts ...grpc.CallOption) (*auth.Admission, error)
+	SaveDelegation(ctx context.Context, in *SaveDelegationRequest, opts ...grpc.CallOption) (*auth.Delegation, error)
+	SaveAttributeDefinition(ctx context.Context, in *SaveAttributeDefinitionRequest, opts ...grpc.CallOption) (*auth.AttributeDefinition, error)
+	GetDirectory(ctx context.Context, in *GetDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error)
+	GetMyDirectory(ctx context.Context, in *GetMyDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error)
+	PreviewScope(ctx context.Context, in *PreviewScopeRequest, opts ...grpc.CallOption) (*auth.ScopePreview, error)
+	LeaveCompany(ctx context.Context, in *LeaveCompanyRequest, opts ...grpc.CallOption) (*auth.Employee, error)
+	PreviewUsers(ctx context.Context, in *PreviewUsersRequest, opts ...grpc.CallOption) (*auth.ImportReport, error)
+	ImportUsers(ctx context.Context, in *ImportUsersRequest, opts ...grpc.CallOption) (*auth.ImportReport, error)
+	EnterApplication(ctx context.Context, in *EnterApplicationRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	BeginAuthentication(ctx context.Context, in *BeginAuthenticationRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error)
+	VerifyAuthentication(ctx context.Context, in *VerifyAuthenticationRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error)
+	CompleteAuthentication(ctx context.Context, in *CompleteAuthenticationRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	CancelAuthentication(ctx context.Context, in *CancelAuthenticationRequest, opts ...grpc.CallOption) (*core.Null, error)
+	GetMySessions(ctx context.Context, in *GetMySessionsRequest, opts ...grpc.CallOption) (*auth.SessionDirectory, error)
+	RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*core.Null, error)
+	SwitchCompany(ctx context.Context, in *SwitchCompanyRequest, opts ...grpc.CallOption) (*auth.LogonUser, error)
+	OpenWorkItem(ctx context.Context, in *OpenWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
+	ClaimWorkItem(ctx context.Context, in *ClaimWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
+	ReleaseWorkItem(ctx context.Context, in *ReleaseWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
+	SubmitWorkItem(ctx context.Context, in *SubmitWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
+	GetWorkItem(ctx context.Context, in *GetWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error)
+	BeginStepUp(ctx context.Context, in *BeginStepUpRequest, opts ...grpc.CallOption) (*auth.StepUpChallenge, error)
+	VerifyStepUp(ctx context.Context, in *VerifyStepUpRequest, opts ...grpc.CallOption) (*auth.StepUpProof, error)
+	PreviewAgentAccess(ctx context.Context, in *PreviewAgentAccessRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error)
+	SetAgentAccess(ctx context.Context, in *SetAgentAccessRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error)
+	ListMyAgents(ctx context.Context, in *ListMyAgentsRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error)
+	IssueAgent(ctx context.Context, in *IssueAgentRequest, opts ...grpc.CallOption) (*auth.IssuedAgent, error)
+	RotateAgent(ctx context.Context, in *RotateAgentRequest, opts ...grpc.CallOption) (*auth.IssuedAgent, error)
+	RevokeAgent(ctx context.Context, in *RevokeAgentRequest, opts ...grpc.CallOption) (*core.Null, error)
+	RevokeAllCredentials(ctx context.Context, in *RevokeAllCredentialsRequest, opts ...grpc.CallOption) (*core.Null, error)
+	ProbeAgent(ctx context.Context, in *ProbeAgentRequest, opts ...grpc.CallOption) (*auth.AgentProbe, error)
+	SaveDataPolicy(ctx context.Context, in *SaveDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error)
+	GetDataPolicy(ctx context.Context, in *GetDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error)
+	PreviewDataPolicy(ctx context.Context, in *PreviewDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPreview, error)
+	PublishDataPolicy(ctx context.Context, in *PublishDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error)
+	DisableDataPolicy(ctx context.Context, in *DisableDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error)
+	ResolveKnowledge(ctx context.Context, in *ResolveKnowledgeRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeAgent(ctx context.Context, in *ResolveKnowledgeAgentRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error)
+	DelegateKnowledgeTask(ctx context.Context, in *DelegateKnowledgeTaskRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeTask(ctx context.Context, in *ResolveKnowledgeTaskRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error)
+	SendCode(ctx context.Context, in *SendCodeRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error)
+	BeginSecurityFactor(ctx context.Context, in *BeginSecurityFactorRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error)
+	IssueRecoveryCodes(ctx context.Context, in *IssueRecoveryCodesRequest, opts ...grpc.CallOption) (*auth.RecoveryCodes, error)
+	ApproveRecovery(ctx context.Context, in *ApproveRecoveryRequest, opts ...grpc.CallOption) (*auth.RecoveryCodes, error)
+	ManagedDirectory(ctx context.Context, in *ManagedDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error)
+	DirectoryHistory(ctx context.Context, in *DirectoryHistoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error)
+	PreviewDirectoryChange(ctx context.Context, in *PreviewDirectoryChangeRequest, opts ...grpc.CallOption) (*auth.DirectoryChangeResult, error)
+	ApplyDirectoryChange(ctx context.Context, in *ApplyDirectoryChangeRequest, opts ...grpc.CallOption) (*auth.DirectoryChangeResult, error)
+	InspectCatalog(ctx context.Context, in *InspectCatalogRequest, opts ...grpc.CallOption) (*auth.CatalogImpact, error)
+	RevisePolicy(ctx context.Context, in *RevisePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error)
+	SimulatePolicy(ctx context.Context, in *SimulatePolicyRequest, opts ...grpc.CallOption) (*auth.AccessDecision, error)
+	QueryAudit(ctx context.Context, in *QueryAuditRequest, opts ...grpc.CallOption) (*auth.AuditPage, error)
+	ExportAudit(ctx context.Context, in *ExportAuditRequest, opts ...grpc.CallOption) (*auth.AuditPage, error)
+	PurgeAudit(ctx context.Context, in *PurgeAuditRequest, opts ...grpc.CallOption) (*auth.SecurityResult, error)
+	BatchRevokeAgents(ctx context.Context, in *BatchRevokeAgentsRequest, opts ...grpc.CallOption) (*auth.SecurityResult, error)
 }
 
 type authingClient struct {
@@ -86,9 +268,9 @@ func (c *authingClient) UpdateUser(ctx context.Context, in *UpdateUserRequest, o
 	return out, nil
 }
 
-func (c *authingClient) ActiveUser(ctx context.Context, in *ActiveUserRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+func (c *authingClient) ActivateAccount(ctx context.Context, in *ActivateAccountRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
 	out := new(auth.LogonUser)
-	err := c.cc.Invoke(ctx, Authing_ActiveUser_FullMethodName, in, out, opts...)
+	err := c.cc.Invoke(ctx, Authing_ActivateAccount_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -122,18 +304,18 @@ func (c *authingClient) DeleteUser(ctx context.Context, in *DeleteUserRequest, o
 	return out, nil
 }
 
-func (c *authingClient) UpdatePassword(ctx context.Context, in *UpdatePasswordRequest, opts ...grpc.CallOption) (*core.Null, error) {
+func (c *authingClient) ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*core.Null, error) {
 	out := new(core.Null)
-	err := c.cc.Invoke(ctx, Authing_UpdatePassword_FullMethodName, in, out, opts...)
+	err := c.cc.Invoke(ctx, Authing_ChangePassword_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *authingClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+func (c *authingClient) SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
 	out := new(auth.LogonUser)
-	err := c.cc.Invoke(ctx, Authing_Login_FullMethodName, in, out, opts...)
+	err := c.cc.Invoke(ctx, Authing_SignIn_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -149,6 +331,825 @@ func (c *authingClient) Logout(ctx context.Context, in *LogoutRequest, opts ...g
 	return out, nil
 }
 
+func (c *authingClient) SetUserStatus(ctx context.Context, in *SetUserStatusRequest, opts ...grpc.CallOption) (*auth.User, error) {
+	out := new(auth.User)
+	err := c.cc.Invoke(ctx, Authing_SetUserStatus_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RefreshSession(ctx context.Context, in *RefreshSessionRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+	out := new(auth.LogonUser)
+	err := c.cc.Invoke(ctx, Authing_RefreshSession_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetCurrentUser(ctx context.Context, in *GetCurrentUserRequest, opts ...grpc.CallOption) (*auth.User, error) {
+	out := new(auth.User)
+	err := c.cc.Invoke(ctx, Authing_GetCurrentUser_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CheckAccess(ctx context.Context, in *CheckAccessRequest, opts ...grpc.CallOption) (*auth.AccessDecision, error) {
+	out := new(auth.AccessDecision)
+	err := c.cc.Invoke(ctx, Authing_CheckAccess_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*auth.Role, error) {
+	out := new(auth.Role)
+	err := c.cc.Invoke(ctx, Authing_CreateRole_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) UpdateRole(ctx context.Context, in *UpdateRoleRequest, opts ...grpc.CallOption) (*auth.Role, error) {
+	out := new(auth.Role)
+	err := c.cc.Invoke(ctx, Authing_UpdateRole_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetRole(ctx context.Context, in *GetRoleRequest, opts ...grpc.CallOption) (*auth.Role, error) {
+	out := new(auth.Role)
+	err := c.cc.Invoke(ctx, Authing_GetRole_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesResponse, error) {
+	out := new(ListRolesResponse)
+	err := c.cc.Invoke(ctx, Authing_ListRoles_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_DeleteRole_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CreatePolicy(ctx context.Context, in *CreatePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error) {
+	out := new(auth.Policy)
+	err := c.cc.Invoke(ctx, Authing_CreatePolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error) {
+	out := new(auth.Policy)
+	err := c.cc.Invoke(ctx, Authing_UpdatePolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetPolicy(ctx context.Context, in *GetPolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error) {
+	out := new(auth.Policy)
+	err := c.cc.Invoke(ctx, Authing_GetPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListPolicies(ctx context.Context, in *ListPoliciesRequest, opts ...grpc.CallOption) (*ListPoliciesResponse, error) {
+	out := new(ListPoliciesResponse)
+	err := c.cc.Invoke(ctx, Authing_ListPolicies_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DeletePolicy(ctx context.Context, in *DeletePolicyRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_DeletePolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CreateBinding(ctx context.Context, in *CreateBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error) {
+	out := new(auth.Binding)
+	err := c.cc.Invoke(ctx, Authing_CreateBinding_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) UpdateBinding(ctx context.Context, in *UpdateBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error) {
+	out := new(auth.Binding)
+	err := c.cc.Invoke(ctx, Authing_UpdateBinding_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetBinding(ctx context.Context, in *GetBindingRequest, opts ...grpc.CallOption) (*auth.Binding, error) {
+	out := new(auth.Binding)
+	err := c.cc.Invoke(ctx, Authing_GetBinding_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListBindings(ctx context.Context, in *ListBindingsRequest, opts ...grpc.CallOption) (*ListBindingsResponse, error) {
+	out := new(ListBindingsResponse)
+	err := c.cc.Invoke(ctx, Authing_ListBindings_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DeleteBinding(ctx context.Context, in *DeleteBindingRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_DeleteBinding_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CreateResource(ctx context.Context, in *CreateResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error) {
+	out := new(auth.Resource)
+	err := c.cc.Invoke(ctx, Authing_CreateResource_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) UpdateResource(ctx context.Context, in *UpdateResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error) {
+	out := new(auth.Resource)
+	err := c.cc.Invoke(ctx, Authing_UpdateResource_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetResource(ctx context.Context, in *GetResourceRequest, opts ...grpc.CallOption) (*auth.Resource, error) {
+	out := new(auth.Resource)
+	err := c.cc.Invoke(ctx, Authing_GetResource_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListResources(ctx context.Context, in *ListResourcesRequest, opts ...grpc.CallOption) (*ListResourcesResponse, error) {
+	out := new(ListResourcesResponse)
+	err := c.cc.Invoke(ctx, Authing_ListResources_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DeleteResource(ctx context.Context, in *DeleteResourceRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_DeleteResource_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CreateGroup(ctx context.Context, in *CreateGroupRequest, opts ...grpc.CallOption) (*auth.Group, error) {
+	out := new(auth.Group)
+	err := c.cc.Invoke(ctx, Authing_CreateGroup_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*auth.Group, error) {
+	out := new(auth.Group)
+	err := c.cc.Invoke(ctx, Authing_UpdateGroup_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetGroup(ctx context.Context, in *GetGroupRequest, opts ...grpc.CallOption) (*auth.Group, error) {
+	out := new(auth.Group)
+	err := c.cc.Invoke(ctx, Authing_GetGroup_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListGroups(ctx context.Context, in *ListGroupsRequest, opts ...grpc.CallOption) (*ListGroupsResponse, error) {
+	out := new(ListGroupsResponse)
+	err := c.cc.Invoke(ctx, Authing_ListGroups_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DeleteGroup(ctx context.Context, in *DeleteGroupRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_DeleteGroup_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveIdentityDomain(ctx context.Context, in *SaveIdentityDomainRequest, opts ...grpc.CallOption) (*auth.IdentityDomain, error) {
+	out := new(auth.IdentityDomain)
+	err := c.cc.Invoke(ctx, Authing_SaveIdentityDomain_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveOrgUnit(ctx context.Context, in *SaveOrgUnitRequest, opts ...grpc.CallOption) (*auth.OrgUnit, error) {
+	out := new(auth.OrgUnit)
+	err := c.cc.Invoke(ctx, Authing_SaveOrgUnit_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveEmployee(ctx context.Context, in *SaveEmployeeRequest, opts ...grpc.CallOption) (*auth.Employee, error) {
+	out := new(auth.Employee)
+	err := c.cc.Invoke(ctx, Authing_SaveEmployee_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SavePosition(ctx context.Context, in *SavePositionRequest, opts ...grpc.CallOption) (*auth.Position, error) {
+	out := new(auth.Position)
+	err := c.cc.Invoke(ctx, Authing_SavePosition_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveAssignment(ctx context.Context, in *SaveAssignmentRequest, opts ...grpc.CallOption) (*auth.Assignment, error) {
+	out := new(auth.Assignment)
+	err := c.cc.Invoke(ctx, Authing_SaveAssignment_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveApplication(ctx context.Context, in *SaveApplicationRequest, opts ...grpc.CallOption) (*auth.Application, error) {
+	out := new(auth.Application)
+	err := c.cc.Invoke(ctx, Authing_SaveApplication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveAdmission(ctx context.Context, in *SaveAdmissionRequest, opts ...grpc.CallOption) (*auth.Admission, error) {
+	out := new(auth.Admission)
+	err := c.cc.Invoke(ctx, Authing_SaveAdmission_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveDelegation(ctx context.Context, in *SaveDelegationRequest, opts ...grpc.CallOption) (*auth.Delegation, error) {
+	out := new(auth.Delegation)
+	err := c.cc.Invoke(ctx, Authing_SaveDelegation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveAttributeDefinition(ctx context.Context, in *SaveAttributeDefinitionRequest, opts ...grpc.CallOption) (*auth.AttributeDefinition, error) {
+	out := new(auth.AttributeDefinition)
+	err := c.cc.Invoke(ctx, Authing_SaveAttributeDefinition_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetDirectory(ctx context.Context, in *GetDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error) {
+	out := new(auth.DirectorySnapshot)
+	err := c.cc.Invoke(ctx, Authing_GetDirectory_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetMyDirectory(ctx context.Context, in *GetMyDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error) {
+	out := new(auth.DirectorySnapshot)
+	err := c.cc.Invoke(ctx, Authing_GetMyDirectory_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PreviewScope(ctx context.Context, in *PreviewScopeRequest, opts ...grpc.CallOption) (*auth.ScopePreview, error) {
+	out := new(auth.ScopePreview)
+	err := c.cc.Invoke(ctx, Authing_PreviewScope_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) LeaveCompany(ctx context.Context, in *LeaveCompanyRequest, opts ...grpc.CallOption) (*auth.Employee, error) {
+	out := new(auth.Employee)
+	err := c.cc.Invoke(ctx, Authing_LeaveCompany_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PreviewUsers(ctx context.Context, in *PreviewUsersRequest, opts ...grpc.CallOption) (*auth.ImportReport, error) {
+	out := new(auth.ImportReport)
+	err := c.cc.Invoke(ctx, Authing_PreviewUsers_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ImportUsers(ctx context.Context, in *ImportUsersRequest, opts ...grpc.CallOption) (*auth.ImportReport, error) {
+	out := new(auth.ImportReport)
+	err := c.cc.Invoke(ctx, Authing_ImportUsers_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) EnterApplication(ctx context.Context, in *EnterApplicationRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+	out := new(auth.LogonUser)
+	err := c.cc.Invoke(ctx, Authing_EnterApplication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) BeginAuthentication(ctx context.Context, in *BeginAuthenticationRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error) {
+	out := new(auth.AuthenticationStep)
+	err := c.cc.Invoke(ctx, Authing_BeginAuthentication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) VerifyAuthentication(ctx context.Context, in *VerifyAuthenticationRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error) {
+	out := new(auth.AuthenticationStep)
+	err := c.cc.Invoke(ctx, Authing_VerifyAuthentication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CompleteAuthentication(ctx context.Context, in *CompleteAuthenticationRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+	out := new(auth.LogonUser)
+	err := c.cc.Invoke(ctx, Authing_CompleteAuthentication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) CancelAuthentication(ctx context.Context, in *CancelAuthenticationRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_CancelAuthentication_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetMySessions(ctx context.Context, in *GetMySessionsRequest, opts ...grpc.CallOption) (*auth.SessionDirectory, error) {
+	out := new(auth.SessionDirectory)
+	err := c.cc.Invoke(ctx, Authing_GetMySessions_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RevokeSession(ctx context.Context, in *RevokeSessionRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_RevokeSession_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SwitchCompany(ctx context.Context, in *SwitchCompanyRequest, opts ...grpc.CallOption) (*auth.LogonUser, error) {
+	out := new(auth.LogonUser)
+	err := c.cc.Invoke(ctx, Authing_SwitchCompany_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) OpenWorkItem(ctx context.Context, in *OpenWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error) {
+	out := new(auth.WorkItem)
+	err := c.cc.Invoke(ctx, Authing_OpenWorkItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ClaimWorkItem(ctx context.Context, in *ClaimWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error) {
+	out := new(auth.WorkItem)
+	err := c.cc.Invoke(ctx, Authing_ClaimWorkItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ReleaseWorkItem(ctx context.Context, in *ReleaseWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error) {
+	out := new(auth.WorkItem)
+	err := c.cc.Invoke(ctx, Authing_ReleaseWorkItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SubmitWorkItem(ctx context.Context, in *SubmitWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error) {
+	out := new(auth.WorkItem)
+	err := c.cc.Invoke(ctx, Authing_SubmitWorkItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetWorkItem(ctx context.Context, in *GetWorkItemRequest, opts ...grpc.CallOption) (*auth.WorkItem, error) {
+	out := new(auth.WorkItem)
+	err := c.cc.Invoke(ctx, Authing_GetWorkItem_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) BeginStepUp(ctx context.Context, in *BeginStepUpRequest, opts ...grpc.CallOption) (*auth.StepUpChallenge, error) {
+	out := new(auth.StepUpChallenge)
+	err := c.cc.Invoke(ctx, Authing_BeginStepUp_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) VerifyStepUp(ctx context.Context, in *VerifyStepUpRequest, opts ...grpc.CallOption) (*auth.StepUpProof, error) {
+	out := new(auth.StepUpProof)
+	err := c.cc.Invoke(ctx, Authing_VerifyStepUp_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PreviewAgentAccess(ctx context.Context, in *PreviewAgentAccessRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error) {
+	out := new(auth.AgentDirectory)
+	err := c.cc.Invoke(ctx, Authing_PreviewAgentAccess_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SetAgentAccess(ctx context.Context, in *SetAgentAccessRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error) {
+	out := new(auth.AgentDirectory)
+	err := c.cc.Invoke(ctx, Authing_SetAgentAccess_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ListMyAgents(ctx context.Context, in *ListMyAgentsRequest, opts ...grpc.CallOption) (*auth.AgentDirectory, error) {
+	out := new(auth.AgentDirectory)
+	err := c.cc.Invoke(ctx, Authing_ListMyAgents_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) IssueAgent(ctx context.Context, in *IssueAgentRequest, opts ...grpc.CallOption) (*auth.IssuedAgent, error) {
+	out := new(auth.IssuedAgent)
+	err := c.cc.Invoke(ctx, Authing_IssueAgent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RotateAgent(ctx context.Context, in *RotateAgentRequest, opts ...grpc.CallOption) (*auth.IssuedAgent, error) {
+	out := new(auth.IssuedAgent)
+	err := c.cc.Invoke(ctx, Authing_RotateAgent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RevokeAgent(ctx context.Context, in *RevokeAgentRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_RevokeAgent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RevokeAllCredentials(ctx context.Context, in *RevokeAllCredentialsRequest, opts ...grpc.CallOption) (*core.Null, error) {
+	out := new(core.Null)
+	err := c.cc.Invoke(ctx, Authing_RevokeAllCredentials_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ProbeAgent(ctx context.Context, in *ProbeAgentRequest, opts ...grpc.CallOption) (*auth.AgentProbe, error) {
+	out := new(auth.AgentProbe)
+	err := c.cc.Invoke(ctx, Authing_ProbeAgent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SaveDataPolicy(ctx context.Context, in *SaveDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error) {
+	out := new(auth.DataPolicyState)
+	err := c.cc.Invoke(ctx, Authing_SaveDataPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) GetDataPolicy(ctx context.Context, in *GetDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error) {
+	out := new(auth.DataPolicyState)
+	err := c.cc.Invoke(ctx, Authing_GetDataPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PreviewDataPolicy(ctx context.Context, in *PreviewDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPreview, error) {
+	out := new(auth.DataPreview)
+	err := c.cc.Invoke(ctx, Authing_PreviewDataPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PublishDataPolicy(ctx context.Context, in *PublishDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error) {
+	out := new(auth.DataPolicyState)
+	err := c.cc.Invoke(ctx, Authing_PublishDataPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DisableDataPolicy(ctx context.Context, in *DisableDataPolicyRequest, opts ...grpc.CallOption) (*auth.DataPolicyState, error) {
+	out := new(auth.DataPolicyState)
+	err := c.cc.Invoke(ctx, Authing_DisableDataPolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ResolveKnowledge(ctx context.Context, in *ResolveKnowledgeRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error) {
+	out := new(auth.KnowledgeGrant)
+	err := c.cc.Invoke(ctx, Authing_ResolveKnowledge_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ResolveKnowledgeAgent(ctx context.Context, in *ResolveKnowledgeAgentRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error) {
+	out := new(auth.KnowledgeGrant)
+	err := c.cc.Invoke(ctx, Authing_ResolveKnowledgeAgent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DelegateKnowledgeTask(ctx context.Context, in *DelegateKnowledgeTaskRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error) {
+	out := new(auth.KnowledgeGrant)
+	err := c.cc.Invoke(ctx, Authing_DelegateKnowledgeTask_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ResolveKnowledgeTask(ctx context.Context, in *ResolveKnowledgeTaskRequest, opts ...grpc.CallOption) (*auth.KnowledgeGrant, error) {
+	out := new(auth.KnowledgeGrant)
+	err := c.cc.Invoke(ctx, Authing_ResolveKnowledgeTask_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SendCode(ctx context.Context, in *SendCodeRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error) {
+	out := new(auth.AuthenticationStep)
+	err := c.cc.Invoke(ctx, Authing_SendCode_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) BeginSecurityFactor(ctx context.Context, in *BeginSecurityFactorRequest, opts ...grpc.CallOption) (*auth.AuthenticationStep, error) {
+	out := new(auth.AuthenticationStep)
+	err := c.cc.Invoke(ctx, Authing_BeginSecurityFactor_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) IssueRecoveryCodes(ctx context.Context, in *IssueRecoveryCodesRequest, opts ...grpc.CallOption) (*auth.RecoveryCodes, error) {
+	out := new(auth.RecoveryCodes)
+	err := c.cc.Invoke(ctx, Authing_IssueRecoveryCodes_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ApproveRecovery(ctx context.Context, in *ApproveRecoveryRequest, opts ...grpc.CallOption) (*auth.RecoveryCodes, error) {
+	out := new(auth.RecoveryCodes)
+	err := c.cc.Invoke(ctx, Authing_ApproveRecovery_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ManagedDirectory(ctx context.Context, in *ManagedDirectoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error) {
+	out := new(auth.DirectorySnapshot)
+	err := c.cc.Invoke(ctx, Authing_ManagedDirectory_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) DirectoryHistory(ctx context.Context, in *DirectoryHistoryRequest, opts ...grpc.CallOption) (*auth.DirectorySnapshot, error) {
+	out := new(auth.DirectorySnapshot)
+	err := c.cc.Invoke(ctx, Authing_DirectoryHistory_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PreviewDirectoryChange(ctx context.Context, in *PreviewDirectoryChangeRequest, opts ...grpc.CallOption) (*auth.DirectoryChangeResult, error) {
+	out := new(auth.DirectoryChangeResult)
+	err := c.cc.Invoke(ctx, Authing_PreviewDirectoryChange_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ApplyDirectoryChange(ctx context.Context, in *ApplyDirectoryChangeRequest, opts ...grpc.CallOption) (*auth.DirectoryChangeResult, error) {
+	out := new(auth.DirectoryChangeResult)
+	err := c.cc.Invoke(ctx, Authing_ApplyDirectoryChange_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) InspectCatalog(ctx context.Context, in *InspectCatalogRequest, opts ...grpc.CallOption) (*auth.CatalogImpact, error) {
+	out := new(auth.CatalogImpact)
+	err := c.cc.Invoke(ctx, Authing_InspectCatalog_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) RevisePolicy(ctx context.Context, in *RevisePolicyRequest, opts ...grpc.CallOption) (*auth.Policy, error) {
+	out := new(auth.Policy)
+	err := c.cc.Invoke(ctx, Authing_RevisePolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) SimulatePolicy(ctx context.Context, in *SimulatePolicyRequest, opts ...grpc.CallOption) (*auth.AccessDecision, error) {
+	out := new(auth.AccessDecision)
+	err := c.cc.Invoke(ctx, Authing_SimulatePolicy_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) QueryAudit(ctx context.Context, in *QueryAuditRequest, opts ...grpc.CallOption) (*auth.AuditPage, error) {
+	out := new(auth.AuditPage)
+	err := c.cc.Invoke(ctx, Authing_QueryAudit_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) ExportAudit(ctx context.Context, in *ExportAuditRequest, opts ...grpc.CallOption) (*auth.AuditPage, error) {
+	out := new(auth.AuditPage)
+	err := c.cc.Invoke(ctx, Authing_ExportAudit_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) PurgeAudit(ctx context.Context, in *PurgeAuditRequest, opts ...grpc.CallOption) (*auth.SecurityResult, error) {
+	out := new(auth.SecurityResult)
+	err := c.cc.Invoke(ctx, Authing_PurgeAudit_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authingClient) BatchRevokeAgents(ctx context.Context, in *BatchRevokeAgentsRequest, opts ...grpc.CallOption) (*auth.SecurityResult, error) {
+	out := new(auth.SecurityResult)
+	err := c.cc.Invoke(ctx, Authing_BatchRevokeAgents_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthingServer is the server API for Authing service.
 // All implementations must embed UnimplementedAuthingServer
 // for forward compatibility
@@ -156,13 +1157,104 @@ type AuthingServer interface {
 	CreateUser(context.Context, *CreateUserRequest) (*auth.User, error)
 	BatchCreateUsers(context.Context, *BatchCreateUsersRequest) (*BatchCreateUsersResponse, error)
 	UpdateUser(context.Context, *UpdateUserRequest) (*core.Null, error)
-	ActiveUser(context.Context, *ActiveUserRequest) (*auth.LogonUser, error)
+	ActivateAccount(context.Context, *ActivateAccountRequest) (*auth.LogonUser, error)
 	GetUser(context.Context, *GetUserRequest) (*auth.User, error)
 	ListUser(context.Context, *ListUserRequest) (*ListUserResponse, error)
 	DeleteUser(context.Context, *DeleteUserRequest) (*core.Null, error)
-	UpdatePassword(context.Context, *UpdatePasswordRequest) (*core.Null, error)
-	Login(context.Context, *LoginRequest) (*auth.LogonUser, error)
+	ChangePassword(context.Context, *ChangePasswordRequest) (*core.Null, error)
+	SignIn(context.Context, *SignInRequest) (*auth.LogonUser, error)
 	Logout(context.Context, *LogoutRequest) (*core.Null, error)
+	SetUserStatus(context.Context, *SetUserStatusRequest) (*auth.User, error)
+	RefreshSession(context.Context, *RefreshSessionRequest) (*auth.LogonUser, error)
+	GetCurrentUser(context.Context, *GetCurrentUserRequest) (*auth.User, error)
+	CheckAccess(context.Context, *CheckAccessRequest) (*auth.AccessDecision, error)
+	CreateRole(context.Context, *CreateRoleRequest) (*auth.Role, error)
+	UpdateRole(context.Context, *UpdateRoleRequest) (*auth.Role, error)
+	GetRole(context.Context, *GetRoleRequest) (*auth.Role, error)
+	ListRoles(context.Context, *ListRolesRequest) (*ListRolesResponse, error)
+	DeleteRole(context.Context, *DeleteRoleRequest) (*core.Null, error)
+	CreatePolicy(context.Context, *CreatePolicyRequest) (*auth.Policy, error)
+	UpdatePolicy(context.Context, *UpdatePolicyRequest) (*auth.Policy, error)
+	GetPolicy(context.Context, *GetPolicyRequest) (*auth.Policy, error)
+	ListPolicies(context.Context, *ListPoliciesRequest) (*ListPoliciesResponse, error)
+	DeletePolicy(context.Context, *DeletePolicyRequest) (*core.Null, error)
+	CreateBinding(context.Context, *CreateBindingRequest) (*auth.Binding, error)
+	UpdateBinding(context.Context, *UpdateBindingRequest) (*auth.Binding, error)
+	GetBinding(context.Context, *GetBindingRequest) (*auth.Binding, error)
+	ListBindings(context.Context, *ListBindingsRequest) (*ListBindingsResponse, error)
+	DeleteBinding(context.Context, *DeleteBindingRequest) (*core.Null, error)
+	CreateResource(context.Context, *CreateResourceRequest) (*auth.Resource, error)
+	UpdateResource(context.Context, *UpdateResourceRequest) (*auth.Resource, error)
+	GetResource(context.Context, *GetResourceRequest) (*auth.Resource, error)
+	ListResources(context.Context, *ListResourcesRequest) (*ListResourcesResponse, error)
+	DeleteResource(context.Context, *DeleteResourceRequest) (*core.Null, error)
+	CreateGroup(context.Context, *CreateGroupRequest) (*auth.Group, error)
+	UpdateGroup(context.Context, *UpdateGroupRequest) (*auth.Group, error)
+	GetGroup(context.Context, *GetGroupRequest) (*auth.Group, error)
+	ListGroups(context.Context, *ListGroupsRequest) (*ListGroupsResponse, error)
+	DeleteGroup(context.Context, *DeleteGroupRequest) (*core.Null, error)
+	SaveIdentityDomain(context.Context, *SaveIdentityDomainRequest) (*auth.IdentityDomain, error)
+	SaveOrgUnit(context.Context, *SaveOrgUnitRequest) (*auth.OrgUnit, error)
+	SaveEmployee(context.Context, *SaveEmployeeRequest) (*auth.Employee, error)
+	SavePosition(context.Context, *SavePositionRequest) (*auth.Position, error)
+	SaveAssignment(context.Context, *SaveAssignmentRequest) (*auth.Assignment, error)
+	SaveApplication(context.Context, *SaveApplicationRequest) (*auth.Application, error)
+	SaveAdmission(context.Context, *SaveAdmissionRequest) (*auth.Admission, error)
+	SaveDelegation(context.Context, *SaveDelegationRequest) (*auth.Delegation, error)
+	SaveAttributeDefinition(context.Context, *SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error)
+	GetDirectory(context.Context, *GetDirectoryRequest) (*auth.DirectorySnapshot, error)
+	GetMyDirectory(context.Context, *GetMyDirectoryRequest) (*auth.DirectorySnapshot, error)
+	PreviewScope(context.Context, *PreviewScopeRequest) (*auth.ScopePreview, error)
+	LeaveCompany(context.Context, *LeaveCompanyRequest) (*auth.Employee, error)
+	PreviewUsers(context.Context, *PreviewUsersRequest) (*auth.ImportReport, error)
+	ImportUsers(context.Context, *ImportUsersRequest) (*auth.ImportReport, error)
+	EnterApplication(context.Context, *EnterApplicationRequest) (*auth.LogonUser, error)
+	BeginAuthentication(context.Context, *BeginAuthenticationRequest) (*auth.AuthenticationStep, error)
+	VerifyAuthentication(context.Context, *VerifyAuthenticationRequest) (*auth.AuthenticationStep, error)
+	CompleteAuthentication(context.Context, *CompleteAuthenticationRequest) (*auth.LogonUser, error)
+	CancelAuthentication(context.Context, *CancelAuthenticationRequest) (*core.Null, error)
+	GetMySessions(context.Context, *GetMySessionsRequest) (*auth.SessionDirectory, error)
+	RevokeSession(context.Context, *RevokeSessionRequest) (*core.Null, error)
+	SwitchCompany(context.Context, *SwitchCompanyRequest) (*auth.LogonUser, error)
+	OpenWorkItem(context.Context, *OpenWorkItemRequest) (*auth.WorkItem, error)
+	ClaimWorkItem(context.Context, *ClaimWorkItemRequest) (*auth.WorkItem, error)
+	ReleaseWorkItem(context.Context, *ReleaseWorkItemRequest) (*auth.WorkItem, error)
+	SubmitWorkItem(context.Context, *SubmitWorkItemRequest) (*auth.WorkItem, error)
+	GetWorkItem(context.Context, *GetWorkItemRequest) (*auth.WorkItem, error)
+	BeginStepUp(context.Context, *BeginStepUpRequest) (*auth.StepUpChallenge, error)
+	VerifyStepUp(context.Context, *VerifyStepUpRequest) (*auth.StepUpProof, error)
+	PreviewAgentAccess(context.Context, *PreviewAgentAccessRequest) (*auth.AgentDirectory, error)
+	SetAgentAccess(context.Context, *SetAgentAccessRequest) (*auth.AgentDirectory, error)
+	ListMyAgents(context.Context, *ListMyAgentsRequest) (*auth.AgentDirectory, error)
+	IssueAgent(context.Context, *IssueAgentRequest) (*auth.IssuedAgent, error)
+	RotateAgent(context.Context, *RotateAgentRequest) (*auth.IssuedAgent, error)
+	RevokeAgent(context.Context, *RevokeAgentRequest) (*core.Null, error)
+	RevokeAllCredentials(context.Context, *RevokeAllCredentialsRequest) (*core.Null, error)
+	ProbeAgent(context.Context, *ProbeAgentRequest) (*auth.AgentProbe, error)
+	SaveDataPolicy(context.Context, *SaveDataPolicyRequest) (*auth.DataPolicyState, error)
+	GetDataPolicy(context.Context, *GetDataPolicyRequest) (*auth.DataPolicyState, error)
+	PreviewDataPolicy(context.Context, *PreviewDataPolicyRequest) (*auth.DataPreview, error)
+	PublishDataPolicy(context.Context, *PublishDataPolicyRequest) (*auth.DataPolicyState, error)
+	DisableDataPolicy(context.Context, *DisableDataPolicyRequest) (*auth.DataPolicyState, error)
+	ResolveKnowledge(context.Context, *ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeAgent(context.Context, *ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error)
+	DelegateKnowledgeTask(context.Context, *DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeTask(context.Context, *ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error)
+	SendCode(context.Context, *SendCodeRequest) (*auth.AuthenticationStep, error)
+	BeginSecurityFactor(context.Context, *BeginSecurityFactorRequest) (*auth.AuthenticationStep, error)
+	IssueRecoveryCodes(context.Context, *IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error)
+	ApproveRecovery(context.Context, *ApproveRecoveryRequest) (*auth.RecoveryCodes, error)
+	ManagedDirectory(context.Context, *ManagedDirectoryRequest) (*auth.DirectorySnapshot, error)
+	DirectoryHistory(context.Context, *DirectoryHistoryRequest) (*auth.DirectorySnapshot, error)
+	PreviewDirectoryChange(context.Context, *PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error)
+	ApplyDirectoryChange(context.Context, *ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error)
+	InspectCatalog(context.Context, *InspectCatalogRequest) (*auth.CatalogImpact, error)
+	RevisePolicy(context.Context, *RevisePolicyRequest) (*auth.Policy, error)
+	SimulatePolicy(context.Context, *SimulatePolicyRequest) (*auth.AccessDecision, error)
+	QueryAudit(context.Context, *QueryAuditRequest) (*auth.AuditPage, error)
+	ExportAudit(context.Context, *ExportAuditRequest) (*auth.AuditPage, error)
+	PurgeAudit(context.Context, *PurgeAuditRequest) (*auth.SecurityResult, error)
+	BatchRevokeAgents(context.Context, *BatchRevokeAgentsRequest) (*auth.SecurityResult, error)
 	mustEmbedUnimplementedAuthingServer()
 }
 
@@ -179,8 +1271,8 @@ func (UnimplementedAuthingServer) BatchCreateUsers(context.Context, *BatchCreate
 func (UnimplementedAuthingServer) UpdateUser(context.Context, *UpdateUserRequest) (*core.Null, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateUser not implemented")
 }
-func (UnimplementedAuthingServer) ActiveUser(context.Context, *ActiveUserRequest) (*auth.LogonUser, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ActiveUser not implemented")
+func (UnimplementedAuthingServer) ActivateAccount(context.Context, *ActivateAccountRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ActivateAccount not implemented")
 }
 func (UnimplementedAuthingServer) GetUser(context.Context, *GetUserRequest) (*auth.User, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUser not implemented")
@@ -191,14 +1283,287 @@ func (UnimplementedAuthingServer) ListUser(context.Context, *ListUserRequest) (*
 func (UnimplementedAuthingServer) DeleteUser(context.Context, *DeleteUserRequest) (*core.Null, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteUser not implemented")
 }
-func (UnimplementedAuthingServer) UpdatePassword(context.Context, *UpdatePasswordRequest) (*core.Null, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdatePassword not implemented")
+func (UnimplementedAuthingServer) ChangePassword(context.Context, *ChangePasswordRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ChangePassword not implemented")
 }
-func (UnimplementedAuthingServer) Login(context.Context, *LoginRequest) (*auth.LogonUser, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Login not implemented")
+func (UnimplementedAuthingServer) SignIn(context.Context, *SignInRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SignIn not implemented")
 }
 func (UnimplementedAuthingServer) Logout(context.Context, *LogoutRequest) (*core.Null, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Logout not implemented")
+}
+func (UnimplementedAuthingServer) SetUserStatus(context.Context, *SetUserStatusRequest) (*auth.User, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetUserStatus not implemented")
+}
+func (UnimplementedAuthingServer) RefreshSession(context.Context, *RefreshSessionRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RefreshSession not implemented")
+}
+func (UnimplementedAuthingServer) GetCurrentUser(context.Context, *GetCurrentUserRequest) (*auth.User, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCurrentUser not implemented")
+}
+func (UnimplementedAuthingServer) CheckAccess(context.Context, *CheckAccessRequest) (*auth.AccessDecision, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CheckAccess not implemented")
+}
+func (UnimplementedAuthingServer) CreateRole(context.Context, *CreateRoleRequest) (*auth.Role, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateRole not implemented")
+}
+func (UnimplementedAuthingServer) UpdateRole(context.Context, *UpdateRoleRequest) (*auth.Role, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateRole not implemented")
+}
+func (UnimplementedAuthingServer) GetRole(context.Context, *GetRoleRequest) (*auth.Role, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetRole not implemented")
+}
+func (UnimplementedAuthingServer) ListRoles(context.Context, *ListRolesRequest) (*ListRolesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListRoles not implemented")
+}
+func (UnimplementedAuthingServer) DeleteRole(context.Context, *DeleteRoleRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteRole not implemented")
+}
+func (UnimplementedAuthingServer) CreatePolicy(context.Context, *CreatePolicyRequest) (*auth.Policy, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreatePolicy not implemented")
+}
+func (UnimplementedAuthingServer) UpdatePolicy(context.Context, *UpdatePolicyRequest) (*auth.Policy, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdatePolicy not implemented")
+}
+func (UnimplementedAuthingServer) GetPolicy(context.Context, *GetPolicyRequest) (*auth.Policy, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPolicy not implemented")
+}
+func (UnimplementedAuthingServer) ListPolicies(context.Context, *ListPoliciesRequest) (*ListPoliciesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPolicies not implemented")
+}
+func (UnimplementedAuthingServer) DeletePolicy(context.Context, *DeletePolicyRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeletePolicy not implemented")
+}
+func (UnimplementedAuthingServer) CreateBinding(context.Context, *CreateBindingRequest) (*auth.Binding, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateBinding not implemented")
+}
+func (UnimplementedAuthingServer) UpdateBinding(context.Context, *UpdateBindingRequest) (*auth.Binding, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateBinding not implemented")
+}
+func (UnimplementedAuthingServer) GetBinding(context.Context, *GetBindingRequest) (*auth.Binding, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetBinding not implemented")
+}
+func (UnimplementedAuthingServer) ListBindings(context.Context, *ListBindingsRequest) (*ListBindingsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListBindings not implemented")
+}
+func (UnimplementedAuthingServer) DeleteBinding(context.Context, *DeleteBindingRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteBinding not implemented")
+}
+func (UnimplementedAuthingServer) CreateResource(context.Context, *CreateResourceRequest) (*auth.Resource, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateResource not implemented")
+}
+func (UnimplementedAuthingServer) UpdateResource(context.Context, *UpdateResourceRequest) (*auth.Resource, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateResource not implemented")
+}
+func (UnimplementedAuthingServer) GetResource(context.Context, *GetResourceRequest) (*auth.Resource, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetResource not implemented")
+}
+func (UnimplementedAuthingServer) ListResources(context.Context, *ListResourcesRequest) (*ListResourcesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListResources not implemented")
+}
+func (UnimplementedAuthingServer) DeleteResource(context.Context, *DeleteResourceRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteResource not implemented")
+}
+func (UnimplementedAuthingServer) CreateGroup(context.Context, *CreateGroupRequest) (*auth.Group, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateGroup not implemented")
+}
+func (UnimplementedAuthingServer) UpdateGroup(context.Context, *UpdateGroupRequest) (*auth.Group, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGroup not implemented")
+}
+func (UnimplementedAuthingServer) GetGroup(context.Context, *GetGroupRequest) (*auth.Group, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetGroup not implemented")
+}
+func (UnimplementedAuthingServer) ListGroups(context.Context, *ListGroupsRequest) (*ListGroupsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListGroups not implemented")
+}
+func (UnimplementedAuthingServer) DeleteGroup(context.Context, *DeleteGroupRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteGroup not implemented")
+}
+func (UnimplementedAuthingServer) SaveIdentityDomain(context.Context, *SaveIdentityDomainRequest) (*auth.IdentityDomain, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveIdentityDomain not implemented")
+}
+func (UnimplementedAuthingServer) SaveOrgUnit(context.Context, *SaveOrgUnitRequest) (*auth.OrgUnit, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveOrgUnit not implemented")
+}
+func (UnimplementedAuthingServer) SaveEmployee(context.Context, *SaveEmployeeRequest) (*auth.Employee, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveEmployee not implemented")
+}
+func (UnimplementedAuthingServer) SavePosition(context.Context, *SavePositionRequest) (*auth.Position, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SavePosition not implemented")
+}
+func (UnimplementedAuthingServer) SaveAssignment(context.Context, *SaveAssignmentRequest) (*auth.Assignment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveAssignment not implemented")
+}
+func (UnimplementedAuthingServer) SaveApplication(context.Context, *SaveApplicationRequest) (*auth.Application, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveApplication not implemented")
+}
+func (UnimplementedAuthingServer) SaveAdmission(context.Context, *SaveAdmissionRequest) (*auth.Admission, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveAdmission not implemented")
+}
+func (UnimplementedAuthingServer) SaveDelegation(context.Context, *SaveDelegationRequest) (*auth.Delegation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveDelegation not implemented")
+}
+func (UnimplementedAuthingServer) SaveAttributeDefinition(context.Context, *SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveAttributeDefinition not implemented")
+}
+func (UnimplementedAuthingServer) GetDirectory(context.Context, *GetDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetDirectory not implemented")
+}
+func (UnimplementedAuthingServer) GetMyDirectory(context.Context, *GetMyDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyDirectory not implemented")
+}
+func (UnimplementedAuthingServer) PreviewScope(context.Context, *PreviewScopeRequest) (*auth.ScopePreview, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewScope not implemented")
+}
+func (UnimplementedAuthingServer) LeaveCompany(context.Context, *LeaveCompanyRequest) (*auth.Employee, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LeaveCompany not implemented")
+}
+func (UnimplementedAuthingServer) PreviewUsers(context.Context, *PreviewUsersRequest) (*auth.ImportReport, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewUsers not implemented")
+}
+func (UnimplementedAuthingServer) ImportUsers(context.Context, *ImportUsersRequest) (*auth.ImportReport, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ImportUsers not implemented")
+}
+func (UnimplementedAuthingServer) EnterApplication(context.Context, *EnterApplicationRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method EnterApplication not implemented")
+}
+func (UnimplementedAuthingServer) BeginAuthentication(context.Context, *BeginAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BeginAuthentication not implemented")
+}
+func (UnimplementedAuthingServer) VerifyAuthentication(context.Context, *VerifyAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method VerifyAuthentication not implemented")
+}
+func (UnimplementedAuthingServer) CompleteAuthentication(context.Context, *CompleteAuthenticationRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CompleteAuthentication not implemented")
+}
+func (UnimplementedAuthingServer) CancelAuthentication(context.Context, *CancelAuthenticationRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CancelAuthentication not implemented")
+}
+func (UnimplementedAuthingServer) GetMySessions(context.Context, *GetMySessionsRequest) (*auth.SessionDirectory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMySessions not implemented")
+}
+func (UnimplementedAuthingServer) RevokeSession(context.Context, *RevokeSessionRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeSession not implemented")
+}
+func (UnimplementedAuthingServer) SwitchCompany(context.Context, *SwitchCompanyRequest) (*auth.LogonUser, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SwitchCompany not implemented")
+}
+func (UnimplementedAuthingServer) OpenWorkItem(context.Context, *OpenWorkItemRequest) (*auth.WorkItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method OpenWorkItem not implemented")
+}
+func (UnimplementedAuthingServer) ClaimWorkItem(context.Context, *ClaimWorkItemRequest) (*auth.WorkItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ClaimWorkItem not implemented")
+}
+func (UnimplementedAuthingServer) ReleaseWorkItem(context.Context, *ReleaseWorkItemRequest) (*auth.WorkItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReleaseWorkItem not implemented")
+}
+func (UnimplementedAuthingServer) SubmitWorkItem(context.Context, *SubmitWorkItemRequest) (*auth.WorkItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SubmitWorkItem not implemented")
+}
+func (UnimplementedAuthingServer) GetWorkItem(context.Context, *GetWorkItemRequest) (*auth.WorkItem, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetWorkItem not implemented")
+}
+func (UnimplementedAuthingServer) BeginStepUp(context.Context, *BeginStepUpRequest) (*auth.StepUpChallenge, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BeginStepUp not implemented")
+}
+func (UnimplementedAuthingServer) VerifyStepUp(context.Context, *VerifyStepUpRequest) (*auth.StepUpProof, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method VerifyStepUp not implemented")
+}
+func (UnimplementedAuthingServer) PreviewAgentAccess(context.Context, *PreviewAgentAccessRequest) (*auth.AgentDirectory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewAgentAccess not implemented")
+}
+func (UnimplementedAuthingServer) SetAgentAccess(context.Context, *SetAgentAccessRequest) (*auth.AgentDirectory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetAgentAccess not implemented")
+}
+func (UnimplementedAuthingServer) ListMyAgents(context.Context, *ListMyAgentsRequest) (*auth.AgentDirectory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMyAgents not implemented")
+}
+func (UnimplementedAuthingServer) IssueAgent(context.Context, *IssueAgentRequest) (*auth.IssuedAgent, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IssueAgent not implemented")
+}
+func (UnimplementedAuthingServer) RotateAgent(context.Context, *RotateAgentRequest) (*auth.IssuedAgent, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RotateAgent not implemented")
+}
+func (UnimplementedAuthingServer) RevokeAgent(context.Context, *RevokeAgentRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeAgent not implemented")
+}
+func (UnimplementedAuthingServer) RevokeAllCredentials(context.Context, *RevokeAllCredentialsRequest) (*core.Null, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeAllCredentials not implemented")
+}
+func (UnimplementedAuthingServer) ProbeAgent(context.Context, *ProbeAgentRequest) (*auth.AgentProbe, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ProbeAgent not implemented")
+}
+func (UnimplementedAuthingServer) SaveDataPolicy(context.Context, *SaveDataPolicyRequest) (*auth.DataPolicyState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveDataPolicy not implemented")
+}
+func (UnimplementedAuthingServer) GetDataPolicy(context.Context, *GetDataPolicyRequest) (*auth.DataPolicyState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetDataPolicy not implemented")
+}
+func (UnimplementedAuthingServer) PreviewDataPolicy(context.Context, *PreviewDataPolicyRequest) (*auth.DataPreview, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewDataPolicy not implemented")
+}
+func (UnimplementedAuthingServer) PublishDataPolicy(context.Context, *PublishDataPolicyRequest) (*auth.DataPolicyState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PublishDataPolicy not implemented")
+}
+func (UnimplementedAuthingServer) DisableDataPolicy(context.Context, *DisableDataPolicyRequest) (*auth.DataPolicyState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DisableDataPolicy not implemented")
+}
+func (UnimplementedAuthingServer) ResolveKnowledge(context.Context, *ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ResolveKnowledge not implemented")
+}
+func (UnimplementedAuthingServer) ResolveKnowledgeAgent(context.Context, *ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ResolveKnowledgeAgent not implemented")
+}
+func (UnimplementedAuthingServer) DelegateKnowledgeTask(context.Context, *DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DelegateKnowledgeTask not implemented")
+}
+func (UnimplementedAuthingServer) ResolveKnowledgeTask(context.Context, *ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ResolveKnowledgeTask not implemented")
+}
+func (UnimplementedAuthingServer) SendCode(context.Context, *SendCodeRequest) (*auth.AuthenticationStep, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SendCode not implemented")
+}
+func (UnimplementedAuthingServer) BeginSecurityFactor(context.Context, *BeginSecurityFactorRequest) (*auth.AuthenticationStep, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BeginSecurityFactor not implemented")
+}
+func (UnimplementedAuthingServer) IssueRecoveryCodes(context.Context, *IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IssueRecoveryCodes not implemented")
+}
+func (UnimplementedAuthingServer) ApproveRecovery(context.Context, *ApproveRecoveryRequest) (*auth.RecoveryCodes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ApproveRecovery not implemented")
+}
+func (UnimplementedAuthingServer) ManagedDirectory(context.Context, *ManagedDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ManagedDirectory not implemented")
+}
+func (UnimplementedAuthingServer) DirectoryHistory(context.Context, *DirectoryHistoryRequest) (*auth.DirectorySnapshot, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DirectoryHistory not implemented")
+}
+func (UnimplementedAuthingServer) PreviewDirectoryChange(context.Context, *PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PreviewDirectoryChange not implemented")
+}
+func (UnimplementedAuthingServer) ApplyDirectoryChange(context.Context, *ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ApplyDirectoryChange not implemented")
+}
+func (UnimplementedAuthingServer) InspectCatalog(context.Context, *InspectCatalogRequest) (*auth.CatalogImpact, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method InspectCatalog not implemented")
+}
+func (UnimplementedAuthingServer) RevisePolicy(context.Context, *RevisePolicyRequest) (*auth.Policy, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevisePolicy not implemented")
+}
+func (UnimplementedAuthingServer) SimulatePolicy(context.Context, *SimulatePolicyRequest) (*auth.AccessDecision, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SimulatePolicy not implemented")
+}
+func (UnimplementedAuthingServer) QueryAudit(context.Context, *QueryAuditRequest) (*auth.AuditPage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method QueryAudit not implemented")
+}
+func (UnimplementedAuthingServer) ExportAudit(context.Context, *ExportAuditRequest) (*auth.AuditPage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ExportAudit not implemented")
+}
+func (UnimplementedAuthingServer) PurgeAudit(context.Context, *PurgeAuditRequest) (*auth.SecurityResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PurgeAudit not implemented")
+}
+func (UnimplementedAuthingServer) BatchRevokeAgents(context.Context, *BatchRevokeAgentsRequest) (*auth.SecurityResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchRevokeAgents not implemented")
 }
 func (UnimplementedAuthingServer) mustEmbedUnimplementedAuthingServer() {}
 
@@ -267,20 +1632,20 @@ func _Authing_UpdateUser_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Authing_ActiveUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ActiveUserRequest)
+func _Authing_ActivateAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ActivateAccountRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthingServer).ActiveUser(ctx, in)
+		return srv.(AuthingServer).ActivateAccount(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Authing_ActiveUser_FullMethodName,
+		FullMethod: Authing_ActivateAccount_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthingServer).ActiveUser(ctx, req.(*ActiveUserRequest))
+		return srv.(AuthingServer).ActivateAccount(ctx, req.(*ActivateAccountRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -339,38 +1704,38 @@ func _Authing_DeleteUser_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Authing_UpdatePassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdatePasswordRequest)
+func _Authing_ChangePassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangePasswordRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthingServer).UpdatePassword(ctx, in)
+		return srv.(AuthingServer).ChangePassword(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Authing_UpdatePassword_FullMethodName,
+		FullMethod: Authing_ChangePassword_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthingServer).UpdatePassword(ctx, req.(*UpdatePasswordRequest))
+		return srv.(AuthingServer).ChangePassword(ctx, req.(*ChangePasswordRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Authing_Login_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(LoginRequest)
+func _Authing_SignIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignInRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AuthingServer).Login(ctx, in)
+		return srv.(AuthingServer).SignIn(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Authing_Login_FullMethodName,
+		FullMethod: Authing_SignIn_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthingServer).Login(ctx, req.(*LoginRequest))
+		return srv.(AuthingServer).SignIn(ctx, req.(*SignInRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -389,6 +1754,1644 @@ func _Authing_Logout_Handler(srv interface{}, ctx context.Context, dec func(inte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthingServer).Logout(ctx, req.(*LogoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SetUserStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUserStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SetUserStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SetUserStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SetUserStatus(ctx, req.(*SetUserStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RefreshSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RefreshSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RefreshSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RefreshSession(ctx, req.(*RefreshSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetCurrentUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCurrentUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetCurrentUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetCurrentUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetCurrentUser(ctx, req.(*GetCurrentUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CheckAccess_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckAccessRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CheckAccess(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CheckAccess_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CheckAccess(ctx, req.(*CheckAccessRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CreateRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CreateRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CreateRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CreateRole(ctx, req.(*CreateRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_UpdateRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).UpdateRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_UpdateRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).UpdateRole(ctx, req.(*UpdateRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetRole(ctx, req.(*GetRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListRoles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRolesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListRoles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListRoles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListRoles(ctx, req.(*ListRolesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DeleteRole_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteRoleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DeleteRole(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DeleteRole_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DeleteRole(ctx, req.(*DeleteRoleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CreatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CreatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CreatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CreatePolicy(ctx, req.(*CreatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_UpdatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).UpdatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_UpdatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).UpdatePolicy(ctx, req.(*UpdatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetPolicy(ctx, req.(*GetPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListPolicies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPoliciesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListPolicies(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListPolicies_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListPolicies(ctx, req.(*ListPoliciesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DeletePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeletePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DeletePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DeletePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DeletePolicy(ctx, req.(*DeletePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CreateBinding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateBindingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CreateBinding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CreateBinding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CreateBinding(ctx, req.(*CreateBindingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_UpdateBinding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateBindingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).UpdateBinding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_UpdateBinding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).UpdateBinding(ctx, req.(*UpdateBindingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetBinding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBindingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetBinding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetBinding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetBinding(ctx, req.(*GetBindingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListBindings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListBindingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListBindings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListBindings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListBindings(ctx, req.(*ListBindingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DeleteBinding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteBindingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DeleteBinding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DeleteBinding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DeleteBinding(ctx, req.(*DeleteBindingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CreateResource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateResourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CreateResource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CreateResource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CreateResource(ctx, req.(*CreateResourceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_UpdateResource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateResourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).UpdateResource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_UpdateResource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).UpdateResource(ctx, req.(*UpdateResourceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetResource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetResourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetResource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetResource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetResource(ctx, req.(*GetResourceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListResources_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListResourcesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListResources(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListResources_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListResources(ctx, req.(*ListResourcesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DeleteResource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteResourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DeleteResource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DeleteResource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DeleteResource(ctx, req.(*DeleteResourceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CreateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CreateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CreateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CreateGroup(ctx, req.(*CreateGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).UpdateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_UpdateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).UpdateGroup(ctx, req.(*UpdateGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetGroup(ctx, req.(*GetGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGroupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListGroups(ctx, req.(*ListGroupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DeleteGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DeleteGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DeleteGroup(ctx, req.(*DeleteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveIdentityDomain_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveIdentityDomainRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveIdentityDomain(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveIdentityDomain_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveIdentityDomain(ctx, req.(*SaveIdentityDomainRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveOrgUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveOrgUnitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveOrgUnit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveOrgUnit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveOrgUnit(ctx, req.(*SaveOrgUnitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveEmployee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveEmployeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveEmployee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveEmployee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveEmployee(ctx, req.(*SaveEmployeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SavePosition_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SavePositionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SavePosition(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SavePosition_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SavePosition(ctx, req.(*SavePositionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveAssignment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveAssignmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveAssignment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveAssignment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveAssignment(ctx, req.(*SaveAssignmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveApplication(ctx, req.(*SaveApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveAdmission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveAdmissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveAdmission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveAdmission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveAdmission(ctx, req.(*SaveAdmissionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveDelegation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveDelegationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveDelegation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveDelegation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveDelegation(ctx, req.(*SaveDelegationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveAttributeDefinition_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveAttributeDefinitionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveAttributeDefinition(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveAttributeDefinition_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveAttributeDefinition(ctx, req.(*SaveAttributeDefinitionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetDirectory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDirectoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetDirectory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetDirectory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetDirectory(ctx, req.(*GetDirectoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetMyDirectory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMyDirectoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetMyDirectory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetMyDirectory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetMyDirectory(ctx, req.(*GetMyDirectoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PreviewScope_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewScopeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PreviewScope(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PreviewScope_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PreviewScope(ctx, req.(*PreviewScopeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_LeaveCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LeaveCompanyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).LeaveCompany(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_LeaveCompany_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).LeaveCompany(ctx, req.(*LeaveCompanyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PreviewUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PreviewUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PreviewUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PreviewUsers(ctx, req.(*PreviewUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ImportUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ImportUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ImportUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ImportUsers(ctx, req.(*ImportUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_EnterApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnterApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).EnterApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_EnterApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).EnterApplication(ctx, req.(*EnterApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_BeginAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BeginAuthenticationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).BeginAuthentication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_BeginAuthentication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).BeginAuthentication(ctx, req.(*BeginAuthenticationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_VerifyAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyAuthenticationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).VerifyAuthentication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_VerifyAuthentication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).VerifyAuthentication(ctx, req.(*VerifyAuthenticationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CompleteAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompleteAuthenticationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CompleteAuthentication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CompleteAuthentication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CompleteAuthentication(ctx, req.(*CompleteAuthenticationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_CancelAuthentication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelAuthenticationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).CancelAuthentication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_CancelAuthentication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).CancelAuthentication(ctx, req.(*CancelAuthenticationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetMySessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMySessionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetMySessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetMySessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetMySessions(ctx, req.(*GetMySessionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RevokeSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RevokeSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RevokeSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RevokeSession(ctx, req.(*RevokeSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SwitchCompany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SwitchCompanyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SwitchCompany(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SwitchCompany_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SwitchCompany(ctx, req.(*SwitchCompanyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_OpenWorkItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OpenWorkItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).OpenWorkItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_OpenWorkItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).OpenWorkItem(ctx, req.(*OpenWorkItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ClaimWorkItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClaimWorkItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ClaimWorkItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ClaimWorkItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ClaimWorkItem(ctx, req.(*ClaimWorkItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ReleaseWorkItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReleaseWorkItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ReleaseWorkItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ReleaseWorkItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ReleaseWorkItem(ctx, req.(*ReleaseWorkItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SubmitWorkItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitWorkItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SubmitWorkItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SubmitWorkItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SubmitWorkItem(ctx, req.(*SubmitWorkItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetWorkItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWorkItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetWorkItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetWorkItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetWorkItem(ctx, req.(*GetWorkItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_BeginStepUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BeginStepUpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).BeginStepUp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_BeginStepUp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).BeginStepUp(ctx, req.(*BeginStepUpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_VerifyStepUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VerifyStepUpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).VerifyStepUp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_VerifyStepUp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).VerifyStepUp(ctx, req.(*VerifyStepUpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PreviewAgentAccess_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewAgentAccessRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PreviewAgentAccess(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PreviewAgentAccess_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PreviewAgentAccess(ctx, req.(*PreviewAgentAccessRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SetAgentAccess_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAgentAccessRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SetAgentAccess(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SetAgentAccess_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SetAgentAccess(ctx, req.(*SetAgentAccessRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ListMyAgents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMyAgentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ListMyAgents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ListMyAgents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ListMyAgents(ctx, req.(*ListMyAgentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_IssueAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).IssueAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_IssueAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).IssueAgent(ctx, req.(*IssueAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RotateAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RotateAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RotateAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RotateAgent(ctx, req.(*RotateAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RevokeAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RevokeAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RevokeAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RevokeAgent(ctx, req.(*RevokeAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RevokeAllCredentials_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeAllCredentialsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RevokeAllCredentials(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RevokeAllCredentials_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RevokeAllCredentials(ctx, req.(*RevokeAllCredentialsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ProbeAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ProbeAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ProbeAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ProbeAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ProbeAgent(ctx, req.(*ProbeAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SaveDataPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveDataPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SaveDataPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SaveDataPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SaveDataPolicy(ctx, req.(*SaveDataPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_GetDataPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDataPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).GetDataPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_GetDataPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).GetDataPolicy(ctx, req.(*GetDataPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PreviewDataPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewDataPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PreviewDataPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PreviewDataPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PreviewDataPolicy(ctx, req.(*PreviewDataPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PublishDataPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PublishDataPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PublishDataPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PublishDataPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PublishDataPolicy(ctx, req.(*PublishDataPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DisableDataPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableDataPolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DisableDataPolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DisableDataPolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DisableDataPolicy(ctx, req.(*DisableDataPolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ResolveKnowledge_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveKnowledgeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ResolveKnowledge(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ResolveKnowledge_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ResolveKnowledge(ctx, req.(*ResolveKnowledgeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ResolveKnowledgeAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveKnowledgeAgentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ResolveKnowledgeAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ResolveKnowledgeAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ResolveKnowledgeAgent(ctx, req.(*ResolveKnowledgeAgentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DelegateKnowledgeTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DelegateKnowledgeTaskRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DelegateKnowledgeTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DelegateKnowledgeTask_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DelegateKnowledgeTask(ctx, req.(*DelegateKnowledgeTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ResolveKnowledgeTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveKnowledgeTaskRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ResolveKnowledgeTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ResolveKnowledgeTask_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ResolveKnowledgeTask(ctx, req.(*ResolveKnowledgeTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SendCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendCodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SendCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SendCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SendCode(ctx, req.(*SendCodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_BeginSecurityFactor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BeginSecurityFactorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).BeginSecurityFactor(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_BeginSecurityFactor_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).BeginSecurityFactor(ctx, req.(*BeginSecurityFactorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_IssueRecoveryCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueRecoveryCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).IssueRecoveryCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_IssueRecoveryCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).IssueRecoveryCodes(ctx, req.(*IssueRecoveryCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ApproveRecovery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApproveRecoveryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ApproveRecovery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ApproveRecovery_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ApproveRecovery(ctx, req.(*ApproveRecoveryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ManagedDirectory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ManagedDirectoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ManagedDirectory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ManagedDirectory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ManagedDirectory(ctx, req.(*ManagedDirectoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_DirectoryHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DirectoryHistoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).DirectoryHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_DirectoryHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).DirectoryHistory(ctx, req.(*DirectoryHistoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PreviewDirectoryChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewDirectoryChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PreviewDirectoryChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PreviewDirectoryChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PreviewDirectoryChange(ctx, req.(*PreviewDirectoryChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ApplyDirectoryChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApplyDirectoryChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ApplyDirectoryChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ApplyDirectoryChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ApplyDirectoryChange(ctx, req.(*ApplyDirectoryChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_InspectCatalog_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InspectCatalogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).InspectCatalog(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_InspectCatalog_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).InspectCatalog(ctx, req.(*InspectCatalogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_RevisePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevisePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).RevisePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_RevisePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).RevisePolicy(ctx, req.(*RevisePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_SimulatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SimulatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).SimulatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_SimulatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).SimulatePolicy(ctx, req.(*SimulatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_QueryAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryAuditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).QueryAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_QueryAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).QueryAudit(ctx, req.(*QueryAuditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_ExportAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportAuditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).ExportAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_ExportAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).ExportAudit(ctx, req.(*ExportAuditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_PurgeAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PurgeAuditRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).PurgeAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_PurgeAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).PurgeAudit(ctx, req.(*PurgeAuditRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Authing_BatchRevokeAgents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchRevokeAgentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthingServer).BatchRevokeAgents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Authing_BatchRevokeAgents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthingServer).BatchRevokeAgents(ctx, req.(*BatchRevokeAgentsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -413,8 +3416,8 @@ var Authing_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Authing_UpdateUser_Handler,
 		},
 		{
-			MethodName: "active_user",
-			Handler:    _Authing_ActiveUser_Handler,
+			MethodName: "activate_account",
+			Handler:    _Authing_ActivateAccount_Handler,
 		},
 		{
 			MethodName: "get_user",
@@ -429,16 +3432,380 @@ var Authing_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Authing_DeleteUser_Handler,
 		},
 		{
-			MethodName: "update_password",
-			Handler:    _Authing_UpdatePassword_Handler,
+			MethodName: "change_password",
+			Handler:    _Authing_ChangePassword_Handler,
 		},
 		{
-			MethodName: "login",
-			Handler:    _Authing_Login_Handler,
+			MethodName: "sign_in",
+			Handler:    _Authing_SignIn_Handler,
 		},
 		{
 			MethodName: "logout",
 			Handler:    _Authing_Logout_Handler,
+		},
+		{
+			MethodName: "set_user_status",
+			Handler:    _Authing_SetUserStatus_Handler,
+		},
+		{
+			MethodName: "refresh_session",
+			Handler:    _Authing_RefreshSession_Handler,
+		},
+		{
+			MethodName: "get_current_user",
+			Handler:    _Authing_GetCurrentUser_Handler,
+		},
+		{
+			MethodName: "check_access",
+			Handler:    _Authing_CheckAccess_Handler,
+		},
+		{
+			MethodName: "create_role",
+			Handler:    _Authing_CreateRole_Handler,
+		},
+		{
+			MethodName: "update_role",
+			Handler:    _Authing_UpdateRole_Handler,
+		},
+		{
+			MethodName: "get_role",
+			Handler:    _Authing_GetRole_Handler,
+		},
+		{
+			MethodName: "list_roles",
+			Handler:    _Authing_ListRoles_Handler,
+		},
+		{
+			MethodName: "delete_role",
+			Handler:    _Authing_DeleteRole_Handler,
+		},
+		{
+			MethodName: "create_policy",
+			Handler:    _Authing_CreatePolicy_Handler,
+		},
+		{
+			MethodName: "update_policy",
+			Handler:    _Authing_UpdatePolicy_Handler,
+		},
+		{
+			MethodName: "get_policy",
+			Handler:    _Authing_GetPolicy_Handler,
+		},
+		{
+			MethodName: "list_policies",
+			Handler:    _Authing_ListPolicies_Handler,
+		},
+		{
+			MethodName: "delete_policy",
+			Handler:    _Authing_DeletePolicy_Handler,
+		},
+		{
+			MethodName: "create_binding",
+			Handler:    _Authing_CreateBinding_Handler,
+		},
+		{
+			MethodName: "update_binding",
+			Handler:    _Authing_UpdateBinding_Handler,
+		},
+		{
+			MethodName: "get_binding",
+			Handler:    _Authing_GetBinding_Handler,
+		},
+		{
+			MethodName: "list_bindings",
+			Handler:    _Authing_ListBindings_Handler,
+		},
+		{
+			MethodName: "delete_binding",
+			Handler:    _Authing_DeleteBinding_Handler,
+		},
+		{
+			MethodName: "create_resource",
+			Handler:    _Authing_CreateResource_Handler,
+		},
+		{
+			MethodName: "update_resource",
+			Handler:    _Authing_UpdateResource_Handler,
+		},
+		{
+			MethodName: "get_resource",
+			Handler:    _Authing_GetResource_Handler,
+		},
+		{
+			MethodName: "list_resources",
+			Handler:    _Authing_ListResources_Handler,
+		},
+		{
+			MethodName: "delete_resource",
+			Handler:    _Authing_DeleteResource_Handler,
+		},
+		{
+			MethodName: "create_group",
+			Handler:    _Authing_CreateGroup_Handler,
+		},
+		{
+			MethodName: "update_group",
+			Handler:    _Authing_UpdateGroup_Handler,
+		},
+		{
+			MethodName: "get_group",
+			Handler:    _Authing_GetGroup_Handler,
+		},
+		{
+			MethodName: "list_groups",
+			Handler:    _Authing_ListGroups_Handler,
+		},
+		{
+			MethodName: "delete_group",
+			Handler:    _Authing_DeleteGroup_Handler,
+		},
+		{
+			MethodName: "save_identity_domain",
+			Handler:    _Authing_SaveIdentityDomain_Handler,
+		},
+		{
+			MethodName: "save_org_unit",
+			Handler:    _Authing_SaveOrgUnit_Handler,
+		},
+		{
+			MethodName: "save_employee",
+			Handler:    _Authing_SaveEmployee_Handler,
+		},
+		{
+			MethodName: "save_position",
+			Handler:    _Authing_SavePosition_Handler,
+		},
+		{
+			MethodName: "save_assignment",
+			Handler:    _Authing_SaveAssignment_Handler,
+		},
+		{
+			MethodName: "save_application",
+			Handler:    _Authing_SaveApplication_Handler,
+		},
+		{
+			MethodName: "save_admission",
+			Handler:    _Authing_SaveAdmission_Handler,
+		},
+		{
+			MethodName: "save_delegation",
+			Handler:    _Authing_SaveDelegation_Handler,
+		},
+		{
+			MethodName: "save_attribute_definition",
+			Handler:    _Authing_SaveAttributeDefinition_Handler,
+		},
+		{
+			MethodName: "get_directory",
+			Handler:    _Authing_GetDirectory_Handler,
+		},
+		{
+			MethodName: "get_my_directory",
+			Handler:    _Authing_GetMyDirectory_Handler,
+		},
+		{
+			MethodName: "preview_scope",
+			Handler:    _Authing_PreviewScope_Handler,
+		},
+		{
+			MethodName: "leave_company",
+			Handler:    _Authing_LeaveCompany_Handler,
+		},
+		{
+			MethodName: "preview_users",
+			Handler:    _Authing_PreviewUsers_Handler,
+		},
+		{
+			MethodName: "import_users",
+			Handler:    _Authing_ImportUsers_Handler,
+		},
+		{
+			MethodName: "enter_application",
+			Handler:    _Authing_EnterApplication_Handler,
+		},
+		{
+			MethodName: "begin_authentication",
+			Handler:    _Authing_BeginAuthentication_Handler,
+		},
+		{
+			MethodName: "verify_authentication",
+			Handler:    _Authing_VerifyAuthentication_Handler,
+		},
+		{
+			MethodName: "complete_authentication",
+			Handler:    _Authing_CompleteAuthentication_Handler,
+		},
+		{
+			MethodName: "cancel_authentication",
+			Handler:    _Authing_CancelAuthentication_Handler,
+		},
+		{
+			MethodName: "get_my_sessions",
+			Handler:    _Authing_GetMySessions_Handler,
+		},
+		{
+			MethodName: "revoke_session",
+			Handler:    _Authing_RevokeSession_Handler,
+		},
+		{
+			MethodName: "switch_company",
+			Handler:    _Authing_SwitchCompany_Handler,
+		},
+		{
+			MethodName: "open_work_item",
+			Handler:    _Authing_OpenWorkItem_Handler,
+		},
+		{
+			MethodName: "claim_work_item",
+			Handler:    _Authing_ClaimWorkItem_Handler,
+		},
+		{
+			MethodName: "release_work_item",
+			Handler:    _Authing_ReleaseWorkItem_Handler,
+		},
+		{
+			MethodName: "submit_work_item",
+			Handler:    _Authing_SubmitWorkItem_Handler,
+		},
+		{
+			MethodName: "get_work_item",
+			Handler:    _Authing_GetWorkItem_Handler,
+		},
+		{
+			MethodName: "begin_step_up",
+			Handler:    _Authing_BeginStepUp_Handler,
+		},
+		{
+			MethodName: "verify_step_up",
+			Handler:    _Authing_VerifyStepUp_Handler,
+		},
+		{
+			MethodName: "preview_agent_access",
+			Handler:    _Authing_PreviewAgentAccess_Handler,
+		},
+		{
+			MethodName: "set_agent_access",
+			Handler:    _Authing_SetAgentAccess_Handler,
+		},
+		{
+			MethodName: "list_my_agents",
+			Handler:    _Authing_ListMyAgents_Handler,
+		},
+		{
+			MethodName: "issue_agent",
+			Handler:    _Authing_IssueAgent_Handler,
+		},
+		{
+			MethodName: "rotate_agent",
+			Handler:    _Authing_RotateAgent_Handler,
+		},
+		{
+			MethodName: "revoke_agent",
+			Handler:    _Authing_RevokeAgent_Handler,
+		},
+		{
+			MethodName: "revoke_all_credentials",
+			Handler:    _Authing_RevokeAllCredentials_Handler,
+		},
+		{
+			MethodName: "probe_agent",
+			Handler:    _Authing_ProbeAgent_Handler,
+		},
+		{
+			MethodName: "save_data_policy",
+			Handler:    _Authing_SaveDataPolicy_Handler,
+		},
+		{
+			MethodName: "get_data_policy",
+			Handler:    _Authing_GetDataPolicy_Handler,
+		},
+		{
+			MethodName: "preview_data_policy",
+			Handler:    _Authing_PreviewDataPolicy_Handler,
+		},
+		{
+			MethodName: "publish_data_policy",
+			Handler:    _Authing_PublishDataPolicy_Handler,
+		},
+		{
+			MethodName: "disable_data_policy",
+			Handler:    _Authing_DisableDataPolicy_Handler,
+		},
+		{
+			MethodName: "resolve_knowledge",
+			Handler:    _Authing_ResolveKnowledge_Handler,
+		},
+		{
+			MethodName: "resolve_knowledge_agent",
+			Handler:    _Authing_ResolveKnowledgeAgent_Handler,
+		},
+		{
+			MethodName: "delegate_knowledge_task",
+			Handler:    _Authing_DelegateKnowledgeTask_Handler,
+		},
+		{
+			MethodName: "resolve_knowledge_task",
+			Handler:    _Authing_ResolveKnowledgeTask_Handler,
+		},
+		{
+			MethodName: "send_code",
+			Handler:    _Authing_SendCode_Handler,
+		},
+		{
+			MethodName: "begin_security_factor",
+			Handler:    _Authing_BeginSecurityFactor_Handler,
+		},
+		{
+			MethodName: "issue_recovery_codes",
+			Handler:    _Authing_IssueRecoveryCodes_Handler,
+		},
+		{
+			MethodName: "approve_recovery",
+			Handler:    _Authing_ApproveRecovery_Handler,
+		},
+		{
+			MethodName: "managed_directory",
+			Handler:    _Authing_ManagedDirectory_Handler,
+		},
+		{
+			MethodName: "directory_history",
+			Handler:    _Authing_DirectoryHistory_Handler,
+		},
+		{
+			MethodName: "preview_directory_change",
+			Handler:    _Authing_PreviewDirectoryChange_Handler,
+		},
+		{
+			MethodName: "apply_directory_change",
+			Handler:    _Authing_ApplyDirectoryChange_Handler,
+		},
+		{
+			MethodName: "inspect_catalog",
+			Handler:    _Authing_InspectCatalog_Handler,
+		},
+		{
+			MethodName: "revise_policy",
+			Handler:    _Authing_RevisePolicy_Handler,
+		},
+		{
+			MethodName: "simulate_policy",
+			Handler:    _Authing_SimulatePolicy_Handler,
+		},
+		{
+			MethodName: "query_audit",
+			Handler:    _Authing_QueryAudit_Handler,
+		},
+		{
+			MethodName: "export_audit",
+			Handler:    _Authing_ExportAudit_Handler,
+		},
+		{
+			MethodName: "purge_audit",
+			Handler:    _Authing_PurgeAudit_Handler,
+		},
+		{
+			MethodName: "batch_revoke_agents",
+			Handler:    _Authing_BatchRevokeAgents_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

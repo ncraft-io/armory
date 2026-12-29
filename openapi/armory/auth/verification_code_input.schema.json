@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.VerificationCodeInput",
+    "description": "为指定流程发送或重发验证码，送达地址由服务端确定。",
+    "type": "object",
+    "properties": {
+        "channel": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "destination": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "flowId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

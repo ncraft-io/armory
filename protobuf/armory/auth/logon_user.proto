@@ -16,10 +16,28 @@ message LogonUser {
     User user = 1;
     string token = 2;
     TOTP totp = 5;
+    SessionInfo session = 6;
+    string device_token = 7;
     mojo.core.Timestamp login_time = 1000;
 }
 
 message TOTP {
     string secret = 5;
     string qr_code = 6;
+}
+
+message SessionInfo {
+    string session_id = 1;
+    string device = 2;
+    bool current = 3;
+    mojo.core.Timestamp create_time = 4;
+    mojo.core.Timestamp last_use_time = 5;
+    mojo.core.Timestamp expire_time = 6;
+    mojo.core.Timestamp authentication_time = 7;
+    string strength = 8;
+    string policy_version = 9;
+    string company_id = 10;
+    string employee_id = 11;
+    string application = 12;
+    string environment = 13;
 }

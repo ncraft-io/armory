@@ -1,4 +1,94 @@
 {
     "title": "armory.auth.Binding",
-    "type": "object"
+    "description": "在指定域和资源范围内将主体绑定到角色。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "assignmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "createTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "delegationId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "endTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "includeDescendants": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "description": "可选的提权操作证明，输入专用",
+            "type": "string"
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "resource": {
+            "title": "mojo.core.String",
+            "description": "精确资源 ID 或 *；仍受策略和域限制",
+            "type": "string"
+        },
+        "roleCeiling": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "roleId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "source": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "startTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "subjectId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "subjectType": {
+            "title": "mojo.core.String",
+            "description": "user 或 group",
+            "type": "string"
+        },
+        "updateTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
 }

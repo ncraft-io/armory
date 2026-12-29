@@ -1,0 +1,33 @@
+{
+    "title": "armory.auth.CatalogImpact",
+    "description": "修改策略前核对引用和历史。",
+    "type": "object",
+    "properties": {
+        "changedFields": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "draft": {
+            "$ref": "#/components/schemas/armory.auth.Policy"
+        },
+        "references": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "revisions": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.Policy"
+            }
+        }
+    }
+}

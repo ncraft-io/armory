@@ -1,0 +1,59 @@
+{
+    "title": "armory.auth.WorkItem",
+    "description": "员工工作台的独立工作项，提交后保存原始署名。",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "conclusion": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "signature": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "state": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "submitTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "title": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "userId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

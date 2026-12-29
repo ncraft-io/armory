@@ -1,0 +1,24 @@
+{
+    "title": "armory.auth.WorkItemInput",
+    "description": "发放、领取、交回和提交时核对工作项版本。",
+    "type": "object",
+    "properties": {
+        "conclusion": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "itemId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "title": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

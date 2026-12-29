@@ -1,0 +1,50 @@
+{
+    "title": "armory.auth.Resource",
+    "description": "可授权资源目录；ID 必须与业务服务映射的规范资源标识一致。",
+    "type": "object",
+    "properties": {
+        "actions": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "createTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "description": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "description": "system、database、table、query、page、form",
+            "type": "string"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "updateTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
+}

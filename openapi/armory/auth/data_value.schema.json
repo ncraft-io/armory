@@ -1,0 +1,23 @@
+{
+    "title": "armory.auth.DataValue",
+    "description": "带有明确类型和基数的常量。集合使用规范值字符串数组。",
+    "type": "object",
+    "properties": {
+        "many": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "valueType": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "values": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        }
+    }
+}

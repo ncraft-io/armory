@@ -1,0 +1,43 @@
+{
+    "title": "armory.auth.DataQuery",
+    "description": "只允许可重建的单表投影和可选的等值参数。关联须核验双方的行和字段。",
+    "type": "object",
+    "properties": {
+        "definitionDigest": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "fields": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "parameter": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "relatedFields": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "relatedTable": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "relationKey": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

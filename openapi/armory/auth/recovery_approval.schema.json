@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.RecoveryApproval",
+    "description": "经授权的人工核验，关联核验工单。",
+    "type": "object",
+    "properties": {
+        "caseId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "proof": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "userId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

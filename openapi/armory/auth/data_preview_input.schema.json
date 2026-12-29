@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.DataPreviewInput",
+    "description": "试算指定员工当前角色和任职对草稿的可见范围。",
+    "type": "object",
+    "properties": {
+        "delegated": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "policyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "revision": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "row": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "$ref": "#/components/schemas/armory.auth.DataSample"
+            }
+        }
+    }
+}

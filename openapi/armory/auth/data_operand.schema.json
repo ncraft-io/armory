@@ -1,0 +1,14 @@
+{
+    "title": "armory.auth.DataOperand",
+    "description": "属性键与规范常量必须二选一。",
+    "type": "object",
+    "properties": {
+        "constant": {
+            "$ref": "#/components/schemas/armory.auth.DataValue"
+        },
+        "key": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

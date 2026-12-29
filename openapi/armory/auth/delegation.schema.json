@@ -1,0 +1,61 @@
+{
+    "title": "armory.auth.Delegation",
+    "description": "指定员工的组织维护或应用授权上限",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "departmentId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "endTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "includeDescendants": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "kind": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "roleIds": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "startTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        }
+    }
+}

@@ -4,11 +4,28 @@ syntax = "proto3";
 
 package armory.auth.v1;
 
+import "armory/auth/access_decision.proto";
+import "armory/auth/agent.proto";
+import "armory/auth/audit.proto";
+import "armory/auth/authentication.proto";
+import "armory/auth/binding.proto";
+import "armory/auth/channels.proto";
+import "armory/auth/credentials.proto";
+import "armory/auth/data_policy.proto";
+import "armory/auth/directory.proto";
+import "armory/auth/governance.proto";
+import "armory/auth/group.proto";
+import "armory/auth/knowledge.proto";
 import "armory/auth/logon_user.proto";
+import "armory/auth/policy.proto";
+import "armory/auth/resource.proto";
+import "armory/auth/role.proto";
 import "armory/auth/user.proto";
+import "armory/auth/work_item.proto";
 import "mojo/core/field_mask.proto";
 import "mojo/core/null.proto";
 import "mojo/core/ordering.proto";
+import "mojo/mojo.proto";
 
 option go_package = "github.com/ncraft-io/armory/go/pkg/armory/auth/v1;auth";
 option java_multiple_files = true;
@@ -35,11 +52,8 @@ message UpdateUserRequest {
     armory.auth.User user = 3;
 }
 
-message ActiveUserRequest {
-    string domain = 1;
-    string id = 2;
-    string reset_password = 3;
-    string passcode = 4;
+message ActivateAccountRequest {
+    armory.auth.ActivateAccountInput input = 1;
 }
 
 message GetUserRequest {
@@ -67,35 +81,549 @@ message DeleteUserRequest {
     string id = 1;
 }
 
-message UpdatePasswordRequest {
-    string domain = 1;
-    string id = 2;
-    string old_password = 3;
-    string new_password = 4;
+message ChangePasswordRequest {
+    armory.auth.ChangePasswordInput input = 1;
 }
 
-message LoginRequest {
-    string user = 1;
-    string captcha = 4;
-    string password = 5;
-    string otp = 6;
-    string type = 7;
-    string domain = 8;
+message SignInRequest {
+    armory.auth.SignInInput input = 1;
 }
 
 message LogoutRequest {
     string user = 1;
 }
 
+message SetUserStatusRequest {
+    string id = 1;
+    bool disabled = 2;
+    bool locked = 3;
+}
+
+message RefreshSessionRequest {
+}
+
+message GetCurrentUserRequest {
+}
+
+message CheckAccessRequest {
+    string resource = 1;
+    string action = 2;
+}
+
+message CreateRoleRequest {
+    armory.auth.Role role = 1;
+}
+
+message UpdateRoleRequest {
+    string id = 1;
+    armory.auth.Role role = 2;
+}
+
+message GetRoleRequest {
+    string id = 1;
+}
+
+message ListRolesRequest {
+    string domain = 1;
+    int32 page_size = 2000;
+    string page_token = 2001;
+    int32 skip = 2002;
+    string filter = 2011;
+    mojo.core.Ordering order = 2012;
+    mojo.core.FieldMask field_mask = 2013;
+    bool unique = 2014;
+}
+
+message ListRolesResponse {
+    repeated armory.auth.Role roles = 1;
+    int32 total_count = 2000;
+    string next_page_token = 2001;
+}
+
+message DeleteRoleRequest {
+    string id = 1;
+}
+
+message CreatePolicyRequest {
+    armory.auth.Policy policy = 1;
+}
+
+message UpdatePolicyRequest {
+    string id = 1;
+    armory.auth.Policy policy = 2;
+}
+
+message GetPolicyRequest {
+    string id = 1;
+}
+
+message ListPoliciesRequest {
+    string domain = 1;
+    int32 page_size = 2000;
+    string page_token = 2001;
+    int32 skip = 2002;
+    string filter = 2011;
+    mojo.core.Ordering order = 2012;
+    mojo.core.FieldMask field_mask = 2013;
+    bool unique = 2014;
+}
+
+message ListPoliciesResponse {
+    repeated armory.auth.Policy policies = 1;
+    int32 total_count = 2000;
+    string next_page_token = 2001;
+}
+
+message DeletePolicyRequest {
+    string id = 1;
+}
+
+message CreateBindingRequest {
+    armory.auth.Binding binding = 1;
+}
+
+message UpdateBindingRequest {
+    string id = 1;
+    armory.auth.Binding binding = 2;
+}
+
+message GetBindingRequest {
+    string id = 1;
+}
+
+message ListBindingsRequest {
+    string domain = 1;
+    int32 page_size = 2000;
+    string page_token = 2001;
+    int32 skip = 2002;
+    string filter = 2011;
+    mojo.core.Ordering order = 2012;
+    mojo.core.FieldMask field_mask = 2013;
+    bool unique = 2014;
+}
+
+message ListBindingsResponse {
+    repeated armory.auth.Binding bindings = 1;
+    int32 total_count = 2000;
+    string next_page_token = 2001;
+}
+
+message DeleteBindingRequest {
+    string id = 1;
+}
+
+message CreateResourceRequest {
+    armory.auth.Resource resource = 1;
+}
+
+message UpdateResourceRequest {
+    string id = 1;
+    armory.auth.Resource resource = 2;
+}
+
+message GetResourceRequest {
+    string id = 1;
+}
+
+message ListResourcesRequest {
+    string domain = 1;
+    int32 page_size = 2000;
+    string page_token = 2001;
+    int32 skip = 2002;
+    string filter = 2011;
+    mojo.core.Ordering order = 2012;
+    mojo.core.FieldMask field_mask = 2013;
+    bool unique = 2014;
+}
+
+message ListResourcesResponse {
+    repeated armory.auth.Resource resources = 1;
+    int32 total_count = 2000;
+    string next_page_token = 2001;
+}
+
+message DeleteResourceRequest {
+    string id = 1;
+}
+
+message CreateGroupRequest {
+    armory.auth.Group group = 1;
+}
+
+message UpdateGroupRequest {
+    string id = 1;
+    armory.auth.Group group = 2;
+}
+
+message GetGroupRequest {
+    string id = 1;
+}
+
+message ListGroupsRequest {
+    string domain = 1;
+    int32 page_size = 2000;
+    string page_token = 2001;
+    int32 skip = 2002;
+    string filter = 2011;
+    mojo.core.Ordering order = 2012;
+    mojo.core.FieldMask field_mask = 2013;
+    bool unique = 2014;
+}
+
+message ListGroupsResponse {
+    repeated armory.auth.Group groups = 1;
+    int32 total_count = 2000;
+    string next_page_token = 2001;
+}
+
+message DeleteGroupRequest {
+    string id = 1;
+}
+
+message SaveIdentityDomainRequest {
+    armory.auth.IdentityDomain input = 1;
+}
+
+message SaveOrgUnitRequest {
+    armory.auth.OrgUnit input = 1;
+}
+
+message SaveEmployeeRequest {
+    armory.auth.Employee input = 1;
+}
+
+message SavePositionRequest {
+    armory.auth.Position input = 1;
+}
+
+message SaveAssignmentRequest {
+    armory.auth.Assignment input = 1;
+}
+
+message SaveApplicationRequest {
+    armory.auth.Application input = 1;
+}
+
+message SaveAdmissionRequest {
+    armory.auth.Admission input = 1;
+}
+
+message SaveDelegationRequest {
+    armory.auth.Delegation input = 1;
+}
+
+message SaveAttributeDefinitionRequest {
+    armory.auth.AttributeDefinition input = 1;
+}
+
+message GetDirectoryRequest {
+    string domain = 1;
+}
+
+message GetMyDirectoryRequest {
+}
+
+message PreviewScopeRequest {
+    armory.auth.DirectoryScope input = 1;
+}
+
+message LeaveCompanyRequest {
+    armory.auth.CompanyExit input = 1;
+}
+
+message PreviewUsersRequest {
+    armory.auth.ImportBatch input = 1;
+}
+
+message ImportUsersRequest {
+    armory.auth.ImportBatch input = 1;
+}
+
+message EnterApplicationRequest {
+    armory.auth.ApplicationEntry input = 1;
+}
+
+message BeginAuthenticationRequest {
+    armory.auth.BeginAuthenticationInput input = 1;
+}
+
+message VerifyAuthenticationRequest {
+    armory.auth.VerifyAuthenticationInput input = 1;
+}
+
+message CompleteAuthenticationRequest {
+    armory.auth.CompleteAuthenticationInput input = 1;
+}
+
+message CancelAuthenticationRequest {
+    armory.auth.CancelAuthenticationInput input = 1;
+}
+
+message GetMySessionsRequest {
+}
+
+message RevokeSessionRequest {
+    armory.auth.RevokeSessionInput input = 1;
+}
+
+message SwitchCompanyRequest {
+    armory.auth.ApplicationEntry input = 1;
+}
+
+message OpenWorkItemRequest {
+    armory.auth.WorkItemInput input = 1;
+}
+
+message ClaimWorkItemRequest {
+    armory.auth.WorkItemInput input = 1;
+}
+
+message ReleaseWorkItemRequest {
+    armory.auth.WorkItemInput input = 1;
+}
+
+message SubmitWorkItemRequest {
+    armory.auth.WorkItemInput input = 1;
+}
+
+message GetWorkItemRequest {
+    armory.auth.WorkItemInput input = 1;
+}
+
+message BeginStepUpRequest {
+    armory.auth.StepUpTarget input = 1;
+}
+
+message VerifyStepUpRequest {
+    armory.auth.StepUpInput input = 1;
+}
+
+message PreviewAgentAccessRequest {
+    armory.auth.AgentAccessInput input = 1;
+}
+
+message SetAgentAccessRequest {
+    armory.auth.AgentAccessInput input = 1;
+}
+
+message ListMyAgentsRequest {
+}
+
+message IssueAgentRequest {
+    armory.auth.IssueAgentInput input = 1;
+}
+
+message RotateAgentRequest {
+    armory.auth.IssueAgentInput input = 1;
+}
+
+message RevokeAgentRequest {
+    armory.auth.RevokeAgentInput input = 1;
+}
+
+message RevokeAllCredentialsRequest {
+}
+
+message ProbeAgentRequest {
+    armory.auth.ProbeAgentInput input = 1;
+}
+
+message SaveDataPolicyRequest {
+    armory.auth.DataPolicyDraft input = 1;
+}
+
+message GetDataPolicyRequest {
+    armory.auth.DataPolicyTarget input = 1;
+}
+
+message PreviewDataPolicyRequest {
+    armory.auth.DataPreviewInput input = 1;
+}
+
+message PublishDataPolicyRequest {
+    armory.auth.DataPolicyTarget input = 1;
+}
+
+message DisableDataPolicyRequest {
+    armory.auth.DataPolicyTarget input = 1;
+}
+
+message ResolveKnowledgeRequest {
+    armory.auth.KnowledgeRequest input = 1;
+}
+
+message ResolveKnowledgeAgentRequest {
+    armory.auth.KnowledgeRequest input = 1;
+}
+
+message DelegateKnowledgeTaskRequest {
+    armory.auth.KnowledgeRequest input = 1;
+}
+
+message ResolveKnowledgeTaskRequest {
+    armory.auth.KnowledgeRequest input = 1;
+}
+
+message SendCodeRequest {
+    armory.auth.VerificationCodeInput input = 1;
+}
+
+message BeginSecurityFactorRequest {
+    armory.auth.SecurityFactorInput input = 1;
+}
+
+message IssueRecoveryCodesRequest {
+    armory.auth.RecoveryCodesInput input = 1;
+}
+
+message ApproveRecoveryRequest {
+    armory.auth.RecoveryApproval input = 1;
+}
+
+message ManagedDirectoryRequest {
+    armory.auth.DirectoryMoment input = 1;
+}
+
+message DirectoryHistoryRequest {
+    armory.auth.DirectoryMoment input = 1;
+}
+
+message PreviewDirectoryChangeRequest {
+    armory.auth.DirectoryChange input = 1;
+}
+
+message ApplyDirectoryChangeRequest {
+    armory.auth.DirectoryChange input = 1;
+}
+
+message InspectCatalogRequest {
+    armory.auth.CatalogInspection input = 1;
+}
+
+message RevisePolicyRequest {
+    armory.auth.PolicyChange input = 1;
+}
+
+message SimulatePolicyRequest {
+    armory.auth.PolicySimulation input = 1;
+}
+
+message QueryAuditRequest {
+    armory.auth.AuditQuery input = 1;
+}
+
+message ExportAuditRequest {
+    armory.auth.AuditQuery input = 1;
+}
+
+message PurgeAuditRequest {
+    armory.auth.AuditCleanup input = 1;
+}
+
+message BatchRevokeAgentsRequest {
+    armory.auth.AgentBatch input = 1;
+}
+
 service Authing {
     rpc create_user(CreateUserRequest) returns (armory.auth.User);
     rpc batch_create_users(BatchCreateUsersRequest) returns (BatchCreateUsersResponse);
     rpc update_user(UpdateUserRequest) returns (mojo.core.Null);
-    rpc active_user(ActiveUserRequest) returns (armory.auth.LogonUser);
+    rpc activate_account(ActivateAccountRequest) returns (armory.auth.LogonUser);
     rpc get_user(GetUserRequest) returns (armory.auth.User);
     rpc list_user(ListUserRequest) returns (ListUserResponse);
     rpc delete_user(DeleteUserRequest) returns (mojo.core.Null);
-    rpc update_password(UpdatePasswordRequest) returns (mojo.core.Null);
-    rpc login(LoginRequest) returns (armory.auth.LogonUser);
+    rpc change_password(ChangePasswordRequest) returns (mojo.core.Null);
+    rpc sign_in(SignInRequest) returns (armory.auth.LogonUser);
     rpc logout(LogoutRequest) returns (mojo.core.Null);
+    rpc set_user_status(SetUserStatusRequest) returns (armory.auth.User);
+    rpc refresh_session(RefreshSessionRequest) returns (armory.auth.LogonUser);
+    rpc get_current_user(GetCurrentUserRequest) returns (armory.auth.User);
+    rpc check_access(CheckAccessRequest) returns (armory.auth.AccessDecision);
+    rpc create_role(CreateRoleRequest) returns (armory.auth.Role);
+    rpc update_role(UpdateRoleRequest) returns (armory.auth.Role);
+    rpc get_role(GetRoleRequest) returns (armory.auth.Role);
+    rpc list_roles(ListRolesRequest) returns (ListRolesResponse);
+    rpc delete_role(DeleteRoleRequest) returns (mojo.core.Null);
+    rpc create_policy(CreatePolicyRequest) returns (armory.auth.Policy);
+    rpc update_policy(UpdatePolicyRequest) returns (armory.auth.Policy);
+    rpc get_policy(GetPolicyRequest) returns (armory.auth.Policy);
+    rpc list_policies(ListPoliciesRequest) returns (ListPoliciesResponse);
+    rpc delete_policy(DeletePolicyRequest) returns (mojo.core.Null);
+    rpc create_binding(CreateBindingRequest) returns (armory.auth.Binding);
+    rpc update_binding(UpdateBindingRequest) returns (armory.auth.Binding);
+    rpc get_binding(GetBindingRequest) returns (armory.auth.Binding);
+    rpc list_bindings(ListBindingsRequest) returns (ListBindingsResponse);
+    rpc delete_binding(DeleteBindingRequest) returns (mojo.core.Null);
+    rpc create_resource(CreateResourceRequest) returns (armory.auth.Resource);
+    rpc update_resource(UpdateResourceRequest) returns (armory.auth.Resource);
+    rpc get_resource(GetResourceRequest) returns (armory.auth.Resource);
+    rpc list_resources(ListResourcesRequest) returns (ListResourcesResponse);
+    rpc delete_resource(DeleteResourceRequest) returns (mojo.core.Null);
+    rpc create_group(CreateGroupRequest) returns (armory.auth.Group);
+    rpc update_group(UpdateGroupRequest) returns (armory.auth.Group);
+    rpc get_group(GetGroupRequest) returns (armory.auth.Group);
+    rpc list_groups(ListGroupsRequest) returns (ListGroupsResponse);
+    rpc delete_group(DeleteGroupRequest) returns (mojo.core.Null);
+    rpc save_identity_domain(SaveIdentityDomainRequest) returns (armory.auth.IdentityDomain);
+    rpc save_org_unit(SaveOrgUnitRequest) returns (armory.auth.OrgUnit);
+    rpc save_employee(SaveEmployeeRequest) returns (armory.auth.Employee);
+    rpc save_position(SavePositionRequest) returns (armory.auth.Position);
+    rpc save_assignment(SaveAssignmentRequest) returns (armory.auth.Assignment);
+    rpc save_application(SaveApplicationRequest) returns (armory.auth.Application);
+    rpc save_admission(SaveAdmissionRequest) returns (armory.auth.Admission);
+    rpc save_delegation(SaveDelegationRequest) returns (armory.auth.Delegation);
+    rpc save_attribute_definition(SaveAttributeDefinitionRequest) returns (armory.auth.AttributeDefinition);
+    rpc get_directory(GetDirectoryRequest) returns (armory.auth.DirectorySnapshot);
+    rpc get_my_directory(GetMyDirectoryRequest) returns (armory.auth.DirectorySnapshot);
+    rpc preview_scope(PreviewScopeRequest) returns (armory.auth.ScopePreview);
+    rpc leave_company(LeaveCompanyRequest) returns (armory.auth.Employee);
+    rpc preview_users(PreviewUsersRequest) returns (armory.auth.ImportReport);
+    rpc import_users(ImportUsersRequest) returns (armory.auth.ImportReport);
+    rpc enter_application(EnterApplicationRequest) returns (armory.auth.LogonUser);
+    rpc begin_authentication(BeginAuthenticationRequest) returns (armory.auth.AuthenticationStep);
+    rpc verify_authentication(VerifyAuthenticationRequest) returns (armory.auth.AuthenticationStep);
+    rpc complete_authentication(CompleteAuthenticationRequest) returns (armory.auth.LogonUser);
+    rpc cancel_authentication(CancelAuthenticationRequest) returns (mojo.core.Null);
+    rpc get_my_sessions(GetMySessionsRequest) returns (armory.auth.SessionDirectory);
+    rpc revoke_session(RevokeSessionRequest) returns (mojo.core.Null);
+    rpc switch_company(SwitchCompanyRequest) returns (armory.auth.LogonUser);
+    rpc open_work_item(OpenWorkItemRequest) returns (armory.auth.WorkItem);
+    rpc claim_work_item(ClaimWorkItemRequest) returns (armory.auth.WorkItem);
+    rpc release_work_item(ReleaseWorkItemRequest) returns (armory.auth.WorkItem);
+    rpc submit_work_item(SubmitWorkItemRequest) returns (armory.auth.WorkItem);
+    rpc get_work_item(GetWorkItemRequest) returns (armory.auth.WorkItem);
+    rpc begin_step_up(BeginStepUpRequest) returns (armory.auth.StepUpChallenge);
+    rpc verify_step_up(VerifyStepUpRequest) returns (armory.auth.StepUpProof);
+    rpc preview_agent_access(PreviewAgentAccessRequest) returns (armory.auth.AgentDirectory);
+    rpc set_agent_access(SetAgentAccessRequest) returns (armory.auth.AgentDirectory);
+    rpc list_my_agents(ListMyAgentsRequest) returns (armory.auth.AgentDirectory);
+    rpc issue_agent(IssueAgentRequest) returns (armory.auth.IssuedAgent);
+    rpc rotate_agent(RotateAgentRequest) returns (armory.auth.IssuedAgent);
+    rpc revoke_agent(RevokeAgentRequest) returns (mojo.core.Null);
+    rpc revoke_all_credentials(RevokeAllCredentialsRequest) returns (mojo.core.Null);
+    rpc probe_agent(ProbeAgentRequest) returns (armory.auth.AgentProbe);
+    rpc save_data_policy(SaveDataPolicyRequest) returns (armory.auth.DataPolicyState);
+    rpc get_data_policy(GetDataPolicyRequest) returns (armory.auth.DataPolicyState);
+    rpc preview_data_policy(PreviewDataPolicyRequest) returns (armory.auth.DataPreview);
+    rpc publish_data_policy(PublishDataPolicyRequest) returns (armory.auth.DataPolicyState);
+    rpc disable_data_policy(DisableDataPolicyRequest) returns (armory.auth.DataPolicyState);
+    rpc resolve_knowledge(ResolveKnowledgeRequest) returns (armory.auth.KnowledgeGrant);
+    rpc resolve_knowledge_agent(ResolveKnowledgeAgentRequest) returns (armory.auth.KnowledgeGrant);
+    rpc delegate_knowledge_task(DelegateKnowledgeTaskRequest) returns (armory.auth.KnowledgeGrant);
+    rpc resolve_knowledge_task(ResolveKnowledgeTaskRequest) returns (armory.auth.KnowledgeGrant);
+    rpc send_code(SendCodeRequest) returns (armory.auth.AuthenticationStep);
+    rpc begin_security_factor(BeginSecurityFactorRequest) returns (armory.auth.AuthenticationStep);
+    rpc issue_recovery_codes(IssueRecoveryCodesRequest) returns (armory.auth.RecoveryCodes);
+    rpc approve_recovery(ApproveRecoveryRequest) returns (armory.auth.RecoveryCodes);
+    rpc managed_directory(ManagedDirectoryRequest) returns (armory.auth.DirectorySnapshot);
+    rpc directory_history(DirectoryHistoryRequest) returns (armory.auth.DirectorySnapshot);
+    rpc preview_directory_change(PreviewDirectoryChangeRequest) returns (armory.auth.DirectoryChangeResult);
+    rpc apply_directory_change(ApplyDirectoryChangeRequest) returns (armory.auth.DirectoryChangeResult);
+    rpc inspect_catalog(InspectCatalogRequest) returns (armory.auth.CatalogImpact);
+    rpc revise_policy(RevisePolicyRequest) returns (armory.auth.Policy);
+    rpc simulate_policy(SimulatePolicyRequest) returns (armory.auth.AccessDecision);
+    rpc query_audit(QueryAuditRequest) returns (armory.auth.AuditPage);
+    rpc export_audit(ExportAuditRequest) returns (armory.auth.AuditPage);
+    rpc purge_audit(PurgeAuditRequest) returns (armory.auth.SecurityResult);
+    rpc batch_revoke_agents(BatchRevokeAgentsRequest) returns (armory.auth.SecurityResult);
 }

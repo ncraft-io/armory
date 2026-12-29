@@ -1,0 +1,35 @@
+{
+    "title": "armory.auth.DataPreview",
+    "description": "返回解释和字段名称，绝不返回真实记录值。",
+    "type": "object",
+    "properties": {
+        "allowed": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "masked": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "reason": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "version": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "visible": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        }
+    }
+}

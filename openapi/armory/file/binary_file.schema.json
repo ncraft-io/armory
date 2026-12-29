@@ -10,7 +10,8 @@
             "format": "Bytes"
         },
         "createTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "文件创建时间"
         },
         "mineType": {
             "title": "mojo.core.String",
@@ -29,7 +30,8 @@
             "format": "Int64"
         },
         "url": {
-            "$ref": "#/components/schemas/mojo.core.Url"
+            "$ref": "#/components/schemas/mojo.core.Url",
+            "description": "文件的url"
         }
     }
 }

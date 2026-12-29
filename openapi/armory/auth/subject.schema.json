@@ -4,7 +4,8 @@
     "type": "object",
     "properties": {
         "attributes": {
-            "$ref": "#/components/schemas/mojo.core.Object"
+            "$ref": "#/components/schemas/mojo.core.Object",
+            "description": "attributes of the subject for the policy, like: {department: \"Finance\"}"
         },
         "domain": {
             "title": "mojo.core.String",

@@ -1,0 +1,20 @@
+{
+    "title": "armory.auth.AgentProbe",
+    "description": "仅返回试连状态，不提供真实资料。",
+    "type": "object",
+    "properties": {
+        "connectionId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "generation": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "status": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

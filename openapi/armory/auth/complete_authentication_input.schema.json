@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.CompleteAuthenticationInput",
+    "description": "激活和受控恢复须设置新密码。",
+    "type": "object",
+    "properties": {
+        "destination": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "flowId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "newPassword": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

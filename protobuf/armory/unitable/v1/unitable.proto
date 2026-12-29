@@ -152,6 +152,7 @@ message UpdateRowRequest {
     string table = 2;
     string id = 3;
     mojo.core.Object row = 4;
+    mojo.core.FieldMask update_mask = 5;
 }
 
 message GetRowRequest {
@@ -235,6 +236,7 @@ message BatchUpdateRowsRequest {
     string database = 1;
     string table = 2;
     repeated mojo.core.Object rows = 4;
+    mojo.core.FieldMask update_mask = 5;
 }
 
 message BatchUpdateRowsResponse {

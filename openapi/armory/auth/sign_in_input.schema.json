@@ -1,0 +1,31 @@
+{
+    "title": "armory.auth.SignInInput",
+    "description": "登录材料。兼容入口与分步认证使用相同的验证策略。",
+    "type": "object",
+    "properties": {
+        "captcha": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "otp": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "password": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "type": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "user": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

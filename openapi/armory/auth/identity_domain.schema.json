@@ -1,0 +1,27 @@
+{
+    "title": "armory.auth.IdentityDomain",
+    "description": "身份域与已验证登录别名策略",
+    "type": "object",
+    "properties": {
+        "allowEmail": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "allowPhone": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "name": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

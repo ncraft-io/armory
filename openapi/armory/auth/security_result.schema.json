@@ -1,0 +1,16 @@
+{
+    "title": "armory.auth.SecurityResult",
+    "description": "预览或实际变更的数量",
+    "type": "object",
+    "properties": {
+        "count": {
+            "title": "mojo.core.Int64",
+            "type": "integer",
+            "format": "Int64"
+        },
+        "preview": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        }
+    }
+}

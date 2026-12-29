@@ -12,11 +12,17 @@
             "$ref": "#/components/schemas/mojo.core.Timestamp"
         },
         "deleteTime": {
-            "$ref": "#/components/schemas/mojo.db.DeleteTime"
+            "$ref": "#/components/schemas/mojo.db.DeleteTime",
+            "description": "是否删除"
         },
         "description": {
             "title": "mojo.core.String",
             "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "description": "管理员禁用账号",
+            "type": "boolean"
         },
         "domain": {
             "title": "mojo.core.String",
@@ -26,17 +32,27 @@
             "title": "mojo.core.String",
             "type": "string"
         },
+        "emailVerified": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
         "id": {
             "title": "mojo.core.String",
             "type": "string"
         },
         "isAdmin": {
             "title": "mojo.core.Bool",
-            "description": "是否是管理员",
+            "description": "平台管理员，仅离线初始化设置",
+            "type": "boolean"
+        },
+        "locked": {
+            "title": "mojo.core.Bool",
+            "description": "管理员锁定账号",
             "type": "boolean"
         },
         "loginTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "用户最近的登录时间"
         },
         "name": {
             "title": "mojo.core.String",
@@ -52,22 +68,32 @@
         },
         "password": {
             "title": "mojo.core.String",
-            "description": "存储密码 sh256(md5(raw_password) + salt)，客户端传输的密码必须采用md5加密",
+            "description": "创建时提交密码材料，服务端存储 Argon2id；响应不返回",
             "type": "string"
         },
         "passwordAlgorithm": {
             "title": "mojo.core.String",
-            "description": "default is md5",
+            "description": "服务端管理，argon2id",
             "type": "string"
         },
         "phoneNumber": {
             "title": "mojo.core.String",
             "type": "string"
         },
+        "phoneVerified": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
         "salt": {
             "title": "mojo.core.String",
             "description": "密码盐",
             "type": "string"
+        },
+        "sessionVersion": {
+            "title": "mojo.core.Int64",
+            "description": "服务端会话版本，响应不返回",
+            "type": "integer",
+            "format": "Int64"
         },
         "updateTime": {
             "$ref": "#/components/schemas/mojo.core.Timestamp"

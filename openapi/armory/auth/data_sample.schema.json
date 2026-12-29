@@ -1,0 +1,14 @@
+{
+    "title": "armory.auth.DataSample",
+    "description": "管理员提供的假设行，仅用于试算，绝不作为实际调用的事实。",
+    "type": "object",
+    "properties": {
+        "key": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "value": {
+            "$ref": "#/components/schemas/armory.auth.DataValue"
+        }
+    }
+}

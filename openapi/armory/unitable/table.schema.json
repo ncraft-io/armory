@@ -12,7 +12,8 @@
             }
         },
         "createTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "表单创建时间"
         },
         "database": {
             "title": "mojo.core.String",
@@ -50,7 +51,8 @@
             "type": "string"
         },
         "updateTime": {
-            "$ref": "#/components/schemas/mojo.core.Timestamp"
+            "$ref": "#/components/schemas/mojo.core.Timestamp",
+            "description": "表单更新时间"
         }
     }
 }

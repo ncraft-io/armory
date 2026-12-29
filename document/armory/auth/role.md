@@ -5,5 +5,6 @@
 | `domain` | `string` |  | N |  |
 | `id` | `string` |  | N |  |
 | `name` | `string` |  | N |  |
-| `policies` | `Array<armory.auth.Policy>` |  | N |  |
+| `policies` | `Array<armory.auth.Policy>` |  | N |  | 保留协议字段；授权使用 policy_ids |
+| `policyIds` | `Array<string>` |  | N |  |
 | `updateTime` | `string` | `Timestamp` | N |  |  |

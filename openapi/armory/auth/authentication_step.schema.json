@@ -1,0 +1,33 @@
+{
+    "title": "armory.auth.AuthenticationStep",
+    "description": "流程引用仅限验证、完成和取消，不能用于访问资源。",
+    "type": "object",
+    "properties": {
+        "expireTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "flowId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "methods": {
+            "title": "mojo.core.Array",
+            "type": "array",
+            "items": {
+                "title": "mojo.core.String",
+                "type": "string"
+            }
+        },
+        "nextFactor": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "purpose": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "totp": {
+            "$ref": "#/components/schemas/armory.auth.TOTP"
+        }
+    }
+}

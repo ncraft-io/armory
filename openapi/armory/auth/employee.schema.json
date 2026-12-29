@@ -1,0 +1,30 @@
+{
+    "title": "armory.auth.Employee",
+    "description": "员工档案，离岗后保留历史关联",
+    "type": "object",
+    "properties": {
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "externalCode": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "leftTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "userId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

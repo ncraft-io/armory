@@ -1,0 +1,18 @@
+{
+    "title": "armory.auth.ImportRow",
+    "description": "待激活用户和可选员工档案",
+    "type": "object",
+    "properties": {
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "externalCode": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "user": {
+            "$ref": "#/components/schemas/armory.auth.User"
+        }
+    }
+}

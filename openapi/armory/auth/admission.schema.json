@@ -1,0 +1,45 @@
+{
+    "title": "armory.auth.Admission",
+    "description": "公司内的应用准入规则",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "companyId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "disabled": {
+            "title": "mojo.core.Bool",
+            "type": "boolean"
+        },
+        "domain": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "endTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "id": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "startTime": {
+            "$ref": "#/components/schemas/mojo.core.Timestamp"
+        },
+        "subjectId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "subjectType": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "title": "armory.auth.ApplicationEntry",
+    "description": "选择本人有效员工和应用环境",
+    "type": "object",
+    "properties": {
+        "application": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "employeeId": {
+            "title": "mojo.core.String",
+            "type": "string"
+        },
+        "environment": {
+            "title": "mojo.core.String",
+            "type": "string"
+        }
+    }
+}
