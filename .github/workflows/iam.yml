@@ -1,0 +1,37 @@
+name: Armory IAM
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: service-go/go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Prepare the pinned protobuf toolchain and isolated database tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-16 prometheus
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          curl -fsSL https://github.com/protocolbuffers/protobuf/releases/download/v33.4/protoc-33.4-linux-x86_64.zip -o "$RUNNER_TEMP/protoc.zip"
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.32.0
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.3.0
+      - name: Verify inventory, generated contracts, capabilities and module builds
+        run: python3 scripts/verify-iam-phase0.py
+      - name: Exercise quotas, failure recovery, migration and data scopes
+        run: |
+          promtool check rules deploy/iam/alerts.yml
+          python3 scripts/verify-iam-p0.py --race --p1
+          python3 scripts/verify-iam-postgres.py
