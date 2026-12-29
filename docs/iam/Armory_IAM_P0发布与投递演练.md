@@ -2,6 +2,8 @@
 
 [3A 与 3B 迁移手册](Armory_IAM_第3A与3B阶段迁移与验收.md) · [交接规则](Armory_IAM_第3A阶段组织与策略治理.md) · [投递代码](../../service-go/pkg/dispatch) · [演练入口](../../scripts/verify-iam-p0.py)
 
+后续依赖、数据库、工作台和告警配置见 [P1 接入与隔离验收](Armory_IAM_P1接入与隔离验收.md)。
+
 ## 版本和发布顺序
 
 | 依赖 | Go 子模块的固定版本 |

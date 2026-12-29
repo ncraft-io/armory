@@ -23,7 +23,7 @@ import (
 )
 
 func run() error {
-	command := flag.String("command", "", "migrate, bootstrap-admin, migrate-passwords, reset-password, verify-contact, check-conditions, migrate-conditions, retire-shared, notify-agent-expiry, deliver, delivery-status, retry-delivery, sync-qualifications, sync-file-records")
+	command := flag.String("command", "", "migrate, bootstrap-admin, migrate-passwords, reset-password, verify-contact, check-conditions, migrate-conditions, retire-shared, notify-agent-expiry, deliver, delivery-metrics, delivery-status, retry-delivery, sync-qualifications, sync-file-records")
 	configFile := flag.String("config", "", "configuration file containing db")
 	name := flag.String("name", "", "bootstrap login name")
 	domain := flag.String("domain", "", "bootstrap domain")
@@ -50,6 +50,8 @@ func run() error {
 	}
 	tx := database.WithContext(credential.WithRequestID(context.Background())).Session(&gorm.Session{Logger: logger.Default.LogMode(logger.Silent)})
 	switch *command {
+	case "delivery-metrics":
+		return dispatch.Metrics(tx, os.Stdout)
 	case "delivery-status":
 		state, err := dispatch.Inspect(tx)
 		if err != nil {
@@ -213,7 +215,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if flag.Lookup("command").Value.String() != "delivery-status" && flag.Lookup("command").Value.String() != "deliver" {
+	switch flag.Lookup("command").Value.String() {
+	case "delivery-status", "deliver", "delivery-metrics":
+		return
+	default:
 		fmt.Println("completed")
 	}
 }

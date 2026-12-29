@@ -1,0 +1,7 @@
+# Merge into authing only after reviewing current traffic and session rollover.
+authing:
+  operations:
+    account: 120
+    application: 2400
+    connection: 60
+    retentionDays: 180

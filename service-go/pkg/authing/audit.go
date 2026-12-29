@@ -245,7 +245,15 @@ func (m *Manager) Enforcement(resolve Resolver) (*credential.Enforcement, error)
 				return record(tx, AuditEvent{Operation: method.Name, TargetID: method.Requirement, Outcome: "allowed", Reason: "policy_allow"})
 			})
 		},
-		Observe: func(ctx context.Context, method credential.Method, response any, failure error) error {
+		Observe: func(ctx context.Context, method credential.Method, response any, failure error) (observed error) {
+			if stat, _ := ctx.Value(usageKey{}).(*usage); stat != nil {
+				defer func() {
+					if observed != nil {
+						failure = observed
+					}
+					observeDecision(method.Name, stat.start, failure)
+				}()
+			}
 			if method.Name == "probe_agent" {
 				return nil
 			}

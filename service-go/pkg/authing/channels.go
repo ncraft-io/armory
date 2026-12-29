@@ -24,6 +24,8 @@ import (
 )
 
 type Channel struct {
+	From               string `json:"from,omitempty"`
+	AccountEnv         string `json:"accountEnv,omitempty"`
 	Name               string `json:"name"`
 	Provider           string `json:"provider"`
 	Template           string `json:"template"`
@@ -37,6 +39,12 @@ type Channel struct {
 
 func (c Channel) valid() bool {
 	if c.Name != "sms" && c.Name != "email" || c.Provider == "" || c.Template == "" || c.TTLSeconds < 30 || c.TTLSeconds > 600 || c.MinIntervalSeconds < 1 || c.MinIntervalSeconds >= c.TTLSeconds || c.HourlyLimit < 1 || c.TotalPerHour < c.HourlyLimit {
+		return false
+	}
+	if c.Provider == "twilio" || c.Provider == "sendgrid" {
+		return c.validVendor()
+	}
+	if c.From != "" || c.AccountEnv != "" {
 		return false
 	}
 	if c.Provider == "injected" {
@@ -86,6 +94,9 @@ func (relaySender) Send(ctx context.Context, c Channel, msg DeliveryMessage) err
 	key := os.Getenv(c.TokenEnv)
 	if !c.valid() || c.Provider == "injected" || key == "" {
 		return unavailable
+	}
+	if c.Provider == "twilio" || c.Provider == "sendgrid" {
+		return sendVendor(ctx, c, msg, key, nil)
 	}
 	data, err := jsoniter.Marshal(msg)
 	if err != nil {
@@ -291,6 +302,7 @@ func (m *Manager) SendCode(ctx context.Context, in *auth.VerificationCodeInput) 
 		sender = relaySender{}
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	started := time.Now()
 	failed := sender.Send(sendCtx, c, msg) != nil
 	cancel()
 	// A lost owner connection must not prevent recording delivery status.
@@ -303,6 +315,7 @@ func (m *Manager) SendCode(ctx context.Context, in *auth.VerificationCodeInput) 
 			status = "provider_timeout"
 		}
 	}
+	codeSeconds.WithLabelValues(c.Name, status).Observe(time.Since(started).Seconds())
 	err = m.Transaction(updateCtx, func(tx *gorm.DB) error {
 		if !failed {
 			result := tx.Model(&SecurityCode{}).Where("id=? AND delivery_id=? AND expires_at>?", flowID(in.FlowId), msg.ID, time.Now()).UpdateColumn("ready", true)

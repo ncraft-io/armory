@@ -306,3 +306,22 @@ func TestLegacyHandoffRequiresReconciliation(t *testing.T) {
 	_, err = queues[2].message(db, "b")
 	must(t, checkFailure(err))
 }
+
+func TestMonitoringSnapshot(t *testing.T) {
+	db := store(t)
+	must(t, authing.Notify(db, "secret-person", "activation", "email", "person@example.invalid"))
+	must(t, db.Create(&authing.Notice{ID: "exit", Kind: "company_exit", Channel: "application", EmployeeID: "secret-person", CreatedAt: time.Now().Add(-time.Hour)}).Error)
+	var buf strings.Builder
+	must(t, Metrics(db, &buf))
+	data := buf.String()
+	age := int64(0)
+	for _, line := range strings.Split(data, "\n") {
+		if strings.HasPrefix(line, `armory_iam_delivery_oldest_seconds{queue="company_exit"} `) {
+			_, err := fmt.Sscanf(line, `armory_iam_delivery_oldest_seconds{queue="company_exit"} %d`, &age)
+			must(t, err)
+		}
+	}
+	if age < 3599 || strings.Count(data, "\n") != 17 || strings.Contains(data, "person") || !strings.Contains(data, `armory_iam_delivery_pending{queue="notice"} 1`) || !strings.Contains(data, "armory_iam_delivery_collected_seconds") {
+		t.Fatal("bad snapshot")
+	}
+}

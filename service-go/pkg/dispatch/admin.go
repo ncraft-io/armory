@@ -2,10 +2,15 @@ package dispatch
 
 import (
 	"errors"
+	"time"
+
 	"github.com/ncraft-io/armory/service-go/pkg/authing"
 	"gorm.io/gorm"
-	"time"
 )
+
+// Summaries may wait on several deployment receipts. Observe their age
+// independently, but never let a worker claim them for direct delivery.
+var exitSummary = queue{"company_exit", func() any { return &authing.Notice{} }, "id", "created_at", "channel = 'application' AND delivered_at IS NULL"}
 
 type Failure struct {
 	ID               string
@@ -39,8 +44,8 @@ func Inspect(db *gorm.DB) ([]Status, error) {
 		}
 		result = append(result, s)
 	}
-	summary := Status{Queue: "company_exit"}
-	if err := db.Model(&authing.Notice{}).Where("channel = ? AND delivered_at IS NULL", "application").Count(&summary.Pending).Error; err != nil {
+	summary := Status{Queue: exitSummary.name}
+	if err := exitSummary.rows(db).Count(&summary.Pending).Error; err != nil {
 		return nil, err
 	}
 	return append(result, summary), nil

@@ -1,0 +1,46 @@
+groups:
+  - name: armory-iam
+    interval: 30s
+    rules:
+      - alert: ArmoryIAMDeliveryStopped
+        expr: armory_iam_delivery_stopped > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '队列 {{ $labels.queue }} 有投递已停止。核查接收方和回执，再按投递 ID 重试。'
+      - alert: ArmoryIAMDeliveryLag
+        expr: armory_iam_delivery_oldest_seconds > 300
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '队列 {{ $labels.queue }} 最早的未确认记录已超过 5 分钟。'
+      - alert: ArmoryIAMCollectorStale
+        expr: (time() - armory_iam_delivery_collected_seconds > 180) or absent(armory_iam_delivery_collected_seconds)
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '检查投递指标采集任务及 node_exporter 文件目录。'
+      - alert: ArmoryIAMCodeFailures
+        expr: sum by (job, instance, channel) (increase(armory_iam_code_seconds_count{outcome=~"provider_failed|provider_timeout"}[5m])) >= 3
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: '验证码通道 {{ $labels.channel }} 反复失败，请检查服务商和发送配额。'
+      - alert: ArmoryIAMUnavailable
+        expr: sum by (job, instance) (increase(armory_iam_decision_seconds_count{outcome="unavailable"}[5m])) >= 3
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '鉴权依赖持续不可用，请核查数据库、审计写入和服务状态。'
+      - alert: ArmoryIAMQuotaPressure
+        expr: sum by (job, instance) (rate(armory_iam_decision_seconds_count{outcome="limited"}[5m])) / clamp_min(sum by (job, instance) (rate(armory_iam_decision_seconds_count[5m])), 1) > 0.1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: '持续触发限流，请排查调用方重试和限额。'
+      - alert: ArmoryIAMSlowDecisions
+        expr: histogram_quantile(0.95, sum by (job, instance, le) (rate(armory_iam_decision_seconds_bucket[5m]))) > 0.5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'IAM 请求处理时间 P95 超过 500 毫秒。'
