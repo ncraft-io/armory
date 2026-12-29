@@ -103,6 +103,13 @@ func newClientConfig(options []ClientOption) (clientConfig, error) {
 			return config, err
 		}
 	}
+
+	// Credentials may only be sent to the reviewed endpoint. Never mutate
+	// http.DefaultClient or a caller-owned client.
+	client := *config.httpClient
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	config.httpClient = &client
+
 	return config, nil
 }
 
@@ -143,5 +150,6 @@ func (c clientConfig) dialGRPC(ctx context.Context, target string) (*grpc.Client
 		// Wait for connection setup so the configured deadline bounds the dial.
 		options = append([]grpc.DialOption{grpc.WithBlock()}, options...)
 	}
+	options = append(append([]grpc.DialOption{}, options...), grpc.WithDisableRetry())
 	return grpc.DialContext(ctx, target, options...)
 }

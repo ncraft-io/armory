@@ -170,6 +170,19 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		}
 		return e(ctx, request)
 	})
+
+	// Mutating RPCs and proof consumption are never replayed by discovery.
+	singleAttempt := call
+	if retryEnabled {
+		dispatch := singleAttempt
+		singleAttempt = func(ctx context.Context, request interface{}) (interface{}, error) {
+			ctx, cancel := context.WithTimeout(ctx, timeout)
+			defer cancel()
+			return dispatch(ctx, request)
+		}
+	}
+	_ = singleAttempt
+
 	if retryEnabled {
 		call = lb.Retry(retries, timeout, balancer)
 	}
@@ -192,7 +205,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateTableEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateTableEndpoint }, request: request})
 	})
 
 	c.UpdateTableEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -202,7 +215,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateTableEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateTableEndpoint }, request: request})
 	})
 
 	c.GetTableEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -232,7 +245,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteTableEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteTableEndpoint }, request: request})
 	})
 
 	c.SyncTableEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -242,7 +255,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SyncTableEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SyncTableEndpoint }, request: request})
 	})
 
 	c.CreateColumnEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -252,7 +265,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateColumnEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateColumnEndpoint }, request: request})
 	})
 
 	c.UpdateColumnEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -262,7 +275,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateColumnEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateColumnEndpoint }, request: request})
 	})
 
 	c.GetColumnEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -282,7 +295,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteColumnEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteColumnEndpoint }, request: request})
 	})
 
 	c.ListColumnsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -302,7 +315,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateColumnsEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateColumnsEndpoint }, request: request})
 	})
 
 	c.BatchUpdateColumnEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -312,7 +325,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchUpdateColumnEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchUpdateColumnEndpoint }, request: request})
 	})
 
 	c.BatchDeleteColumnEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -322,7 +335,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchDeleteColumnEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchDeleteColumnEndpoint }, request: request})
 	})
 
 	c.CreateRowEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -332,7 +345,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateRowEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateRowEndpoint }, request: request})
 	})
 
 	c.UpdateRowEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -342,7 +355,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateRowEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateRowEndpoint }, request: request})
 	})
 
 	c.GetRowEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -372,7 +385,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteRowEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteRowEndpoint }, request: request})
 	})
 
 	c.ListRowEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -412,7 +425,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateRowsEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateRowsEndpoint }, request: request})
 	})
 
 	c.BatchUpdateRowsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -422,7 +435,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchUpdateRowsEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchUpdateRowsEndpoint }, request: request})
 	})
 
 	c.BatchDeleteRowsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -432,7 +445,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchDeleteRowsEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchDeleteRowsEndpoint }, request: request})
 	})
 
 	c.CreateDbQueryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -442,7 +455,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateDbQueryEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateDbQueryEndpoint }, request: request})
 	})
 
 	c.UpdateDbQueryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -452,7 +465,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateDbQueryEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateDbQueryEndpoint }, request: request})
 	})
 
 	c.GetDbQueryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -482,7 +495,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteDbQueryEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteDbQueryEndpoint }, request: request})
 	})
 
 	c.RunDbQueryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -492,7 +505,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RunDbQueryEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RunDbQueryEndpoint }, request: request})
 	})
 
 	return c, nil

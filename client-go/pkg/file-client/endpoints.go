@@ -15,12 +15,16 @@ type Client interface {
 	GetFile(context.Context, *pb.GetFileRequest) (*file.BinaryFile, error)
 	CreateFile(context.Context, *pb.CreateFileRequest) (*file.BinaryFile, error)
 	BatchCreateFile(context.Context, *pb.BatchCreateFileRequest) (*pb.BatchCreateFileResponse, error)
+	PreviewFile(context.Context, *pb.PreviewFileRequest) (*file.RecordContent, error)
+	DownloadFile(context.Context, *pb.DownloadFileRequest) (*file.RecordContent, error)
 }
 
 type Endpoints struct {
 	GetFileEndpoint         endpoint.Endpoint
 	CreateFileEndpoint      endpoint.Endpoint
 	BatchCreateFileEndpoint endpoint.Endpoint
+	PreviewFileEndpoint     endpoint.Endpoint
+	DownloadFileEndpoint    endpoint.Endpoint
 }
 
 var _ Client = Endpoints{}
@@ -109,5 +113,61 @@ func MakeBatchCreateFileEndpoint(client Client) endpoint.Endpoint {
 			return nil, fmt.Errorf("BatchCreateFile: invalid request type %T", request)
 		}
 		return client.BatchCreateFile(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewFile(ctx context.Context, request *pb.PreviewFileRequest) (*file.RecordContent, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewFile: nil request")
+	}
+	if e.PreviewFileEndpoint == nil {
+		return nil, fmt.Errorf("PreviewFile: endpoint is not configured")
+	}
+	result, err := e.PreviewFileEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*file.RecordContent)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewFile: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewFileEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewFileRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewFile: invalid request type %T", request)
+		}
+		return client.PreviewFile(ctx, req)
+	}
+}
+
+func (e Endpoints) DownloadFile(ctx context.Context, request *pb.DownloadFileRequest) (*file.RecordContent, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DownloadFile: nil request")
+	}
+	if e.DownloadFileEndpoint == nil {
+		return nil, fmt.Errorf("DownloadFile: endpoint is not configured")
+	}
+	result, err := e.DownloadFileEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*file.RecordContent)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DownloadFile: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDownloadFileEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DownloadFileRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DownloadFile: invalid request type %T", request)
+		}
+		return client.DownloadFile(ctx, req)
 	}
 }

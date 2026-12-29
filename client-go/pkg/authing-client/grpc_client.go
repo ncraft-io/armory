@@ -20,6 +20,7 @@ func NewGrpcClient(ctx context.Context, target string, options []ClientOption, d
 	if err != nil {
 		return nil, err
 	}
+	dialOptions = append(append([]grpc.DialOption{}, dialOptions...), grpc.WithDisableRetry())
 	conn, err := grpc.DialContext(ctx, target, dialOptions...)
 	if err != nil {
 		return nil, err

@@ -16,26 +16,208 @@ type Client interface {
 	CreateUser(context.Context, *pb.CreateUserRequest) (*auth.User, error)
 	BatchCreateUsers(context.Context, *pb.BatchCreateUsersRequest) (*pb.BatchCreateUsersResponse, error)
 	UpdateUser(context.Context, *pb.UpdateUserRequest) (*core.Null, error)
-	ActiveUser(context.Context, *pb.ActiveUserRequest) (*auth.LogonUser, error)
+	ActivateAccount(context.Context, *pb.ActivateAccountRequest) (*auth.LogonUser, error)
 	GetUser(context.Context, *pb.GetUserRequest) (*auth.User, error)
 	ListUser(context.Context, *pb.ListUserRequest) (*pb.ListUserResponse, error)
 	DeleteUser(context.Context, *pb.DeleteUserRequest) (*core.Null, error)
-	UpdatePassword(context.Context, *pb.UpdatePasswordRequest) (*core.Null, error)
-	Login(context.Context, *pb.LoginRequest) (*auth.LogonUser, error)
+	ChangePassword(context.Context, *pb.ChangePasswordRequest) (*core.Null, error)
+	SignIn(context.Context, *pb.SignInRequest) (*auth.LogonUser, error)
 	Logout(context.Context, *pb.LogoutRequest) (*core.Null, error)
+	SetUserStatus(context.Context, *pb.SetUserStatusRequest) (*auth.User, error)
+	RefreshSession(context.Context, *pb.RefreshSessionRequest) (*auth.LogonUser, error)
+	GetCurrentUser(context.Context, *pb.GetCurrentUserRequest) (*auth.User, error)
+	CheckAccess(context.Context, *pb.CheckAccessRequest) (*auth.AccessDecision, error)
+	CreateRole(context.Context, *pb.CreateRoleRequest) (*auth.Role, error)
+	UpdateRole(context.Context, *pb.UpdateRoleRequest) (*auth.Role, error)
+	GetRole(context.Context, *pb.GetRoleRequest) (*auth.Role, error)
+	ListRoles(context.Context, *pb.ListRolesRequest) (*pb.ListRolesResponse, error)
+	DeleteRole(context.Context, *pb.DeleteRoleRequest) (*core.Null, error)
+	CreatePolicy(context.Context, *pb.CreatePolicyRequest) (*auth.Policy, error)
+	UpdatePolicy(context.Context, *pb.UpdatePolicyRequest) (*auth.Policy, error)
+	GetPolicy(context.Context, *pb.GetPolicyRequest) (*auth.Policy, error)
+	ListPolicies(context.Context, *pb.ListPoliciesRequest) (*pb.ListPoliciesResponse, error)
+	DeletePolicy(context.Context, *pb.DeletePolicyRequest) (*core.Null, error)
+	CreateBinding(context.Context, *pb.CreateBindingRequest) (*auth.Binding, error)
+	UpdateBinding(context.Context, *pb.UpdateBindingRequest) (*auth.Binding, error)
+	GetBinding(context.Context, *pb.GetBindingRequest) (*auth.Binding, error)
+	ListBindings(context.Context, *pb.ListBindingsRequest) (*pb.ListBindingsResponse, error)
+	DeleteBinding(context.Context, *pb.DeleteBindingRequest) (*core.Null, error)
+	CreateResource(context.Context, *pb.CreateResourceRequest) (*auth.Resource, error)
+	UpdateResource(context.Context, *pb.UpdateResourceRequest) (*auth.Resource, error)
+	GetResource(context.Context, *pb.GetResourceRequest) (*auth.Resource, error)
+	ListResources(context.Context, *pb.ListResourcesRequest) (*pb.ListResourcesResponse, error)
+	DeleteResource(context.Context, *pb.DeleteResourceRequest) (*core.Null, error)
+	CreateGroup(context.Context, *pb.CreateGroupRequest) (*auth.Group, error)
+	UpdateGroup(context.Context, *pb.UpdateGroupRequest) (*auth.Group, error)
+	GetGroup(context.Context, *pb.GetGroupRequest) (*auth.Group, error)
+	ListGroups(context.Context, *pb.ListGroupsRequest) (*pb.ListGroupsResponse, error)
+	DeleteGroup(context.Context, *pb.DeleteGroupRequest) (*core.Null, error)
+	SaveIdentityDomain(context.Context, *pb.SaveIdentityDomainRequest) (*auth.IdentityDomain, error)
+	SaveOrgUnit(context.Context, *pb.SaveOrgUnitRequest) (*auth.OrgUnit, error)
+	SaveEmployee(context.Context, *pb.SaveEmployeeRequest) (*auth.Employee, error)
+	SavePosition(context.Context, *pb.SavePositionRequest) (*auth.Position, error)
+	SaveAssignment(context.Context, *pb.SaveAssignmentRequest) (*auth.Assignment, error)
+	SaveApplication(context.Context, *pb.SaveApplicationRequest) (*auth.Application, error)
+	SaveAdmission(context.Context, *pb.SaveAdmissionRequest) (*auth.Admission, error)
+	SaveDelegation(context.Context, *pb.SaveDelegationRequest) (*auth.Delegation, error)
+	SaveAttributeDefinition(context.Context, *pb.SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error)
+	GetDirectory(context.Context, *pb.GetDirectoryRequest) (*auth.DirectorySnapshot, error)
+	GetMyDirectory(context.Context, *pb.GetMyDirectoryRequest) (*auth.DirectorySnapshot, error)
+	PreviewScope(context.Context, *pb.PreviewScopeRequest) (*auth.ScopePreview, error)
+	LeaveCompany(context.Context, *pb.LeaveCompanyRequest) (*auth.Employee, error)
+	PreviewUsers(context.Context, *pb.PreviewUsersRequest) (*auth.ImportReport, error)
+	ImportUsers(context.Context, *pb.ImportUsersRequest) (*auth.ImportReport, error)
+	EnterApplication(context.Context, *pb.EnterApplicationRequest) (*auth.LogonUser, error)
+	BeginAuthentication(context.Context, *pb.BeginAuthenticationRequest) (*auth.AuthenticationStep, error)
+	VerifyAuthentication(context.Context, *pb.VerifyAuthenticationRequest) (*auth.AuthenticationStep, error)
+	CompleteAuthentication(context.Context, *pb.CompleteAuthenticationRequest) (*auth.LogonUser, error)
+	CancelAuthentication(context.Context, *pb.CancelAuthenticationRequest) (*core.Null, error)
+	GetMySessions(context.Context, *pb.GetMySessionsRequest) (*auth.SessionDirectory, error)
+	RevokeSession(context.Context, *pb.RevokeSessionRequest) (*core.Null, error)
+	SwitchCompany(context.Context, *pb.SwitchCompanyRequest) (*auth.LogonUser, error)
+	OpenWorkItem(context.Context, *pb.OpenWorkItemRequest) (*auth.WorkItem, error)
+	ClaimWorkItem(context.Context, *pb.ClaimWorkItemRequest) (*auth.WorkItem, error)
+	ReleaseWorkItem(context.Context, *pb.ReleaseWorkItemRequest) (*auth.WorkItem, error)
+	SubmitWorkItem(context.Context, *pb.SubmitWorkItemRequest) (*auth.WorkItem, error)
+	GetWorkItem(context.Context, *pb.GetWorkItemRequest) (*auth.WorkItem, error)
+	BeginStepUp(context.Context, *pb.BeginStepUpRequest) (*auth.StepUpChallenge, error)
+	VerifyStepUp(context.Context, *pb.VerifyStepUpRequest) (*auth.StepUpProof, error)
+	PreviewAgentAccess(context.Context, *pb.PreviewAgentAccessRequest) (*auth.AgentDirectory, error)
+	SetAgentAccess(context.Context, *pb.SetAgentAccessRequest) (*auth.AgentDirectory, error)
+	ListMyAgents(context.Context, *pb.ListMyAgentsRequest) (*auth.AgentDirectory, error)
+	IssueAgent(context.Context, *pb.IssueAgentRequest) (*auth.IssuedAgent, error)
+	RotateAgent(context.Context, *pb.RotateAgentRequest) (*auth.IssuedAgent, error)
+	RevokeAgent(context.Context, *pb.RevokeAgentRequest) (*core.Null, error)
+	RevokeAllCredentials(context.Context, *pb.RevokeAllCredentialsRequest) (*core.Null, error)
+	ProbeAgent(context.Context, *pb.ProbeAgentRequest) (*auth.AgentProbe, error)
+	SaveDataPolicy(context.Context, *pb.SaveDataPolicyRequest) (*auth.DataPolicyState, error)
+	GetDataPolicy(context.Context, *pb.GetDataPolicyRequest) (*auth.DataPolicyState, error)
+	PreviewDataPolicy(context.Context, *pb.PreviewDataPolicyRequest) (*auth.DataPreview, error)
+	PublishDataPolicy(context.Context, *pb.PublishDataPolicyRequest) (*auth.DataPolicyState, error)
+	DisableDataPolicy(context.Context, *pb.DisableDataPolicyRequest) (*auth.DataPolicyState, error)
+	ResolveKnowledge(context.Context, *pb.ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeAgent(context.Context, *pb.ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error)
+	DelegateKnowledgeTask(context.Context, *pb.DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error)
+	ResolveKnowledgeTask(context.Context, *pb.ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error)
+	SendCode(context.Context, *pb.SendCodeRequest) (*auth.AuthenticationStep, error)
+	BeginSecurityFactor(context.Context, *pb.BeginSecurityFactorRequest) (*auth.AuthenticationStep, error)
+	IssueRecoveryCodes(context.Context, *pb.IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error)
+	ApproveRecovery(context.Context, *pb.ApproveRecoveryRequest) (*auth.RecoveryCodes, error)
+	ManagedDirectory(context.Context, *pb.ManagedDirectoryRequest) (*auth.DirectorySnapshot, error)
+	DirectoryHistory(context.Context, *pb.DirectoryHistoryRequest) (*auth.DirectorySnapshot, error)
+	PreviewDirectoryChange(context.Context, *pb.PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error)
+	ApplyDirectoryChange(context.Context, *pb.ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error)
+	InspectCatalog(context.Context, *pb.InspectCatalogRequest) (*auth.CatalogImpact, error)
+	RevisePolicy(context.Context, *pb.RevisePolicyRequest) (*auth.Policy, error)
+	SimulatePolicy(context.Context, *pb.SimulatePolicyRequest) (*auth.AccessDecision, error)
+	QueryAudit(context.Context, *pb.QueryAuditRequest) (*auth.AuditPage, error)
+	ExportAudit(context.Context, *pb.ExportAuditRequest) (*auth.AuditPage, error)
+	PurgeAudit(context.Context, *pb.PurgeAuditRequest) (*auth.SecurityResult, error)
+	BatchRevokeAgents(context.Context, *pb.BatchRevokeAgentsRequest) (*auth.SecurityResult, error)
 }
 
 type Endpoints struct {
-	CreateUserEndpoint       endpoint.Endpoint
-	BatchCreateUsersEndpoint endpoint.Endpoint
-	UpdateUserEndpoint       endpoint.Endpoint
-	ActiveUserEndpoint       endpoint.Endpoint
-	GetUserEndpoint          endpoint.Endpoint
-	ListUserEndpoint         endpoint.Endpoint
-	DeleteUserEndpoint       endpoint.Endpoint
-	UpdatePasswordEndpoint   endpoint.Endpoint
-	LoginEndpoint            endpoint.Endpoint
-	LogoutEndpoint           endpoint.Endpoint
+	CreateUserEndpoint              endpoint.Endpoint
+	BatchCreateUsersEndpoint        endpoint.Endpoint
+	UpdateUserEndpoint              endpoint.Endpoint
+	ActivateAccountEndpoint         endpoint.Endpoint
+	GetUserEndpoint                 endpoint.Endpoint
+	ListUserEndpoint                endpoint.Endpoint
+	DeleteUserEndpoint              endpoint.Endpoint
+	ChangePasswordEndpoint          endpoint.Endpoint
+	SignInEndpoint                  endpoint.Endpoint
+	LogoutEndpoint                  endpoint.Endpoint
+	SetUserStatusEndpoint           endpoint.Endpoint
+	RefreshSessionEndpoint          endpoint.Endpoint
+	GetCurrentUserEndpoint          endpoint.Endpoint
+	CheckAccessEndpoint             endpoint.Endpoint
+	CreateRoleEndpoint              endpoint.Endpoint
+	UpdateRoleEndpoint              endpoint.Endpoint
+	GetRoleEndpoint                 endpoint.Endpoint
+	ListRolesEndpoint               endpoint.Endpoint
+	DeleteRoleEndpoint              endpoint.Endpoint
+	CreatePolicyEndpoint            endpoint.Endpoint
+	UpdatePolicyEndpoint            endpoint.Endpoint
+	GetPolicyEndpoint               endpoint.Endpoint
+	ListPoliciesEndpoint            endpoint.Endpoint
+	DeletePolicyEndpoint            endpoint.Endpoint
+	CreateBindingEndpoint           endpoint.Endpoint
+	UpdateBindingEndpoint           endpoint.Endpoint
+	GetBindingEndpoint              endpoint.Endpoint
+	ListBindingsEndpoint            endpoint.Endpoint
+	DeleteBindingEndpoint           endpoint.Endpoint
+	CreateResourceEndpoint          endpoint.Endpoint
+	UpdateResourceEndpoint          endpoint.Endpoint
+	GetResourceEndpoint             endpoint.Endpoint
+	ListResourcesEndpoint           endpoint.Endpoint
+	DeleteResourceEndpoint          endpoint.Endpoint
+	CreateGroupEndpoint             endpoint.Endpoint
+	UpdateGroupEndpoint             endpoint.Endpoint
+	GetGroupEndpoint                endpoint.Endpoint
+	ListGroupsEndpoint              endpoint.Endpoint
+	DeleteGroupEndpoint             endpoint.Endpoint
+	SaveIdentityDomainEndpoint      endpoint.Endpoint
+	SaveOrgUnitEndpoint             endpoint.Endpoint
+	SaveEmployeeEndpoint            endpoint.Endpoint
+	SavePositionEndpoint            endpoint.Endpoint
+	SaveAssignmentEndpoint          endpoint.Endpoint
+	SaveApplicationEndpoint         endpoint.Endpoint
+	SaveAdmissionEndpoint           endpoint.Endpoint
+	SaveDelegationEndpoint          endpoint.Endpoint
+	SaveAttributeDefinitionEndpoint endpoint.Endpoint
+	GetDirectoryEndpoint            endpoint.Endpoint
+	GetMyDirectoryEndpoint          endpoint.Endpoint
+	PreviewScopeEndpoint            endpoint.Endpoint
+	LeaveCompanyEndpoint            endpoint.Endpoint
+	PreviewUsersEndpoint            endpoint.Endpoint
+	ImportUsersEndpoint             endpoint.Endpoint
+	EnterApplicationEndpoint        endpoint.Endpoint
+	BeginAuthenticationEndpoint     endpoint.Endpoint
+	VerifyAuthenticationEndpoint    endpoint.Endpoint
+	CompleteAuthenticationEndpoint  endpoint.Endpoint
+	CancelAuthenticationEndpoint    endpoint.Endpoint
+	GetMySessionsEndpoint           endpoint.Endpoint
+	RevokeSessionEndpoint           endpoint.Endpoint
+	SwitchCompanyEndpoint           endpoint.Endpoint
+	OpenWorkItemEndpoint            endpoint.Endpoint
+	ClaimWorkItemEndpoint           endpoint.Endpoint
+	ReleaseWorkItemEndpoint         endpoint.Endpoint
+	SubmitWorkItemEndpoint          endpoint.Endpoint
+	GetWorkItemEndpoint             endpoint.Endpoint
+	BeginStepUpEndpoint             endpoint.Endpoint
+	VerifyStepUpEndpoint            endpoint.Endpoint
+	PreviewAgentAccessEndpoint      endpoint.Endpoint
+	SetAgentAccessEndpoint          endpoint.Endpoint
+	ListMyAgentsEndpoint            endpoint.Endpoint
+	IssueAgentEndpoint              endpoint.Endpoint
+	RotateAgentEndpoint             endpoint.Endpoint
+	RevokeAgentEndpoint             endpoint.Endpoint
+	RevokeAllCredentialsEndpoint    endpoint.Endpoint
+	ProbeAgentEndpoint              endpoint.Endpoint
+	SaveDataPolicyEndpoint          endpoint.Endpoint
+	GetDataPolicyEndpoint           endpoint.Endpoint
+	PreviewDataPolicyEndpoint       endpoint.Endpoint
+	PublishDataPolicyEndpoint       endpoint.Endpoint
+	DisableDataPolicyEndpoint       endpoint.Endpoint
+	ResolveKnowledgeEndpoint        endpoint.Endpoint
+	ResolveKnowledgeAgentEndpoint   endpoint.Endpoint
+	DelegateKnowledgeTaskEndpoint   endpoint.Endpoint
+	ResolveKnowledgeTaskEndpoint    endpoint.Endpoint
+	SendCodeEndpoint                endpoint.Endpoint
+	BeginSecurityFactorEndpoint     endpoint.Endpoint
+	IssueRecoveryCodesEndpoint      endpoint.Endpoint
+	ApproveRecoveryEndpoint         endpoint.Endpoint
+	ManagedDirectoryEndpoint        endpoint.Endpoint
+	DirectoryHistoryEndpoint        endpoint.Endpoint
+	PreviewDirectoryChangeEndpoint  endpoint.Endpoint
+	ApplyDirectoryChangeEndpoint    endpoint.Endpoint
+	InspectCatalogEndpoint          endpoint.Endpoint
+	RevisePolicyEndpoint            endpoint.Endpoint
+	SimulatePolicyEndpoint          endpoint.Endpoint
+	QueryAuditEndpoint              endpoint.Endpoint
+	ExportAuditEndpoint             endpoint.Endpoint
+	PurgeAuditEndpoint              endpoint.Endpoint
+	BatchRevokeAgentsEndpoint       endpoint.Endpoint
 }
 
 var _ Client = Endpoints{}
@@ -127,31 +309,31 @@ func MakeUpdateUserEndpoint(client Client) endpoint.Endpoint {
 	}
 }
 
-func (e Endpoints) ActiveUser(ctx context.Context, request *pb.ActiveUserRequest) (*auth.LogonUser, error) {
+func (e Endpoints) ActivateAccount(ctx context.Context, request *pb.ActivateAccountRequest) (*auth.LogonUser, error) {
 	if request == nil {
-		return nil, fmt.Errorf("ActiveUser: nil request")
+		return nil, fmt.Errorf("ActivateAccount: nil request")
 	}
-	if e.ActiveUserEndpoint == nil {
-		return nil, fmt.Errorf("ActiveUser: endpoint is not configured")
+	if e.ActivateAccountEndpoint == nil {
+		return nil, fmt.Errorf("ActivateAccount: endpoint is not configured")
 	}
-	result, err := e.ActiveUserEndpoint(ctx, request)
+	result, err := e.ActivateAccountEndpoint(ctx, request)
 	if err != nil {
 		return nil, err
 	}
 	response, ok := result.(*auth.LogonUser)
 	if !ok || response == nil {
-		return nil, fmt.Errorf("ActiveUser: invalid response type %T", result)
+		return nil, fmt.Errorf("ActivateAccount: invalid response type %T", result)
 	}
 	return response, nil
 }
 
-func MakeActiveUserEndpoint(client Client) endpoint.Endpoint {
+func MakeActivateAccountEndpoint(client Client) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.ActiveUserRequest)
+		req, ok := request.(*pb.ActivateAccountRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("ActiveUser: invalid request type %T", request)
+			return nil, fmt.Errorf("ActivateAccount: invalid request type %T", request)
 		}
-		return client.ActiveUser(ctx, req)
+		return client.ActivateAccount(ctx, req)
 	}
 }
 
@@ -239,59 +421,59 @@ func MakeDeleteUserEndpoint(client Client) endpoint.Endpoint {
 	}
 }
 
-func (e Endpoints) UpdatePassword(ctx context.Context, request *pb.UpdatePasswordRequest) (*core.Null, error) {
+func (e Endpoints) ChangePassword(ctx context.Context, request *pb.ChangePasswordRequest) (*core.Null, error) {
 	if request == nil {
-		return nil, fmt.Errorf("UpdatePassword: nil request")
+		return nil, fmt.Errorf("ChangePassword: nil request")
 	}
-	if e.UpdatePasswordEndpoint == nil {
-		return nil, fmt.Errorf("UpdatePassword: endpoint is not configured")
+	if e.ChangePasswordEndpoint == nil {
+		return nil, fmt.Errorf("ChangePassword: endpoint is not configured")
 	}
-	result, err := e.UpdatePasswordEndpoint(ctx, request)
+	result, err := e.ChangePasswordEndpoint(ctx, request)
 	if err != nil {
 		return nil, err
 	}
 	response, ok := result.(*core.Null)
 	if !ok || response == nil {
-		return nil, fmt.Errorf("UpdatePassword: invalid response type %T", result)
+		return nil, fmt.Errorf("ChangePassword: invalid response type %T", result)
 	}
 	return response, nil
 }
 
-func MakeUpdatePasswordEndpoint(client Client) endpoint.Endpoint {
+func MakeChangePasswordEndpoint(client Client) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.UpdatePasswordRequest)
+		req, ok := request.(*pb.ChangePasswordRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("UpdatePassword: invalid request type %T", request)
+			return nil, fmt.Errorf("ChangePassword: invalid request type %T", request)
 		}
-		return client.UpdatePassword(ctx, req)
+		return client.ChangePassword(ctx, req)
 	}
 }
 
-func (e Endpoints) Login(ctx context.Context, request *pb.LoginRequest) (*auth.LogonUser, error) {
+func (e Endpoints) SignIn(ctx context.Context, request *pb.SignInRequest) (*auth.LogonUser, error) {
 	if request == nil {
-		return nil, fmt.Errorf("Login: nil request")
+		return nil, fmt.Errorf("SignIn: nil request")
 	}
-	if e.LoginEndpoint == nil {
-		return nil, fmt.Errorf("Login: endpoint is not configured")
+	if e.SignInEndpoint == nil {
+		return nil, fmt.Errorf("SignIn: endpoint is not configured")
 	}
-	result, err := e.LoginEndpoint(ctx, request)
+	result, err := e.SignInEndpoint(ctx, request)
 	if err != nil {
 		return nil, err
 	}
 	response, ok := result.(*auth.LogonUser)
 	if !ok || response == nil {
-		return nil, fmt.Errorf("Login: invalid response type %T", result)
+		return nil, fmt.Errorf("SignIn: invalid response type %T", result)
 	}
 	return response, nil
 }
 
-func MakeLoginEndpoint(client Client) endpoint.Endpoint {
+func MakeSignInEndpoint(client Client) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.LoginRequest)
+		req, ok := request.(*pb.SignInRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("Login: invalid request type %T", request)
+			return nil, fmt.Errorf("SignIn: invalid request type %T", request)
 		}
-		return client.Login(ctx, req)
+		return client.SignIn(ctx, req)
 	}
 }
 
@@ -320,5 +502,2553 @@ func MakeLogoutEndpoint(client Client) endpoint.Endpoint {
 			return nil, fmt.Errorf("Logout: invalid request type %T", request)
 		}
 		return client.Logout(ctx, req)
+	}
+}
+
+func (e Endpoints) SetUserStatus(ctx context.Context, request *pb.SetUserStatusRequest) (*auth.User, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SetUserStatus: nil request")
+	}
+	if e.SetUserStatusEndpoint == nil {
+		return nil, fmt.Errorf("SetUserStatus: endpoint is not configured")
+	}
+	result, err := e.SetUserStatusEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.User)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SetUserStatus: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSetUserStatusEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SetUserStatusRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SetUserStatus: invalid request type %T", request)
+		}
+		return client.SetUserStatus(ctx, req)
+	}
+}
+
+func (e Endpoints) RefreshSession(ctx context.Context, request *pb.RefreshSessionRequest) (*auth.LogonUser, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RefreshSession: nil request")
+	}
+	if e.RefreshSessionEndpoint == nil {
+		return nil, fmt.Errorf("RefreshSession: endpoint is not configured")
+	}
+	result, err := e.RefreshSessionEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.LogonUser)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RefreshSession: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRefreshSessionEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RefreshSessionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RefreshSession: invalid request type %T", request)
+		}
+		return client.RefreshSession(ctx, req)
+	}
+}
+
+func (e Endpoints) GetCurrentUser(ctx context.Context, request *pb.GetCurrentUserRequest) (*auth.User, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetCurrentUser: nil request")
+	}
+	if e.GetCurrentUserEndpoint == nil {
+		return nil, fmt.Errorf("GetCurrentUser: endpoint is not configured")
+	}
+	result, err := e.GetCurrentUserEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.User)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetCurrentUser: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetCurrentUserEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetCurrentUserRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetCurrentUser: invalid request type %T", request)
+		}
+		return client.GetCurrentUser(ctx, req)
+	}
+}
+
+func (e Endpoints) CheckAccess(ctx context.Context, request *pb.CheckAccessRequest) (*auth.AccessDecision, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CheckAccess: nil request")
+	}
+	if e.CheckAccessEndpoint == nil {
+		return nil, fmt.Errorf("CheckAccess: endpoint is not configured")
+	}
+	result, err := e.CheckAccessEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AccessDecision)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CheckAccess: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCheckAccessEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CheckAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CheckAccess: invalid request type %T", request)
+		}
+		return client.CheckAccess(ctx, req)
+	}
+}
+
+func (e Endpoints) CreateRole(ctx context.Context, request *pb.CreateRoleRequest) (*auth.Role, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CreateRole: nil request")
+	}
+	if e.CreateRoleEndpoint == nil {
+		return nil, fmt.Errorf("CreateRole: endpoint is not configured")
+	}
+	result, err := e.CreateRoleEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Role)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CreateRole: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCreateRoleEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateRole: invalid request type %T", request)
+		}
+		return client.CreateRole(ctx, req)
+	}
+}
+
+func (e Endpoints) UpdateRole(ctx context.Context, request *pb.UpdateRoleRequest) (*auth.Role, error) {
+	if request == nil {
+		return nil, fmt.Errorf("UpdateRole: nil request")
+	}
+	if e.UpdateRoleEndpoint == nil {
+		return nil, fmt.Errorf("UpdateRole: endpoint is not configured")
+	}
+	result, err := e.UpdateRoleEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Role)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("UpdateRole: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeUpdateRoleEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateRole: invalid request type %T", request)
+		}
+		return client.UpdateRole(ctx, req)
+	}
+}
+
+func (e Endpoints) GetRole(ctx context.Context, request *pb.GetRoleRequest) (*auth.Role, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetRole: nil request")
+	}
+	if e.GetRoleEndpoint == nil {
+		return nil, fmt.Errorf("GetRole: endpoint is not configured")
+	}
+	result, err := e.GetRoleEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Role)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetRole: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetRoleEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetRole: invalid request type %T", request)
+		}
+		return client.GetRole(ctx, req)
+	}
+}
+
+func (e Endpoints) ListRoles(ctx context.Context, request *pb.ListRolesRequest) (*pb.ListRolesResponse, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListRoles: nil request")
+	}
+	if e.ListRolesEndpoint == nil {
+		return nil, fmt.Errorf("ListRoles: endpoint is not configured")
+	}
+	result, err := e.ListRolesEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*pb.ListRolesResponse)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListRoles: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListRolesEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListRolesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListRoles: invalid request type %T", request)
+		}
+		return client.ListRoles(ctx, req)
+	}
+}
+
+func (e Endpoints) DeleteRole(ctx context.Context, request *pb.DeleteRoleRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DeleteRole: nil request")
+	}
+	if e.DeleteRoleEndpoint == nil {
+		return nil, fmt.Errorf("DeleteRole: endpoint is not configured")
+	}
+	result, err := e.DeleteRoleEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DeleteRole: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDeleteRoleEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteRole: invalid request type %T", request)
+		}
+		return client.DeleteRole(ctx, req)
+	}
+}
+
+func (e Endpoints) CreatePolicy(ctx context.Context, request *pb.CreatePolicyRequest) (*auth.Policy, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CreatePolicy: nil request")
+	}
+	if e.CreatePolicyEndpoint == nil {
+		return nil, fmt.Errorf("CreatePolicy: endpoint is not configured")
+	}
+	result, err := e.CreatePolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Policy)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CreatePolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCreatePolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreatePolicy: invalid request type %T", request)
+		}
+		return client.CreatePolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) UpdatePolicy(ctx context.Context, request *pb.UpdatePolicyRequest) (*auth.Policy, error) {
+	if request == nil {
+		return nil, fmt.Errorf("UpdatePolicy: nil request")
+	}
+	if e.UpdatePolicyEndpoint == nil {
+		return nil, fmt.Errorf("UpdatePolicy: endpoint is not configured")
+	}
+	result, err := e.UpdatePolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Policy)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("UpdatePolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeUpdatePolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdatePolicy: invalid request type %T", request)
+		}
+		return client.UpdatePolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) GetPolicy(ctx context.Context, request *pb.GetPolicyRequest) (*auth.Policy, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetPolicy: nil request")
+	}
+	if e.GetPolicyEndpoint == nil {
+		return nil, fmt.Errorf("GetPolicy: endpoint is not configured")
+	}
+	result, err := e.GetPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Policy)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetPolicy: invalid request type %T", request)
+		}
+		return client.GetPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) ListPolicies(ctx context.Context, request *pb.ListPoliciesRequest) (*pb.ListPoliciesResponse, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListPolicies: nil request")
+	}
+	if e.ListPoliciesEndpoint == nil {
+		return nil, fmt.Errorf("ListPolicies: endpoint is not configured")
+	}
+	result, err := e.ListPoliciesEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*pb.ListPoliciesResponse)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListPolicies: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListPoliciesEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListPoliciesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListPolicies: invalid request type %T", request)
+		}
+		return client.ListPolicies(ctx, req)
+	}
+}
+
+func (e Endpoints) DeletePolicy(ctx context.Context, request *pb.DeletePolicyRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DeletePolicy: nil request")
+	}
+	if e.DeletePolicyEndpoint == nil {
+		return nil, fmt.Errorf("DeletePolicy: endpoint is not configured")
+	}
+	result, err := e.DeletePolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DeletePolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDeletePolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeletePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeletePolicy: invalid request type %T", request)
+		}
+		return client.DeletePolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) CreateBinding(ctx context.Context, request *pb.CreateBindingRequest) (*auth.Binding, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CreateBinding: nil request")
+	}
+	if e.CreateBindingEndpoint == nil {
+		return nil, fmt.Errorf("CreateBinding: endpoint is not configured")
+	}
+	result, err := e.CreateBindingEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Binding)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CreateBinding: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCreateBindingEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateBinding: invalid request type %T", request)
+		}
+		return client.CreateBinding(ctx, req)
+	}
+}
+
+func (e Endpoints) UpdateBinding(ctx context.Context, request *pb.UpdateBindingRequest) (*auth.Binding, error) {
+	if request == nil {
+		return nil, fmt.Errorf("UpdateBinding: nil request")
+	}
+	if e.UpdateBindingEndpoint == nil {
+		return nil, fmt.Errorf("UpdateBinding: endpoint is not configured")
+	}
+	result, err := e.UpdateBindingEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Binding)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("UpdateBinding: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeUpdateBindingEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateBinding: invalid request type %T", request)
+		}
+		return client.UpdateBinding(ctx, req)
+	}
+}
+
+func (e Endpoints) GetBinding(ctx context.Context, request *pb.GetBindingRequest) (*auth.Binding, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetBinding: nil request")
+	}
+	if e.GetBindingEndpoint == nil {
+		return nil, fmt.Errorf("GetBinding: endpoint is not configured")
+	}
+	result, err := e.GetBindingEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Binding)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetBinding: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetBindingEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetBinding: invalid request type %T", request)
+		}
+		return client.GetBinding(ctx, req)
+	}
+}
+
+func (e Endpoints) ListBindings(ctx context.Context, request *pb.ListBindingsRequest) (*pb.ListBindingsResponse, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListBindings: nil request")
+	}
+	if e.ListBindingsEndpoint == nil {
+		return nil, fmt.Errorf("ListBindings: endpoint is not configured")
+	}
+	result, err := e.ListBindingsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*pb.ListBindingsResponse)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListBindings: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListBindingsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListBindingsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListBindings: invalid request type %T", request)
+		}
+		return client.ListBindings(ctx, req)
+	}
+}
+
+func (e Endpoints) DeleteBinding(ctx context.Context, request *pb.DeleteBindingRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DeleteBinding: nil request")
+	}
+	if e.DeleteBindingEndpoint == nil {
+		return nil, fmt.Errorf("DeleteBinding: endpoint is not configured")
+	}
+	result, err := e.DeleteBindingEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DeleteBinding: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDeleteBindingEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteBinding: invalid request type %T", request)
+		}
+		return client.DeleteBinding(ctx, req)
+	}
+}
+
+func (e Endpoints) CreateResource(ctx context.Context, request *pb.CreateResourceRequest) (*auth.Resource, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CreateResource: nil request")
+	}
+	if e.CreateResourceEndpoint == nil {
+		return nil, fmt.Errorf("CreateResource: endpoint is not configured")
+	}
+	result, err := e.CreateResourceEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Resource)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CreateResource: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCreateResourceEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateResource: invalid request type %T", request)
+		}
+		return client.CreateResource(ctx, req)
+	}
+}
+
+func (e Endpoints) UpdateResource(ctx context.Context, request *pb.UpdateResourceRequest) (*auth.Resource, error) {
+	if request == nil {
+		return nil, fmt.Errorf("UpdateResource: nil request")
+	}
+	if e.UpdateResourceEndpoint == nil {
+		return nil, fmt.Errorf("UpdateResource: endpoint is not configured")
+	}
+	result, err := e.UpdateResourceEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Resource)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("UpdateResource: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeUpdateResourceEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateResource: invalid request type %T", request)
+		}
+		return client.UpdateResource(ctx, req)
+	}
+}
+
+func (e Endpoints) GetResource(ctx context.Context, request *pb.GetResourceRequest) (*auth.Resource, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetResource: nil request")
+	}
+	if e.GetResourceEndpoint == nil {
+		return nil, fmt.Errorf("GetResource: endpoint is not configured")
+	}
+	result, err := e.GetResourceEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Resource)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetResource: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetResourceEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetResource: invalid request type %T", request)
+		}
+		return client.GetResource(ctx, req)
+	}
+}
+
+func (e Endpoints) ListResources(ctx context.Context, request *pb.ListResourcesRequest) (*pb.ListResourcesResponse, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListResources: nil request")
+	}
+	if e.ListResourcesEndpoint == nil {
+		return nil, fmt.Errorf("ListResources: endpoint is not configured")
+	}
+	result, err := e.ListResourcesEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*pb.ListResourcesResponse)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListResources: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListResourcesEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListResourcesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListResources: invalid request type %T", request)
+		}
+		return client.ListResources(ctx, req)
+	}
+}
+
+func (e Endpoints) DeleteResource(ctx context.Context, request *pb.DeleteResourceRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DeleteResource: nil request")
+	}
+	if e.DeleteResourceEndpoint == nil {
+		return nil, fmt.Errorf("DeleteResource: endpoint is not configured")
+	}
+	result, err := e.DeleteResourceEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DeleteResource: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDeleteResourceEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteResource: invalid request type %T", request)
+		}
+		return client.DeleteResource(ctx, req)
+	}
+}
+
+func (e Endpoints) CreateGroup(ctx context.Context, request *pb.CreateGroupRequest) (*auth.Group, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CreateGroup: nil request")
+	}
+	if e.CreateGroupEndpoint == nil {
+		return nil, fmt.Errorf("CreateGroup: endpoint is not configured")
+	}
+	result, err := e.CreateGroupEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Group)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CreateGroup: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCreateGroupEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateGroup: invalid request type %T", request)
+		}
+		return client.CreateGroup(ctx, req)
+	}
+}
+
+func (e Endpoints) UpdateGroup(ctx context.Context, request *pb.UpdateGroupRequest) (*auth.Group, error) {
+	if request == nil {
+		return nil, fmt.Errorf("UpdateGroup: nil request")
+	}
+	if e.UpdateGroupEndpoint == nil {
+		return nil, fmt.Errorf("UpdateGroup: endpoint is not configured")
+	}
+	result, err := e.UpdateGroupEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Group)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("UpdateGroup: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeUpdateGroupEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateGroup: invalid request type %T", request)
+		}
+		return client.UpdateGroup(ctx, req)
+	}
+}
+
+func (e Endpoints) GetGroup(ctx context.Context, request *pb.GetGroupRequest) (*auth.Group, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetGroup: nil request")
+	}
+	if e.GetGroupEndpoint == nil {
+		return nil, fmt.Errorf("GetGroup: endpoint is not configured")
+	}
+	result, err := e.GetGroupEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Group)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetGroup: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetGroupEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetGroup: invalid request type %T", request)
+		}
+		return client.GetGroup(ctx, req)
+	}
+}
+
+func (e Endpoints) ListGroups(ctx context.Context, request *pb.ListGroupsRequest) (*pb.ListGroupsResponse, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListGroups: nil request")
+	}
+	if e.ListGroupsEndpoint == nil {
+		return nil, fmt.Errorf("ListGroups: endpoint is not configured")
+	}
+	result, err := e.ListGroupsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*pb.ListGroupsResponse)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListGroups: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListGroupsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListGroupsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListGroups: invalid request type %T", request)
+		}
+		return client.ListGroups(ctx, req)
+	}
+}
+
+func (e Endpoints) DeleteGroup(ctx context.Context, request *pb.DeleteGroupRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DeleteGroup: nil request")
+	}
+	if e.DeleteGroupEndpoint == nil {
+		return nil, fmt.Errorf("DeleteGroup: endpoint is not configured")
+	}
+	result, err := e.DeleteGroupEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DeleteGroup: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDeleteGroupEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteGroup: invalid request type %T", request)
+		}
+		return client.DeleteGroup(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveIdentityDomain(ctx context.Context, request *pb.SaveIdentityDomainRequest) (*auth.IdentityDomain, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveIdentityDomain: nil request")
+	}
+	if e.SaveIdentityDomainEndpoint == nil {
+		return nil, fmt.Errorf("SaveIdentityDomain: endpoint is not configured")
+	}
+	result, err := e.SaveIdentityDomainEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.IdentityDomain)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveIdentityDomain: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveIdentityDomainEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveIdentityDomainRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveIdentityDomain: invalid request type %T", request)
+		}
+		return client.SaveIdentityDomain(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveOrgUnit(ctx context.Context, request *pb.SaveOrgUnitRequest) (*auth.OrgUnit, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveOrgUnit: nil request")
+	}
+	if e.SaveOrgUnitEndpoint == nil {
+		return nil, fmt.Errorf("SaveOrgUnit: endpoint is not configured")
+	}
+	result, err := e.SaveOrgUnitEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.OrgUnit)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveOrgUnit: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveOrgUnitEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveOrgUnitRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveOrgUnit: invalid request type %T", request)
+		}
+		return client.SaveOrgUnit(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveEmployee(ctx context.Context, request *pb.SaveEmployeeRequest) (*auth.Employee, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveEmployee: nil request")
+	}
+	if e.SaveEmployeeEndpoint == nil {
+		return nil, fmt.Errorf("SaveEmployee: endpoint is not configured")
+	}
+	result, err := e.SaveEmployeeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Employee)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveEmployee: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveEmployeeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveEmployeeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveEmployee: invalid request type %T", request)
+		}
+		return client.SaveEmployee(ctx, req)
+	}
+}
+
+func (e Endpoints) SavePosition(ctx context.Context, request *pb.SavePositionRequest) (*auth.Position, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SavePosition: nil request")
+	}
+	if e.SavePositionEndpoint == nil {
+		return nil, fmt.Errorf("SavePosition: endpoint is not configured")
+	}
+	result, err := e.SavePositionEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Position)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SavePosition: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSavePositionEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SavePositionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SavePosition: invalid request type %T", request)
+		}
+		return client.SavePosition(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveAssignment(ctx context.Context, request *pb.SaveAssignmentRequest) (*auth.Assignment, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveAssignment: nil request")
+	}
+	if e.SaveAssignmentEndpoint == nil {
+		return nil, fmt.Errorf("SaveAssignment: endpoint is not configured")
+	}
+	result, err := e.SaveAssignmentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Assignment)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveAssignment: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveAssignmentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAssignmentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAssignment: invalid request type %T", request)
+		}
+		return client.SaveAssignment(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveApplication(ctx context.Context, request *pb.SaveApplicationRequest) (*auth.Application, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveApplication: nil request")
+	}
+	if e.SaveApplicationEndpoint == nil {
+		return nil, fmt.Errorf("SaveApplication: endpoint is not configured")
+	}
+	result, err := e.SaveApplicationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Application)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveApplication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveApplicationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveApplicationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveApplication: invalid request type %T", request)
+		}
+		return client.SaveApplication(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveAdmission(ctx context.Context, request *pb.SaveAdmissionRequest) (*auth.Admission, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveAdmission: nil request")
+	}
+	if e.SaveAdmissionEndpoint == nil {
+		return nil, fmt.Errorf("SaveAdmission: endpoint is not configured")
+	}
+	result, err := e.SaveAdmissionEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Admission)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveAdmission: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveAdmissionEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAdmissionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAdmission: invalid request type %T", request)
+		}
+		return client.SaveAdmission(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveDelegation(ctx context.Context, request *pb.SaveDelegationRequest) (*auth.Delegation, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveDelegation: nil request")
+	}
+	if e.SaveDelegationEndpoint == nil {
+		return nil, fmt.Errorf("SaveDelegation: endpoint is not configured")
+	}
+	result, err := e.SaveDelegationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Delegation)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveDelegation: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveDelegationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveDelegationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveDelegation: invalid request type %T", request)
+		}
+		return client.SaveDelegation(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveAttributeDefinition(ctx context.Context, request *pb.SaveAttributeDefinitionRequest) (*auth.AttributeDefinition, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveAttributeDefinition: nil request")
+	}
+	if e.SaveAttributeDefinitionEndpoint == nil {
+		return nil, fmt.Errorf("SaveAttributeDefinition: endpoint is not configured")
+	}
+	result, err := e.SaveAttributeDefinitionEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AttributeDefinition)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveAttributeDefinition: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveAttributeDefinitionEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAttributeDefinitionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAttributeDefinition: invalid request type %T", request)
+		}
+		return client.SaveAttributeDefinition(ctx, req)
+	}
+}
+
+func (e Endpoints) GetDirectory(ctx context.Context, request *pb.GetDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetDirectory: nil request")
+	}
+	if e.GetDirectoryEndpoint == nil {
+		return nil, fmt.Errorf("GetDirectory: endpoint is not configured")
+	}
+	result, err := e.GetDirectoryEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectorySnapshot)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetDirectory: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetDirectoryEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetDirectory: invalid request type %T", request)
+		}
+		return client.GetDirectory(ctx, req)
+	}
+}
+
+func (e Endpoints) GetMyDirectory(ctx context.Context, request *pb.GetMyDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetMyDirectory: nil request")
+	}
+	if e.GetMyDirectoryEndpoint == nil {
+		return nil, fmt.Errorf("GetMyDirectory: endpoint is not configured")
+	}
+	result, err := e.GetMyDirectoryEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectorySnapshot)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetMyDirectory: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetMyDirectoryEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMyDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMyDirectory: invalid request type %T", request)
+		}
+		return client.GetMyDirectory(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewScope(ctx context.Context, request *pb.PreviewScopeRequest) (*auth.ScopePreview, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewScope: nil request")
+	}
+	if e.PreviewScopeEndpoint == nil {
+		return nil, fmt.Errorf("PreviewScope: endpoint is not configured")
+	}
+	result, err := e.PreviewScopeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.ScopePreview)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewScope: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewScopeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewScopeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewScope: invalid request type %T", request)
+		}
+		return client.PreviewScope(ctx, req)
+	}
+}
+
+func (e Endpoints) LeaveCompany(ctx context.Context, request *pb.LeaveCompanyRequest) (*auth.Employee, error) {
+	if request == nil {
+		return nil, fmt.Errorf("LeaveCompany: nil request")
+	}
+	if e.LeaveCompanyEndpoint == nil {
+		return nil, fmt.Errorf("LeaveCompany: endpoint is not configured")
+	}
+	result, err := e.LeaveCompanyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Employee)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("LeaveCompany: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeLeaveCompanyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.LeaveCompanyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("LeaveCompany: invalid request type %T", request)
+		}
+		return client.LeaveCompany(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewUsers(ctx context.Context, request *pb.PreviewUsersRequest) (*auth.ImportReport, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewUsers: nil request")
+	}
+	if e.PreviewUsersEndpoint == nil {
+		return nil, fmt.Errorf("PreviewUsers: endpoint is not configured")
+	}
+	result, err := e.PreviewUsersEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.ImportReport)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewUsers: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewUsersEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewUsersRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewUsers: invalid request type %T", request)
+		}
+		return client.PreviewUsers(ctx, req)
+	}
+}
+
+func (e Endpoints) ImportUsers(ctx context.Context, request *pb.ImportUsersRequest) (*auth.ImportReport, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ImportUsers: nil request")
+	}
+	if e.ImportUsersEndpoint == nil {
+		return nil, fmt.Errorf("ImportUsers: endpoint is not configured")
+	}
+	result, err := e.ImportUsersEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.ImportReport)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ImportUsers: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeImportUsersEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ImportUsersRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ImportUsers: invalid request type %T", request)
+		}
+		return client.ImportUsers(ctx, req)
+	}
+}
+
+func (e Endpoints) EnterApplication(ctx context.Context, request *pb.EnterApplicationRequest) (*auth.LogonUser, error) {
+	if request == nil {
+		return nil, fmt.Errorf("EnterApplication: nil request")
+	}
+	if e.EnterApplicationEndpoint == nil {
+		return nil, fmt.Errorf("EnterApplication: endpoint is not configured")
+	}
+	result, err := e.EnterApplicationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.LogonUser)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("EnterApplication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeEnterApplicationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.EnterApplicationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("EnterApplication: invalid request type %T", request)
+		}
+		return client.EnterApplication(ctx, req)
+	}
+}
+
+func (e Endpoints) BeginAuthentication(ctx context.Context, request *pb.BeginAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	if request == nil {
+		return nil, fmt.Errorf("BeginAuthentication: nil request")
+	}
+	if e.BeginAuthenticationEndpoint == nil {
+		return nil, fmt.Errorf("BeginAuthentication: endpoint is not configured")
+	}
+	result, err := e.BeginAuthenticationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuthenticationStep)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("BeginAuthentication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeBeginAuthenticationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginAuthentication: invalid request type %T", request)
+		}
+		return client.BeginAuthentication(ctx, req)
+	}
+}
+
+func (e Endpoints) VerifyAuthentication(ctx context.Context, request *pb.VerifyAuthenticationRequest) (*auth.AuthenticationStep, error) {
+	if request == nil {
+		return nil, fmt.Errorf("VerifyAuthentication: nil request")
+	}
+	if e.VerifyAuthenticationEndpoint == nil {
+		return nil, fmt.Errorf("VerifyAuthentication: endpoint is not configured")
+	}
+	result, err := e.VerifyAuthenticationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuthenticationStep)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("VerifyAuthentication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeVerifyAuthenticationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.VerifyAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("VerifyAuthentication: invalid request type %T", request)
+		}
+		return client.VerifyAuthentication(ctx, req)
+	}
+}
+
+func (e Endpoints) CompleteAuthentication(ctx context.Context, request *pb.CompleteAuthenticationRequest) (*auth.LogonUser, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CompleteAuthentication: nil request")
+	}
+	if e.CompleteAuthenticationEndpoint == nil {
+		return nil, fmt.Errorf("CompleteAuthentication: endpoint is not configured")
+	}
+	result, err := e.CompleteAuthenticationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.LogonUser)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CompleteAuthentication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCompleteAuthenticationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CompleteAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CompleteAuthentication: invalid request type %T", request)
+		}
+		return client.CompleteAuthentication(ctx, req)
+	}
+}
+
+func (e Endpoints) CancelAuthentication(ctx context.Context, request *pb.CancelAuthenticationRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("CancelAuthentication: nil request")
+	}
+	if e.CancelAuthenticationEndpoint == nil {
+		return nil, fmt.Errorf("CancelAuthentication: endpoint is not configured")
+	}
+	result, err := e.CancelAuthenticationEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("CancelAuthentication: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeCancelAuthenticationEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CancelAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CancelAuthentication: invalid request type %T", request)
+		}
+		return client.CancelAuthentication(ctx, req)
+	}
+}
+
+func (e Endpoints) GetMySessions(ctx context.Context, request *pb.GetMySessionsRequest) (*auth.SessionDirectory, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetMySessions: nil request")
+	}
+	if e.GetMySessionsEndpoint == nil {
+		return nil, fmt.Errorf("GetMySessions: endpoint is not configured")
+	}
+	result, err := e.GetMySessionsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.SessionDirectory)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetMySessions: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetMySessionsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMySessionsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMySessions: invalid request type %T", request)
+		}
+		return client.GetMySessions(ctx, req)
+	}
+}
+
+func (e Endpoints) RevokeSession(ctx context.Context, request *pb.RevokeSessionRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RevokeSession: nil request")
+	}
+	if e.RevokeSessionEndpoint == nil {
+		return nil, fmt.Errorf("RevokeSession: endpoint is not configured")
+	}
+	result, err := e.RevokeSessionEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RevokeSession: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRevokeSessionEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeSessionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeSession: invalid request type %T", request)
+		}
+		return client.RevokeSession(ctx, req)
+	}
+}
+
+func (e Endpoints) SwitchCompany(ctx context.Context, request *pb.SwitchCompanyRequest) (*auth.LogonUser, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SwitchCompany: nil request")
+	}
+	if e.SwitchCompanyEndpoint == nil {
+		return nil, fmt.Errorf("SwitchCompany: endpoint is not configured")
+	}
+	result, err := e.SwitchCompanyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.LogonUser)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SwitchCompany: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSwitchCompanyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SwitchCompanyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SwitchCompany: invalid request type %T", request)
+		}
+		return client.SwitchCompany(ctx, req)
+	}
+}
+
+func (e Endpoints) OpenWorkItem(ctx context.Context, request *pb.OpenWorkItemRequest) (*auth.WorkItem, error) {
+	if request == nil {
+		return nil, fmt.Errorf("OpenWorkItem: nil request")
+	}
+	if e.OpenWorkItemEndpoint == nil {
+		return nil, fmt.Errorf("OpenWorkItem: endpoint is not configured")
+	}
+	result, err := e.OpenWorkItemEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.WorkItem)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("OpenWorkItem: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeOpenWorkItemEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.OpenWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("OpenWorkItem: invalid request type %T", request)
+		}
+		return client.OpenWorkItem(ctx, req)
+	}
+}
+
+func (e Endpoints) ClaimWorkItem(ctx context.Context, request *pb.ClaimWorkItemRequest) (*auth.WorkItem, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ClaimWorkItem: nil request")
+	}
+	if e.ClaimWorkItemEndpoint == nil {
+		return nil, fmt.Errorf("ClaimWorkItem: endpoint is not configured")
+	}
+	result, err := e.ClaimWorkItemEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.WorkItem)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ClaimWorkItem: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeClaimWorkItemEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ClaimWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ClaimWorkItem: invalid request type %T", request)
+		}
+		return client.ClaimWorkItem(ctx, req)
+	}
+}
+
+func (e Endpoints) ReleaseWorkItem(ctx context.Context, request *pb.ReleaseWorkItemRequest) (*auth.WorkItem, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ReleaseWorkItem: nil request")
+	}
+	if e.ReleaseWorkItemEndpoint == nil {
+		return nil, fmt.Errorf("ReleaseWorkItem: endpoint is not configured")
+	}
+	result, err := e.ReleaseWorkItemEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.WorkItem)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ReleaseWorkItem: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeReleaseWorkItemEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ReleaseWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ReleaseWorkItem: invalid request type %T", request)
+		}
+		return client.ReleaseWorkItem(ctx, req)
+	}
+}
+
+func (e Endpoints) SubmitWorkItem(ctx context.Context, request *pb.SubmitWorkItemRequest) (*auth.WorkItem, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SubmitWorkItem: nil request")
+	}
+	if e.SubmitWorkItemEndpoint == nil {
+		return nil, fmt.Errorf("SubmitWorkItem: endpoint is not configured")
+	}
+	result, err := e.SubmitWorkItemEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.WorkItem)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SubmitWorkItem: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSubmitWorkItemEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SubmitWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SubmitWorkItem: invalid request type %T", request)
+		}
+		return client.SubmitWorkItem(ctx, req)
+	}
+}
+
+func (e Endpoints) GetWorkItem(ctx context.Context, request *pb.GetWorkItemRequest) (*auth.WorkItem, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetWorkItem: nil request")
+	}
+	if e.GetWorkItemEndpoint == nil {
+		return nil, fmt.Errorf("GetWorkItem: endpoint is not configured")
+	}
+	result, err := e.GetWorkItemEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.WorkItem)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetWorkItem: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetWorkItemEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetWorkItem: invalid request type %T", request)
+		}
+		return client.GetWorkItem(ctx, req)
+	}
+}
+
+func (e Endpoints) BeginStepUp(ctx context.Context, request *pb.BeginStepUpRequest) (*auth.StepUpChallenge, error) {
+	if request == nil {
+		return nil, fmt.Errorf("BeginStepUp: nil request")
+	}
+	if e.BeginStepUpEndpoint == nil {
+		return nil, fmt.Errorf("BeginStepUp: endpoint is not configured")
+	}
+	result, err := e.BeginStepUpEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.StepUpChallenge)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("BeginStepUp: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeBeginStepUpEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginStepUpRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginStepUp: invalid request type %T", request)
+		}
+		return client.BeginStepUp(ctx, req)
+	}
+}
+
+func (e Endpoints) VerifyStepUp(ctx context.Context, request *pb.VerifyStepUpRequest) (*auth.StepUpProof, error) {
+	if request == nil {
+		return nil, fmt.Errorf("VerifyStepUp: nil request")
+	}
+	if e.VerifyStepUpEndpoint == nil {
+		return nil, fmt.Errorf("VerifyStepUp: endpoint is not configured")
+	}
+	result, err := e.VerifyStepUpEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.StepUpProof)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("VerifyStepUp: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeVerifyStepUpEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.VerifyStepUpRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("VerifyStepUp: invalid request type %T", request)
+		}
+		return client.VerifyStepUp(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewAgentAccess(ctx context.Context, request *pb.PreviewAgentAccessRequest) (*auth.AgentDirectory, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewAgentAccess: nil request")
+	}
+	if e.PreviewAgentAccessEndpoint == nil {
+		return nil, fmt.Errorf("PreviewAgentAccess: endpoint is not configured")
+	}
+	result, err := e.PreviewAgentAccessEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AgentDirectory)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewAgentAccess: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewAgentAccessEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewAgentAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewAgentAccess: invalid request type %T", request)
+		}
+		return client.PreviewAgentAccess(ctx, req)
+	}
+}
+
+func (e Endpoints) SetAgentAccess(ctx context.Context, request *pb.SetAgentAccessRequest) (*auth.AgentDirectory, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SetAgentAccess: nil request")
+	}
+	if e.SetAgentAccessEndpoint == nil {
+		return nil, fmt.Errorf("SetAgentAccess: endpoint is not configured")
+	}
+	result, err := e.SetAgentAccessEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AgentDirectory)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SetAgentAccess: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSetAgentAccessEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SetAgentAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SetAgentAccess: invalid request type %T", request)
+		}
+		return client.SetAgentAccess(ctx, req)
+	}
+}
+
+func (e Endpoints) ListMyAgents(ctx context.Context, request *pb.ListMyAgentsRequest) (*auth.AgentDirectory, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ListMyAgents: nil request")
+	}
+	if e.ListMyAgentsEndpoint == nil {
+		return nil, fmt.Errorf("ListMyAgents: endpoint is not configured")
+	}
+	result, err := e.ListMyAgentsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AgentDirectory)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ListMyAgents: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeListMyAgentsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListMyAgentsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListMyAgents: invalid request type %T", request)
+		}
+		return client.ListMyAgents(ctx, req)
+	}
+}
+
+func (e Endpoints) IssueAgent(ctx context.Context, request *pb.IssueAgentRequest) (*auth.IssuedAgent, error) {
+	if request == nil {
+		return nil, fmt.Errorf("IssueAgent: nil request")
+	}
+	if e.IssueAgentEndpoint == nil {
+		return nil, fmt.Errorf("IssueAgent: endpoint is not configured")
+	}
+	result, err := e.IssueAgentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.IssuedAgent)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("IssueAgent: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeIssueAgentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.IssueAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("IssueAgent: invalid request type %T", request)
+		}
+		return client.IssueAgent(ctx, req)
+	}
+}
+
+func (e Endpoints) RotateAgent(ctx context.Context, request *pb.RotateAgentRequest) (*auth.IssuedAgent, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RotateAgent: nil request")
+	}
+	if e.RotateAgentEndpoint == nil {
+		return nil, fmt.Errorf("RotateAgent: endpoint is not configured")
+	}
+	result, err := e.RotateAgentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.IssuedAgent)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RotateAgent: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRotateAgentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RotateAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RotateAgent: invalid request type %T", request)
+		}
+		return client.RotateAgent(ctx, req)
+	}
+}
+
+func (e Endpoints) RevokeAgent(ctx context.Context, request *pb.RevokeAgentRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RevokeAgent: nil request")
+	}
+	if e.RevokeAgentEndpoint == nil {
+		return nil, fmt.Errorf("RevokeAgent: endpoint is not configured")
+	}
+	result, err := e.RevokeAgentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RevokeAgent: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRevokeAgentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeAgent: invalid request type %T", request)
+		}
+		return client.RevokeAgent(ctx, req)
+	}
+}
+
+func (e Endpoints) RevokeAllCredentials(ctx context.Context, request *pb.RevokeAllCredentialsRequest) (*core.Null, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RevokeAllCredentials: nil request")
+	}
+	if e.RevokeAllCredentialsEndpoint == nil {
+		return nil, fmt.Errorf("RevokeAllCredentials: endpoint is not configured")
+	}
+	result, err := e.RevokeAllCredentialsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*core.Null)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RevokeAllCredentials: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRevokeAllCredentialsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeAllCredentialsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeAllCredentials: invalid request type %T", request)
+		}
+		return client.RevokeAllCredentials(ctx, req)
+	}
+}
+
+func (e Endpoints) ProbeAgent(ctx context.Context, request *pb.ProbeAgentRequest) (*auth.AgentProbe, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ProbeAgent: nil request")
+	}
+	if e.ProbeAgentEndpoint == nil {
+		return nil, fmt.Errorf("ProbeAgent: endpoint is not configured")
+	}
+	result, err := e.ProbeAgentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AgentProbe)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ProbeAgent: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeProbeAgentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ProbeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ProbeAgent: invalid request type %T", request)
+		}
+		return client.ProbeAgent(ctx, req)
+	}
+}
+
+func (e Endpoints) SaveDataPolicy(ctx context.Context, request *pb.SaveDataPolicyRequest) (*auth.DataPolicyState, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SaveDataPolicy: nil request")
+	}
+	if e.SaveDataPolicyEndpoint == nil {
+		return nil, fmt.Errorf("SaveDataPolicy: endpoint is not configured")
+	}
+	result, err := e.SaveDataPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DataPolicyState)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SaveDataPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSaveDataPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveDataPolicy: invalid request type %T", request)
+		}
+		return client.SaveDataPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) GetDataPolicy(ctx context.Context, request *pb.GetDataPolicyRequest) (*auth.DataPolicyState, error) {
+	if request == nil {
+		return nil, fmt.Errorf("GetDataPolicy: nil request")
+	}
+	if e.GetDataPolicyEndpoint == nil {
+		return nil, fmt.Errorf("GetDataPolicy: endpoint is not configured")
+	}
+	result, err := e.GetDataPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DataPolicyState)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("GetDataPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeGetDataPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetDataPolicy: invalid request type %T", request)
+		}
+		return client.GetDataPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewDataPolicy(ctx context.Context, request *pb.PreviewDataPolicyRequest) (*auth.DataPreview, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewDataPolicy: nil request")
+	}
+	if e.PreviewDataPolicyEndpoint == nil {
+		return nil, fmt.Errorf("PreviewDataPolicy: endpoint is not configured")
+	}
+	result, err := e.PreviewDataPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DataPreview)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewDataPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewDataPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewDataPolicy: invalid request type %T", request)
+		}
+		return client.PreviewDataPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) PublishDataPolicy(ctx context.Context, request *pb.PublishDataPolicyRequest) (*auth.DataPolicyState, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PublishDataPolicy: nil request")
+	}
+	if e.PublishDataPolicyEndpoint == nil {
+		return nil, fmt.Errorf("PublishDataPolicy: endpoint is not configured")
+	}
+	result, err := e.PublishDataPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DataPolicyState)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PublishDataPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePublishDataPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PublishDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PublishDataPolicy: invalid request type %T", request)
+		}
+		return client.PublishDataPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) DisableDataPolicy(ctx context.Context, request *pb.DisableDataPolicyRequest) (*auth.DataPolicyState, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DisableDataPolicy: nil request")
+	}
+	if e.DisableDataPolicyEndpoint == nil {
+		return nil, fmt.Errorf("DisableDataPolicy: endpoint is not configured")
+	}
+	result, err := e.DisableDataPolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DataPolicyState)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DisableDataPolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDisableDataPolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DisableDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DisableDataPolicy: invalid request type %T", request)
+		}
+		return client.DisableDataPolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) ResolveKnowledge(ctx context.Context, request *pb.ResolveKnowledgeRequest) (*auth.KnowledgeGrant, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ResolveKnowledge: nil request")
+	}
+	if e.ResolveKnowledgeEndpoint == nil {
+		return nil, fmt.Errorf("ResolveKnowledge: endpoint is not configured")
+	}
+	result, err := e.ResolveKnowledgeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.KnowledgeGrant)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ResolveKnowledge: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeResolveKnowledgeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledge: invalid request type %T", request)
+		}
+		return client.ResolveKnowledge(ctx, req)
+	}
+}
+
+func (e Endpoints) ResolveKnowledgeAgent(ctx context.Context, request *pb.ResolveKnowledgeAgentRequest) (*auth.KnowledgeGrant, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeAgent: nil request")
+	}
+	if e.ResolveKnowledgeAgentEndpoint == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeAgent: endpoint is not configured")
+	}
+	result, err := e.ResolveKnowledgeAgentEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.KnowledgeGrant)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeAgent: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeResolveKnowledgeAgentEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledgeAgent: invalid request type %T", request)
+		}
+		return client.ResolveKnowledgeAgent(ctx, req)
+	}
+}
+
+func (e Endpoints) DelegateKnowledgeTask(ctx context.Context, request *pb.DelegateKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DelegateKnowledgeTask: nil request")
+	}
+	if e.DelegateKnowledgeTaskEndpoint == nil {
+		return nil, fmt.Errorf("DelegateKnowledgeTask: endpoint is not configured")
+	}
+	result, err := e.DelegateKnowledgeTaskEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.KnowledgeGrant)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DelegateKnowledgeTask: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDelegateKnowledgeTaskEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DelegateKnowledgeTaskRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DelegateKnowledgeTask: invalid request type %T", request)
+		}
+		return client.DelegateKnowledgeTask(ctx, req)
+	}
+}
+
+func (e Endpoints) ResolveKnowledgeTask(ctx context.Context, request *pb.ResolveKnowledgeTaskRequest) (*auth.KnowledgeGrant, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeTask: nil request")
+	}
+	if e.ResolveKnowledgeTaskEndpoint == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeTask: endpoint is not configured")
+	}
+	result, err := e.ResolveKnowledgeTaskEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.KnowledgeGrant)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ResolveKnowledgeTask: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeResolveKnowledgeTaskEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeTaskRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledgeTask: invalid request type %T", request)
+		}
+		return client.ResolveKnowledgeTask(ctx, req)
+	}
+}
+
+func (e Endpoints) SendCode(ctx context.Context, request *pb.SendCodeRequest) (*auth.AuthenticationStep, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SendCode: nil request")
+	}
+	if e.SendCodeEndpoint == nil {
+		return nil, fmt.Errorf("SendCode: endpoint is not configured")
+	}
+	result, err := e.SendCodeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuthenticationStep)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SendCode: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSendCodeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SendCodeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SendCode: invalid request type %T", request)
+		}
+		return client.SendCode(ctx, req)
+	}
+}
+
+func (e Endpoints) BeginSecurityFactor(ctx context.Context, request *pb.BeginSecurityFactorRequest) (*auth.AuthenticationStep, error) {
+	if request == nil {
+		return nil, fmt.Errorf("BeginSecurityFactor: nil request")
+	}
+	if e.BeginSecurityFactorEndpoint == nil {
+		return nil, fmt.Errorf("BeginSecurityFactor: endpoint is not configured")
+	}
+	result, err := e.BeginSecurityFactorEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuthenticationStep)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("BeginSecurityFactor: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeBeginSecurityFactorEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginSecurityFactorRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginSecurityFactor: invalid request type %T", request)
+		}
+		return client.BeginSecurityFactor(ctx, req)
+	}
+}
+
+func (e Endpoints) IssueRecoveryCodes(ctx context.Context, request *pb.IssueRecoveryCodesRequest) (*auth.RecoveryCodes, error) {
+	if request == nil {
+		return nil, fmt.Errorf("IssueRecoveryCodes: nil request")
+	}
+	if e.IssueRecoveryCodesEndpoint == nil {
+		return nil, fmt.Errorf("IssueRecoveryCodes: endpoint is not configured")
+	}
+	result, err := e.IssueRecoveryCodesEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.RecoveryCodes)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("IssueRecoveryCodes: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeIssueRecoveryCodesEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.IssueRecoveryCodesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("IssueRecoveryCodes: invalid request type %T", request)
+		}
+		return client.IssueRecoveryCodes(ctx, req)
+	}
+}
+
+func (e Endpoints) ApproveRecovery(ctx context.Context, request *pb.ApproveRecoveryRequest) (*auth.RecoveryCodes, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ApproveRecovery: nil request")
+	}
+	if e.ApproveRecoveryEndpoint == nil {
+		return nil, fmt.Errorf("ApproveRecovery: endpoint is not configured")
+	}
+	result, err := e.ApproveRecoveryEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.RecoveryCodes)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ApproveRecovery: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeApproveRecoveryEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ApproveRecoveryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ApproveRecovery: invalid request type %T", request)
+		}
+		return client.ApproveRecovery(ctx, req)
+	}
+}
+
+func (e Endpoints) ManagedDirectory(ctx context.Context, request *pb.ManagedDirectoryRequest) (*auth.DirectorySnapshot, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ManagedDirectory: nil request")
+	}
+	if e.ManagedDirectoryEndpoint == nil {
+		return nil, fmt.Errorf("ManagedDirectory: endpoint is not configured")
+	}
+	result, err := e.ManagedDirectoryEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectorySnapshot)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ManagedDirectory: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeManagedDirectoryEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ManagedDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ManagedDirectory: invalid request type %T", request)
+		}
+		return client.ManagedDirectory(ctx, req)
+	}
+}
+
+func (e Endpoints) DirectoryHistory(ctx context.Context, request *pb.DirectoryHistoryRequest) (*auth.DirectorySnapshot, error) {
+	if request == nil {
+		return nil, fmt.Errorf("DirectoryHistory: nil request")
+	}
+	if e.DirectoryHistoryEndpoint == nil {
+		return nil, fmt.Errorf("DirectoryHistory: endpoint is not configured")
+	}
+	result, err := e.DirectoryHistoryEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectorySnapshot)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("DirectoryHistory: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeDirectoryHistoryEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DirectoryHistoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DirectoryHistory: invalid request type %T", request)
+		}
+		return client.DirectoryHistory(ctx, req)
+	}
+}
+
+func (e Endpoints) PreviewDirectoryChange(ctx context.Context, request *pb.PreviewDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PreviewDirectoryChange: nil request")
+	}
+	if e.PreviewDirectoryChangeEndpoint == nil {
+		return nil, fmt.Errorf("PreviewDirectoryChange: endpoint is not configured")
+	}
+	result, err := e.PreviewDirectoryChangeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectoryChangeResult)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PreviewDirectoryChange: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePreviewDirectoryChangeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewDirectoryChangeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewDirectoryChange: invalid request type %T", request)
+		}
+		return client.PreviewDirectoryChange(ctx, req)
+	}
+}
+
+func (e Endpoints) ApplyDirectoryChange(ctx context.Context, request *pb.ApplyDirectoryChangeRequest) (*auth.DirectoryChangeResult, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ApplyDirectoryChange: nil request")
+	}
+	if e.ApplyDirectoryChangeEndpoint == nil {
+		return nil, fmt.Errorf("ApplyDirectoryChange: endpoint is not configured")
+	}
+	result, err := e.ApplyDirectoryChangeEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.DirectoryChangeResult)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ApplyDirectoryChange: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeApplyDirectoryChangeEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ApplyDirectoryChangeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ApplyDirectoryChange: invalid request type %T", request)
+		}
+		return client.ApplyDirectoryChange(ctx, req)
+	}
+}
+
+func (e Endpoints) InspectCatalog(ctx context.Context, request *pb.InspectCatalogRequest) (*auth.CatalogImpact, error) {
+	if request == nil {
+		return nil, fmt.Errorf("InspectCatalog: nil request")
+	}
+	if e.InspectCatalogEndpoint == nil {
+		return nil, fmt.Errorf("InspectCatalog: endpoint is not configured")
+	}
+	result, err := e.InspectCatalogEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.CatalogImpact)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("InspectCatalog: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeInspectCatalogEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.InspectCatalogRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("InspectCatalog: invalid request type %T", request)
+		}
+		return client.InspectCatalog(ctx, req)
+	}
+}
+
+func (e Endpoints) RevisePolicy(ctx context.Context, request *pb.RevisePolicyRequest) (*auth.Policy, error) {
+	if request == nil {
+		return nil, fmt.Errorf("RevisePolicy: nil request")
+	}
+	if e.RevisePolicyEndpoint == nil {
+		return nil, fmt.Errorf("RevisePolicy: endpoint is not configured")
+	}
+	result, err := e.RevisePolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.Policy)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("RevisePolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeRevisePolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevisePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevisePolicy: invalid request type %T", request)
+		}
+		return client.RevisePolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) SimulatePolicy(ctx context.Context, request *pb.SimulatePolicyRequest) (*auth.AccessDecision, error) {
+	if request == nil {
+		return nil, fmt.Errorf("SimulatePolicy: nil request")
+	}
+	if e.SimulatePolicyEndpoint == nil {
+		return nil, fmt.Errorf("SimulatePolicy: endpoint is not configured")
+	}
+	result, err := e.SimulatePolicyEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AccessDecision)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("SimulatePolicy: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeSimulatePolicyEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SimulatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SimulatePolicy: invalid request type %T", request)
+		}
+		return client.SimulatePolicy(ctx, req)
+	}
+}
+
+func (e Endpoints) QueryAudit(ctx context.Context, request *pb.QueryAuditRequest) (*auth.AuditPage, error) {
+	if request == nil {
+		return nil, fmt.Errorf("QueryAudit: nil request")
+	}
+	if e.QueryAuditEndpoint == nil {
+		return nil, fmt.Errorf("QueryAudit: endpoint is not configured")
+	}
+	result, err := e.QueryAuditEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuditPage)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("QueryAudit: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeQueryAuditEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.QueryAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("QueryAudit: invalid request type %T", request)
+		}
+		return client.QueryAudit(ctx, req)
+	}
+}
+
+func (e Endpoints) ExportAudit(ctx context.Context, request *pb.ExportAuditRequest) (*auth.AuditPage, error) {
+	if request == nil {
+		return nil, fmt.Errorf("ExportAudit: nil request")
+	}
+	if e.ExportAuditEndpoint == nil {
+		return nil, fmt.Errorf("ExportAudit: endpoint is not configured")
+	}
+	result, err := e.ExportAuditEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.AuditPage)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("ExportAudit: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeExportAuditEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ExportAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ExportAudit: invalid request type %T", request)
+		}
+		return client.ExportAudit(ctx, req)
+	}
+}
+
+func (e Endpoints) PurgeAudit(ctx context.Context, request *pb.PurgeAuditRequest) (*auth.SecurityResult, error) {
+	if request == nil {
+		return nil, fmt.Errorf("PurgeAudit: nil request")
+	}
+	if e.PurgeAuditEndpoint == nil {
+		return nil, fmt.Errorf("PurgeAudit: endpoint is not configured")
+	}
+	result, err := e.PurgeAuditEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.SecurityResult)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("PurgeAudit: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakePurgeAuditEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PurgeAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PurgeAudit: invalid request type %T", request)
+		}
+		return client.PurgeAudit(ctx, req)
+	}
+}
+
+func (e Endpoints) BatchRevokeAgents(ctx context.Context, request *pb.BatchRevokeAgentsRequest) (*auth.SecurityResult, error) {
+	if request == nil {
+		return nil, fmt.Errorf("BatchRevokeAgents: nil request")
+	}
+	if e.BatchRevokeAgentsEndpoint == nil {
+		return nil, fmt.Errorf("BatchRevokeAgents: endpoint is not configured")
+	}
+	result, err := e.BatchRevokeAgentsEndpoint(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	response, ok := result.(*auth.SecurityResult)
+	if !ok || response == nil {
+		return nil, fmt.Errorf("BatchRevokeAgents: invalid response type %T", result)
+	}
+	return response, nil
+}
+
+func MakeBatchRevokeAgentsEndpoint(client Client) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BatchRevokeAgentsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BatchRevokeAgents: invalid request type %T", request)
+		}
+		return client.BatchRevokeAgents(ctx, req)
 	}
 }

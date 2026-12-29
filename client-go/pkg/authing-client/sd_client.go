@@ -170,6 +170,19 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		}
 		return e(ctx, request)
 	})
+
+	// Mutating RPCs and proof consumption are never replayed by discovery.
+	singleAttempt := call
+	if retryEnabled {
+		dispatch := singleAttempt
+		singleAttempt = func(ctx context.Context, request interface{}) (interface{}, error) {
+			ctx, cancel := context.WithTimeout(ctx, timeout)
+			defer cancel()
+			return dispatch(ctx, request)
+		}
+	}
+	_ = singleAttempt
+
 	if retryEnabled {
 		call = lb.Retry(retries, timeout, balancer)
 	}
@@ -182,7 +195,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateUserEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateUserEndpoint }, request: request})
 	})
 
 	c.BatchCreateUsersEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -192,7 +205,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateUsersEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateUsersEndpoint }, request: request})
 	})
 
 	c.UpdateUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -202,17 +215,17 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateUserEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateUserEndpoint }, request: request})
 	})
 
-	c.ActiveUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+	c.ActivateAccountEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
 		c.mu.Lock()
 		closed := c.closed
 		c.mu.Unlock()
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ActiveUserEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ActivateAccountEndpoint }, request: request})
 	})
 
 	c.GetUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -242,27 +255,27 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteUserEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteUserEndpoint }, request: request})
 	})
 
-	c.UpdatePasswordEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+	c.ChangePasswordEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
 		c.mu.Lock()
 		closed := c.closed
 		c.mu.Unlock()
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdatePasswordEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ChangePasswordEndpoint }, request: request})
 	})
 
-	c.LoginEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+	c.SignInEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
 		c.mu.Lock()
 		closed := c.closed
 		c.mu.Unlock()
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.LoginEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SignInEndpoint }, request: request})
 	})
 
 	c.LogoutEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -272,7 +285,917 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.LogoutEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.LogoutEndpoint }, request: request})
+	})
+
+	c.SetUserStatusEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SetUserStatusEndpoint }, request: request})
+	})
+
+	c.RefreshSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RefreshSessionEndpoint }, request: request})
+	})
+
+	c.GetCurrentUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetCurrentUserEndpoint }, request: request})
+	})
+
+	c.CheckAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CheckAccessEndpoint }, request: request})
+	})
+
+	c.CreateRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateRoleEndpoint }, request: request})
+	})
+
+	c.UpdateRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateRoleEndpoint }, request: request})
+	})
+
+	c.GetRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetRoleEndpoint }, request: request})
+	})
+
+	c.ListRolesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListRolesEndpoint }, request: request})
+	})
+
+	c.DeleteRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteRoleEndpoint }, request: request})
+	})
+
+	c.CreatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreatePolicyEndpoint }, request: request})
+	})
+
+	c.UpdatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdatePolicyEndpoint }, request: request})
+	})
+
+	c.GetPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetPolicyEndpoint }, request: request})
+	})
+
+	c.ListPoliciesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListPoliciesEndpoint }, request: request})
+	})
+
+	c.DeletePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeletePolicyEndpoint }, request: request})
+	})
+
+	c.CreateBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateBindingEndpoint }, request: request})
+	})
+
+	c.UpdateBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateBindingEndpoint }, request: request})
+	})
+
+	c.GetBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetBindingEndpoint }, request: request})
+	})
+
+	c.ListBindingsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListBindingsEndpoint }, request: request})
+	})
+
+	c.DeleteBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteBindingEndpoint }, request: request})
+	})
+
+	c.CreateResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateResourceEndpoint }, request: request})
+	})
+
+	c.UpdateResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateResourceEndpoint }, request: request})
+	})
+
+	c.GetResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetResourceEndpoint }, request: request})
+	})
+
+	c.ListResourcesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListResourcesEndpoint }, request: request})
+	})
+
+	c.DeleteResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteResourceEndpoint }, request: request})
+	})
+
+	c.CreateGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateGroupEndpoint }, request: request})
+	})
+
+	c.UpdateGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.UpdateGroupEndpoint }, request: request})
+	})
+
+	c.GetGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetGroupEndpoint }, request: request})
+	})
+
+	c.ListGroupsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListGroupsEndpoint }, request: request})
+	})
+
+	c.DeleteGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DeleteGroupEndpoint }, request: request})
+	})
+
+	c.SaveIdentityDomainEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveIdentityDomainEndpoint }, request: request})
+	})
+
+	c.SaveOrgUnitEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveOrgUnitEndpoint }, request: request})
+	})
+
+	c.SaveEmployeeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveEmployeeEndpoint }, request: request})
+	})
+
+	c.SavePositionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SavePositionEndpoint }, request: request})
+	})
+
+	c.SaveAssignmentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveAssignmentEndpoint }, request: request})
+	})
+
+	c.SaveApplicationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveApplicationEndpoint }, request: request})
+	})
+
+	c.SaveAdmissionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveAdmissionEndpoint }, request: request})
+	})
+
+	c.SaveDelegationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveDelegationEndpoint }, request: request})
+	})
+
+	c.SaveAttributeDefinitionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveAttributeDefinitionEndpoint }, request: request})
+	})
+
+	c.GetDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetDirectoryEndpoint }, request: request})
+	})
+
+	c.GetMyDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetMyDirectoryEndpoint }, request: request})
+	})
+
+	c.PreviewScopeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewScopeEndpoint }, request: request})
+	})
+
+	c.LeaveCompanyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.LeaveCompanyEndpoint }, request: request})
+	})
+
+	c.PreviewUsersEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewUsersEndpoint }, request: request})
+	})
+
+	c.ImportUsersEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ImportUsersEndpoint }, request: request})
+	})
+
+	c.EnterApplicationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.EnterApplicationEndpoint }, request: request})
+	})
+
+	c.BeginAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BeginAuthenticationEndpoint }, request: request})
+	})
+
+	c.VerifyAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.VerifyAuthenticationEndpoint }, request: request})
+	})
+
+	c.CompleteAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CompleteAuthenticationEndpoint }, request: request})
+	})
+
+	c.CancelAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CancelAuthenticationEndpoint }, request: request})
+	})
+
+	c.GetMySessionsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetMySessionsEndpoint }, request: request})
+	})
+
+	c.RevokeSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RevokeSessionEndpoint }, request: request})
+	})
+
+	c.SwitchCompanyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SwitchCompanyEndpoint }, request: request})
+	})
+
+	c.OpenWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.OpenWorkItemEndpoint }, request: request})
+	})
+
+	c.ClaimWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ClaimWorkItemEndpoint }, request: request})
+	})
+
+	c.ReleaseWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ReleaseWorkItemEndpoint }, request: request})
+	})
+
+	c.SubmitWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SubmitWorkItemEndpoint }, request: request})
+	})
+
+	c.GetWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetWorkItemEndpoint }, request: request})
+	})
+
+	c.BeginStepUpEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BeginStepUpEndpoint }, request: request})
+	})
+
+	c.VerifyStepUpEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.VerifyStepUpEndpoint }, request: request})
+	})
+
+	c.PreviewAgentAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewAgentAccessEndpoint }, request: request})
+	})
+
+	c.SetAgentAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SetAgentAccessEndpoint }, request: request})
+	})
+
+	c.ListMyAgentsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ListMyAgentsEndpoint }, request: request})
+	})
+
+	c.IssueAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.IssueAgentEndpoint }, request: request})
+	})
+
+	c.RotateAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RotateAgentEndpoint }, request: request})
+	})
+
+	c.RevokeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RevokeAgentEndpoint }, request: request})
+	})
+
+	c.RevokeAllCredentialsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RevokeAllCredentialsEndpoint }, request: request})
+	})
+
+	c.ProbeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ProbeAgentEndpoint }, request: request})
+	})
+
+	c.SaveDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SaveDataPolicyEndpoint }, request: request})
+	})
+
+	c.GetDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.GetDataPolicyEndpoint }, request: request})
+	})
+
+	c.PreviewDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewDataPolicyEndpoint }, request: request})
+	})
+
+	c.PublishDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PublishDataPolicyEndpoint }, request: request})
+	})
+
+	c.DisableDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DisableDataPolicyEndpoint }, request: request})
+	})
+
+	c.ResolveKnowledgeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ResolveKnowledgeEndpoint }, request: request})
+	})
+
+	c.ResolveKnowledgeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ResolveKnowledgeAgentEndpoint }, request: request})
+	})
+
+	c.DelegateKnowledgeTaskEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DelegateKnowledgeTaskEndpoint }, request: request})
+	})
+
+	c.ResolveKnowledgeTaskEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ResolveKnowledgeTaskEndpoint }, request: request})
+	})
+
+	c.SendCodeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SendCodeEndpoint }, request: request})
+	})
+
+	c.BeginSecurityFactorEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BeginSecurityFactorEndpoint }, request: request})
+	})
+
+	c.IssueRecoveryCodesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.IssueRecoveryCodesEndpoint }, request: request})
+	})
+
+	c.ApproveRecoveryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ApproveRecoveryEndpoint }, request: request})
+	})
+
+	c.ManagedDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ManagedDirectoryEndpoint }, request: request})
+	})
+
+	c.DirectoryHistoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DirectoryHistoryEndpoint }, request: request})
+	})
+
+	c.PreviewDirectoryChangeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewDirectoryChangeEndpoint }, request: request})
+	})
+
+	c.ApplyDirectoryChangeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ApplyDirectoryChangeEndpoint }, request: request})
+	})
+
+	c.InspectCatalogEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.InspectCatalogEndpoint }, request: request})
+	})
+
+	c.RevisePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.RevisePolicyEndpoint }, request: request})
+	})
+
+	c.SimulatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.SimulatePolicyEndpoint }, request: request})
+	})
+
+	c.QueryAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.QueryAuditEndpoint }, request: request})
+	})
+
+	c.ExportAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.ExportAuditEndpoint }, request: request})
+	})
+
+	c.PurgeAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PurgeAuditEndpoint }, request: request})
+	})
+
+	c.BatchRevokeAgentsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchRevokeAgentsEndpoint }, request: request})
 	})
 
 	return c, nil

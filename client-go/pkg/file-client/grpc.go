@@ -70,6 +70,32 @@ func newGrpc(conn grpc.ClientConnInterface, config clientConfig) *Endpoints {
 		return response, nil
 	})
 
+	endpoints.PreviewFileEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewFileRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewFile: invalid request type %T", request)
+		}
+		var response *file.RecordContent
+		response, err := remote.PreviewFile(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DownloadFileEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DownloadFileRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DownloadFile: invalid request type %T", request)
+		}
+		var response *file.RecordContent
+		response, err := remote.DownloadFile(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
 	return endpoints
 }
 

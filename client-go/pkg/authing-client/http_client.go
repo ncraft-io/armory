@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"strconv"
 	"strings"
 
 	httptransport "github.com/go-kit/kit/transport/http"
@@ -35,10 +36,10 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 	}
 	base, err := url.Parse(instance)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	if (base.Scheme != "http" && base.Scheme != "https") || base.Host == "" || base.Fragment != "" {
-		return nil, fmt.Errorf("invalid HTTP base URL %q", instance)
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	clientOptions := []httptransport.ClientOption{
 		httptransport.SetClient(config.httpClient),
@@ -71,10 +72,10 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 		clientOptions...,
 	).Endpoint())
 
-	endpoints.ActiveUserEndpoint = config.wrap(httptransport.NewClient(
-		"POST", base, EncodeHTTPActiveUserZeroRequest,
+	endpoints.ActivateAccountEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPActivateAccountZeroRequest,
 		func(_ context.Context, response *http.Response) (interface{}, error) {
-			return decodeHTTPActiveUserResponse(response, config.enveloped)
+			return decodeHTTPActivateAccountResponse(response, config.enveloped)
 		},
 		clientOptions...,
 	).Endpoint())
@@ -103,18 +104,18 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 		clientOptions...,
 	).Endpoint())
 
-	endpoints.UpdatePasswordEndpoint = config.wrap(httptransport.NewClient(
-		"PUT", base, EncodeHTTPUpdatePasswordZeroRequest,
+	endpoints.ChangePasswordEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPChangePasswordZeroRequest,
 		func(_ context.Context, response *http.Response) (interface{}, error) {
-			return decodeHTTPUpdatePasswordResponse(response, config.enveloped)
+			return decodeHTTPChangePasswordResponse(response, config.enveloped)
 		},
 		clientOptions...,
 	).Endpoint())
 
-	endpoints.LoginEndpoint = config.wrap(httptransport.NewClient(
-		"POST", base, EncodeHTTPLoginZeroRequest,
+	endpoints.SignInEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSignInZeroRequest,
 		func(_ context.Context, response *http.Response) (interface{}, error) {
-			return decodeHTTPLoginResponse(response, config.enveloped)
+			return decodeHTTPSignInResponse(response, config.enveloped)
 		},
 		clientOptions...,
 	).Endpoint())
@@ -127,6 +128,734 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 		clientOptions...,
 	).Endpoint())
 
+	endpoints.SetUserStatusEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPSetUserStatusZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSetUserStatusResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RefreshSessionEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRefreshSessionZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRefreshSessionResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetCurrentUserEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetCurrentUserZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetCurrentUserResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CheckAccessEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCheckAccessZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCheckAccessResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CreateRoleEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCreateRoleZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCreateRoleResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.UpdateRoleEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPUpdateRoleZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPUpdateRoleResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetRoleEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetRoleZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetRoleResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListRolesEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListRolesZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListRolesResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DeleteRoleEndpoint = config.wrap(httptransport.NewClient(
+		"DELETE", base, EncodeHTTPDeleteRoleZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDeleteRoleResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CreatePolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCreatePolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCreatePolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.UpdatePolicyEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPUpdatePolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPUpdatePolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListPoliciesEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListPoliciesZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListPoliciesResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DeletePolicyEndpoint = config.wrap(httptransport.NewClient(
+		"DELETE", base, EncodeHTTPDeletePolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDeletePolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CreateBindingEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCreateBindingZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCreateBindingResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.UpdateBindingEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPUpdateBindingZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPUpdateBindingResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetBindingEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetBindingZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetBindingResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListBindingsEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListBindingsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListBindingsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DeleteBindingEndpoint = config.wrap(httptransport.NewClient(
+		"DELETE", base, EncodeHTTPDeleteBindingZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDeleteBindingResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CreateResourceEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCreateResourceZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCreateResourceResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.UpdateResourceEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPUpdateResourceZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPUpdateResourceResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetResourceEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetResourceZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetResourceResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListResourcesEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListResourcesZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListResourcesResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DeleteResourceEndpoint = config.wrap(httptransport.NewClient(
+		"DELETE", base, EncodeHTTPDeleteResourceZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDeleteResourceResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CreateGroupEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCreateGroupZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCreateGroupResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.UpdateGroupEndpoint = config.wrap(httptransport.NewClient(
+		"PUT", base, EncodeHTTPUpdateGroupZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPUpdateGroupResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetGroupEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetGroupZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetGroupResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListGroupsEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListGroupsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListGroupsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DeleteGroupEndpoint = config.wrap(httptransport.NewClient(
+		"DELETE", base, EncodeHTTPDeleteGroupZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDeleteGroupResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveIdentityDomainEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveIdentityDomainZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveIdentityDomainResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveOrgUnitEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveOrgUnitZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveOrgUnitResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveEmployeeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveEmployeeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveEmployeeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SavePositionEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSavePositionZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSavePositionResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveAssignmentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveAssignmentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveAssignmentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveApplicationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveApplicationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveApplicationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveAdmissionEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveAdmissionZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveAdmissionResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveDelegationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveDelegationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveDelegationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveAttributeDefinitionEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveAttributeDefinitionZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveAttributeDefinitionResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetDirectoryEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetDirectoryZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetDirectoryResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetMyDirectoryEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetMyDirectoryZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetMyDirectoryResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PreviewScopeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPreviewScopeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewScopeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.LeaveCompanyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPLeaveCompanyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPLeaveCompanyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PreviewUsersEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPreviewUsersZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewUsersResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ImportUsersEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPImportUsersZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPImportUsersResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.EnterApplicationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPEnterApplicationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPEnterApplicationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.BeginAuthenticationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPBeginAuthenticationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPBeginAuthenticationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.VerifyAuthenticationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPVerifyAuthenticationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPVerifyAuthenticationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CompleteAuthenticationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCompleteAuthenticationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCompleteAuthenticationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.CancelAuthenticationEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPCancelAuthenticationZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPCancelAuthenticationResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetMySessionsEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPGetMySessionsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetMySessionsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RevokeSessionEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRevokeSessionZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRevokeSessionResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SwitchCompanyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSwitchCompanyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSwitchCompanyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.OpenWorkItemEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPOpenWorkItemZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPOpenWorkItemResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ClaimWorkItemEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPClaimWorkItemZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPClaimWorkItemResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ReleaseWorkItemEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPReleaseWorkItemZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPReleaseWorkItemResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SubmitWorkItemEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSubmitWorkItemZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSubmitWorkItemResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetWorkItemEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPGetWorkItemZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetWorkItemResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.BeginStepUpEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPBeginStepUpZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPBeginStepUpResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.VerifyStepUpEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPVerifyStepUpZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPVerifyStepUpResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PreviewAgentAccessEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPreviewAgentAccessZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewAgentAccessResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SetAgentAccessEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSetAgentAccessZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSetAgentAccessResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ListMyAgentsEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPListMyAgentsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPListMyAgentsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.IssueAgentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPIssueAgentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPIssueAgentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RotateAgentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRotateAgentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRotateAgentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RevokeAgentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRevokeAgentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRevokeAgentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RevokeAllCredentialsEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRevokeAllCredentialsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRevokeAllCredentialsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ProbeAgentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPProbeAgentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPProbeAgentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SaveDataPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSaveDataPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSaveDataPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.GetDataPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPGetDataPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPGetDataPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PreviewDataPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPreviewDataPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewDataPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PublishDataPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPublishDataPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPublishDataPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DisableDataPolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPDisableDataPolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDisableDataPolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ResolveKnowledgeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPResolveKnowledgeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPResolveKnowledgeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ResolveKnowledgeAgentEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPResolveKnowledgeAgentZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPResolveKnowledgeAgentResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DelegateKnowledgeTaskEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPDelegateKnowledgeTaskZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDelegateKnowledgeTaskResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ResolveKnowledgeTaskEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPResolveKnowledgeTaskZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPResolveKnowledgeTaskResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SendCodeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSendCodeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSendCodeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.BeginSecurityFactorEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPBeginSecurityFactorZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPBeginSecurityFactorResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.IssueRecoveryCodesEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPIssueRecoveryCodesZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPIssueRecoveryCodesResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ApproveRecoveryEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPApproveRecoveryZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPApproveRecoveryResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ManagedDirectoryEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPManagedDirectoryZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPManagedDirectoryResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DirectoryHistoryEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPDirectoryHistoryZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDirectoryHistoryResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PreviewDirectoryChangeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPreviewDirectoryChangeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewDirectoryChangeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ApplyDirectoryChangeEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPApplyDirectoryChangeZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPApplyDirectoryChangeResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.InspectCatalogEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPInspectCatalogZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPInspectCatalogResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.RevisePolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPRevisePolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPRevisePolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.SimulatePolicyEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPSimulatePolicyZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPSimulatePolicyResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.QueryAuditEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPQueryAuditZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPQueryAuditResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.ExportAuditEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPExportAuditZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPExportAuditResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.PurgeAuditEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPPurgeAuditZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPurgeAuditResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.BatchRevokeAgentsEndpoint = config.wrap(httptransport.NewClient(
+		"POST", base, EncodeHTTPBatchRevokeAgentsZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPBatchRevokeAgentsResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
 	return endpoints, nil
 }
 
@@ -135,7 +864,7 @@ func DecodeHTTPCreateUserResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPCreateUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(auth.User)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -151,7 +880,16 @@ func EncodeHTTPCreateUserZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
 		return err
@@ -162,7 +900,7 @@ func EncodeHTTPCreateUserZeroRequest(_ context.Context, r *http.Request, request
 
 	body, err := jsoniter.Marshal(req.GetUser())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -183,14 +921,23 @@ func EncodeHTTPCreateUserOneRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetUser())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -204,7 +951,7 @@ func DecodeHTTPBatchCreateUsersResponse(_ context.Context, r *http.Response) (in
 }
 func decodeHTTPBatchCreateUsersResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.BatchCreateUsersResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -220,7 +967,16 @@ func EncodeHTTPBatchCreateUsersZeroRequest(_ context.Context, r *http.Request, r
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
 		return err
@@ -231,7 +987,7 @@ func EncodeHTTPBatchCreateUsersZeroRequest(_ context.Context, r *http.Request, r
 
 	body, err := jsoniter.Marshal(req.GetUsers())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -252,14 +1008,23 @@ func EncodeHTTPBatchCreateUsersOneRequest(_ context.Context, r *http.Request, re
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetUsers())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -273,7 +1038,7 @@ func DecodeHTTPUpdateUserResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPUpdateUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -291,7 +1056,16 @@ func EncodeHTTPUpdateUserZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
 		return err
@@ -302,7 +1076,7 @@ func EncodeHTTPUpdateUserZeroRequest(_ context.Context, r *http.Request, request
 
 	body, err := jsoniter.Marshal(req.GetUser())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -325,14 +1099,23 @@ func EncodeHTTPUpdateUserOneRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetUser())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -341,75 +1124,48 @@ func EncodeHTTPUpdateUserOneRequest(_ context.Context, r *http.Request, request 
 	return nil
 }
 
-func DecodeHTTPActiveUserResponse(_ context.Context, r *http.Response) (interface{}, error) {
-	return decodeHTTPActiveUserResponse(r, false)
+func DecodeHTTPActivateAccountResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPActivateAccountResponse(r, false)
 }
-func decodeHTTPActiveUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
+func decodeHTTPActivateAccountResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(auth.LogonUser)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
 }
 
-func EncodeHTTPActiveUserZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.ActiveUserRequest)
+func EncodeHTTPActivateAccountZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ActivateAccountRequest)
 	if !ok || req == nil {
-		return fmt.Errorf("ActiveUserZero: invalid request type %T", request)
+		return fmt.Errorf("ActivateAccountZero: invalid request type %T", request)
 	}
-	escapedPath := "/armory/auth/v1/users/{id}:active"
-
-	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+	escapedPath := "/armory/auth/v1/activations"
 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
-		return err
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
 	}
 
-	if err := addQueryValue(values, "passcode", req.GetPasscode()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "reset_password", req.GetResetPassword()); err != nil {
-		return err
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
 	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
-	return nil
-}
-
-func EncodeHTTPActiveUserOneRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.ActiveUserRequest)
-	if !ok || req == nil {
-		return fmt.Errorf("ActiveUserOne: invalid request type %T", request)
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
 	}
-	escapedPath := "/armory/auth/v1/domains/{domain}/users/{id}:active"
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
-	escapedPath = strings.ReplaceAll(escapedPath, "{domain}", url.PathEscape(fmt.Sprint(req.GetDomain())))
-
-	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
-
-	if err := setRequestPath(r, escapedPath); err != nil {
-		return err
-	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "passcode", req.GetPasscode()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "reset_password", req.GetResetPassword()); err != nil {
-		return err
-	}
-
-	r.URL.RawQuery = values.Encode()
-	r.Header.Set("Accept", "application/json")
+	setRequestBody(r, body)
 
 	return nil
 }
@@ -419,7 +1175,7 @@ func DecodeHTTPGetUserResponse(_ context.Context, r *http.Response) (interface{}
 }
 func decodeHTTPGetUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(auth.User)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -437,7 +1193,10 @@ func EncodeHTTPGetUserZeroRequest(_ context.Context, r *http.Request, request in
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -450,7 +1209,7 @@ func DecodeHTTPListUserResponse(_ context.Context, r *http.Response) (interface{
 }
 func decodeHTTPListUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListUserResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -466,7 +1225,10 @@ func EncodeHTTPListUserZeroRequest(_ context.Context, r *http.Request, request i
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
 		return err
@@ -518,7 +1280,10 @@ func EncodeHTTPListUserOneRequest(_ context.Context, r *http.Request, request in
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -559,7 +1324,7 @@ func DecodeHTTPDeleteUserResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPDeleteUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -577,7 +1342,10 @@ func EncodeHTTPDeleteUserZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -585,168 +1353,94 @@ func EncodeHTTPDeleteUserZeroRequest(_ context.Context, r *http.Request, request
 	return nil
 }
 
-func DecodeHTTPUpdatePasswordResponse(_ context.Context, r *http.Response) (interface{}, error) {
-	return decodeHTTPUpdatePasswordResponse(r, false)
+func DecodeHTTPChangePasswordResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPChangePasswordResponse(r, false)
 }
-func decodeHTTPUpdatePasswordResponse(r *http.Response, enveloped bool) (interface{}, error) {
+func decodeHTTPChangePasswordResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
 }
 
-func EncodeHTTPUpdatePasswordZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.UpdatePasswordRequest)
+func EncodeHTTPChangePasswordZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ChangePasswordRequest)
 	if !ok || req == nil {
-		return fmt.Errorf("UpdatePasswordZero: invalid request type %T", request)
+		return fmt.Errorf("ChangePasswordZero: invalid request type %T", request)
 	}
-	escapedPath := "/armory/auth/v1/users/{id}/passwords"
-
-	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+	escapedPath := "/armory/auth/v1/password_changes"
 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
-		return err
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
 	}
 
-	if err := addQueryValue(values, "new_password", req.GetNewPassword()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "old_password", req.GetOldPassword()); err != nil {
-		return err
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
 	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
-	return nil
-}
-
-func EncodeHTTPUpdatePasswordOneRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.UpdatePasswordRequest)
-	if !ok || req == nil {
-		return fmt.Errorf("UpdatePasswordOne: invalid request type %T", request)
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
 	}
-	escapedPath := "/armory/auth/v1/domains/{domain}/users/{id}/passwords"
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
-	escapedPath = strings.ReplaceAll(escapedPath, "{domain}", url.PathEscape(fmt.Sprint(req.GetDomain())))
-
-	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
-
-	if err := setRequestPath(r, escapedPath); err != nil {
-		return err
-	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "new_password", req.GetNewPassword()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "old_password", req.GetOldPassword()); err != nil {
-		return err
-	}
-
-	r.URL.RawQuery = values.Encode()
-	r.Header.Set("Accept", "application/json")
+	setRequestBody(r, body)
 
 	return nil
 }
 
-func DecodeHTTPLoginResponse(_ context.Context, r *http.Response) (interface{}, error) {
-	return decodeHTTPLoginResponse(r, false)
+func DecodeHTTPSignInResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSignInResponse(r, false)
 }
-func decodeHTTPLoginResponse(r *http.Response, enveloped bool) (interface{}, error) {
+func decodeHTTPSignInResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(auth.LogonUser)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
 }
 
-func EncodeHTTPLoginZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.LoginRequest)
+func EncodeHTTPSignInZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SignInRequest)
 	if !ok || req == nil {
-		return fmt.Errorf("LoginZero: invalid request type %T", request)
+		return fmt.Errorf("SignInZero: invalid request type %T", request)
 	}
-	escapedPath := "/armory/auth/v1/users:login"
+	escapedPath := "/armory/auth/v1/sessions"
 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "captcha", req.GetCaptcha()); err != nil {
-		return err
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
 	}
 
-	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "otp", req.GetOtp()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "password", req.GetPassword()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "type", req.GetType()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "user", req.GetUser()); err != nil {
-		return err
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
 	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
-	return nil
-}
-
-func EncodeHTTPLoginOneRequest(_ context.Context, r *http.Request, request interface{}) error {
-	req, ok := request.(*pb.LoginRequest)
-	if !ok || req == nil {
-		return fmt.Errorf("LoginOne: invalid request type %T", request)
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
 	}
-	escapedPath := "/armory/auth/v1/domains/{domain}/users:login"
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
-	escapedPath = strings.ReplaceAll(escapedPath, "{domain}", url.PathEscape(fmt.Sprint(req.GetDomain())))
-
-	if err := setRequestPath(r, escapedPath); err != nil {
-		return err
-	}
-	values := r.URL.Query()
-
-	if err := addQueryValue(values, "captcha", req.GetCaptcha()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "otp", req.GetOtp()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "password", req.GetPassword()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "type", req.GetType()); err != nil {
-		return err
-	}
-
-	if err := addQueryValue(values, "user", req.GetUser()); err != nil {
-		return err
-	}
-
-	r.URL.RawQuery = values.Encode()
-	r.Header.Set("Accept", "application/json")
+	setRequestBody(r, body)
 
 	return nil
 }
@@ -756,7 +1450,7 @@ func DecodeHTTPLogoutResponse(_ context.Context, r *http.Response) (interface{},
 }
 func decodeHTTPLogoutResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -772,7 +1466,10 @@ func EncodeHTTPLogoutZeroRequest(_ context.Context, r *http.Request, request int
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "user", req.GetUser()); err != nil {
 		return err
@@ -794,7 +1491,10 @@ func EncodeHTTPLogoutOneRequest(_ context.Context, r *http.Request, request inte
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "user", req.GetUser()); err != nil {
 		return err
@@ -802,6 +1502,3840 @@ func EncodeHTTPLogoutOneRequest(_ context.Context, r *http.Request, request inte
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPSetUserStatusResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSetUserStatusResponse(r, false)
+}
+func decodeHTTPSetUserStatusResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.User)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSetUserStatusZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SetUserStatusRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SetUserStatusZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/users/{id}/status"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "disabled", req.GetDisabled()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "locked", req.GetLocked()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPRefreshSessionResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRefreshSessionResponse(r, false)
+}
+func decodeHTTPRefreshSessionResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.LogonUser)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRefreshSessionZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RefreshSessionRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RefreshSessionZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/sessions:refresh"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPGetCurrentUserResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetCurrentUserResponse(r, false)
+}
+func decodeHTTPGetCurrentUserResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.User)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetCurrentUserZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetCurrentUserRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetCurrentUserZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCheckAccessResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCheckAccessResponse(r, false)
+}
+func decodeHTTPCheckAccessResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AccessDecision)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCheckAccessZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CheckAccessRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CheckAccessZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/access:check"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "action", req.GetAction()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "resource", req.GetResource()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCreateRoleResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCreateRoleResponse(r, false)
+}
+func decodeHTTPCreateRoleResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Role)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCreateRoleZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CreateRoleRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CreateRoleZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/roles"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetRole())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPUpdateRoleResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPUpdateRoleResponse(r, false)
+}
+func decodeHTTPUpdateRoleResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Role)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPUpdateRoleZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.UpdateRoleRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("UpdateRoleZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/roles/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetRole())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetRoleResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetRoleResponse(r, false)
+}
+func decodeHTTPGetRoleResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Role)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetRoleZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetRoleRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetRoleZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/roles/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPListRolesResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListRolesResponse(r, false)
+}
+func decodeHTTPListRolesResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(pb.ListRolesResponse)
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListRolesZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListRolesRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListRolesZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/roles"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "order", req.GetOrder()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_size", req.GetPageSize()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_token", req.GetPageToken()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "skip", req.GetSkip()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "unique", req.GetUnique()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDeleteRoleResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDeleteRoleResponse(r, false)
+}
+func decodeHTTPDeleteRoleResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDeleteRoleZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DeleteRoleRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DeleteRoleZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/roles/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCreatePolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCreatePolicyResponse(r, false)
+}
+func decodeHTTPCreatePolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Policy)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCreatePolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CreatePolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CreatePolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetPolicy())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPUpdatePolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPUpdatePolicyResponse(r, false)
+}
+func decodeHTTPUpdatePolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Policy)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPUpdatePolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.UpdatePolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("UpdatePolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetPolicy())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetPolicyResponse(r, false)
+}
+func decodeHTTPGetPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Policy)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPListPoliciesResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListPoliciesResponse(r, false)
+}
+func decodeHTTPListPoliciesResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(pb.ListPoliciesResponse)
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListPoliciesZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListPoliciesRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListPoliciesZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "order", req.GetOrder()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_size", req.GetPageSize()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_token", req.GetPageToken()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "skip", req.GetSkip()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "unique", req.GetUnique()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDeletePolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDeletePolicyResponse(r, false)
+}
+func decodeHTTPDeletePolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDeletePolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DeletePolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DeletePolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCreateBindingResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCreateBindingResponse(r, false)
+}
+func decodeHTTPCreateBindingResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Binding)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCreateBindingZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CreateBindingRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CreateBindingZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/bindings"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetBinding())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPUpdateBindingResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPUpdateBindingResponse(r, false)
+}
+func decodeHTTPUpdateBindingResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Binding)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPUpdateBindingZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.UpdateBindingRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("UpdateBindingZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/bindings/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetBinding())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetBindingResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetBindingResponse(r, false)
+}
+func decodeHTTPGetBindingResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Binding)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetBindingZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetBindingRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetBindingZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/bindings/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPListBindingsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListBindingsResponse(r, false)
+}
+func decodeHTTPListBindingsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(pb.ListBindingsResponse)
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListBindingsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListBindingsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListBindingsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/bindings"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "order", req.GetOrder()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_size", req.GetPageSize()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_token", req.GetPageToken()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "skip", req.GetSkip()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "unique", req.GetUnique()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDeleteBindingResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDeleteBindingResponse(r, false)
+}
+func decodeHTTPDeleteBindingResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDeleteBindingZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DeleteBindingRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DeleteBindingZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/bindings/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCreateResourceResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCreateResourceResponse(r, false)
+}
+func decodeHTTPCreateResourceResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Resource)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCreateResourceZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CreateResourceRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CreateResourceZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/resources"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetResource())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPUpdateResourceResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPUpdateResourceResponse(r, false)
+}
+func decodeHTTPUpdateResourceResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Resource)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPUpdateResourceZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.UpdateResourceRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("UpdateResourceZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/resources/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetResource())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetResourceResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetResourceResponse(r, false)
+}
+func decodeHTTPGetResourceResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Resource)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetResourceZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetResourceRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetResourceZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/resources/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPListResourcesResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListResourcesResponse(r, false)
+}
+func decodeHTTPListResourcesResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(pb.ListResourcesResponse)
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListResourcesZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListResourcesRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListResourcesZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/resources"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "order", req.GetOrder()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_size", req.GetPageSize()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_token", req.GetPageToken()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "skip", req.GetSkip()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "unique", req.GetUnique()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDeleteResourceResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDeleteResourceResponse(r, false)
+}
+func decodeHTTPDeleteResourceResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDeleteResourceZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DeleteResourceRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DeleteResourceZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/resources/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPCreateGroupResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCreateGroupResponse(r, false)
+}
+func decodeHTTPCreateGroupResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Group)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCreateGroupZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CreateGroupRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CreateGroupZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/groups"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetGroup())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPUpdateGroupResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPUpdateGroupResponse(r, false)
+}
+func decodeHTTPUpdateGroupResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Group)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPUpdateGroupZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.UpdateGroupRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("UpdateGroupZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/groups/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetGroup())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetGroupResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetGroupResponse(r, false)
+}
+func decodeHTTPGetGroupResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Group)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetGroupZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetGroupRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetGroupZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/groups/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPListGroupsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListGroupsResponse(r, false)
+}
+func decodeHTTPListGroupsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(pb.ListGroupsResponse)
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListGroupsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListGroupsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListGroupsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/groups"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "order", req.GetOrder()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_size", req.GetPageSize()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "page_token", req.GetPageToken()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "skip", req.GetSkip()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "unique", req.GetUnique()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDeleteGroupResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDeleteGroupResponse(r, false)
+}
+func decodeHTTPDeleteGroupResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDeleteGroupZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DeleteGroupRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DeleteGroupZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/groups/{id}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{id}", url.PathEscape(fmt.Sprint(req.GetId())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPSaveIdentityDomainResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveIdentityDomainResponse(r, false)
+}
+func decodeHTTPSaveIdentityDomainResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.IdentityDomain)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveIdentityDomainZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveIdentityDomainRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveIdentityDomainZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/domains:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveOrgUnitResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveOrgUnitResponse(r, false)
+}
+func decodeHTTPSaveOrgUnitResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.OrgUnit)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveOrgUnitZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveOrgUnitRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveOrgUnitZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/units:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveEmployeeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveEmployeeResponse(r, false)
+}
+func decodeHTTPSaveEmployeeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Employee)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveEmployeeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveEmployeeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveEmployeeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/employees:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSavePositionResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSavePositionResponse(r, false)
+}
+func decodeHTTPSavePositionResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Position)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSavePositionZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SavePositionRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SavePositionZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/positions:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveAssignmentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveAssignmentResponse(r, false)
+}
+func decodeHTTPSaveAssignmentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Assignment)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveAssignmentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveAssignmentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveAssignmentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/assignments:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveApplicationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveApplicationResponse(r, false)
+}
+func decodeHTTPSaveApplicationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Application)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveApplicationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveApplicationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveApplicationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/applications:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveAdmissionResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveAdmissionResponse(r, false)
+}
+func decodeHTTPSaveAdmissionResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Admission)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveAdmissionZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveAdmissionRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveAdmissionZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/admissions:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveDelegationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveDelegationResponse(r, false)
+}
+func decodeHTTPSaveDelegationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Delegation)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveDelegationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveDelegationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveDelegationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/delegations:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveAttributeDefinitionResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveAttributeDefinitionResponse(r, false)
+}
+func decodeHTTPSaveAttributeDefinitionResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AttributeDefinition)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveAttributeDefinitionZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveAttributeDefinitionRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveAttributeDefinitionZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/attributes:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetDirectoryResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetDirectoryResponse(r, false)
+}
+func decodeHTTPGetDirectoryResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectorySnapshot)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetDirectoryZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetDirectoryRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetDirectoryZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "domain", req.GetDomain()); err != nil {
+		return err
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPGetMyDirectoryResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetMyDirectoryResponse(r, false)
+}
+func decodeHTTPGetMyDirectoryResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectorySnapshot)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetMyDirectoryZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetMyDirectoryRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetMyDirectoryZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/directory"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPPreviewScopeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewScopeResponse(r, false)
+}
+func decodeHTTPPreviewScopeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.ScopePreview)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewScopeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewScopeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewScopeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/scope:preview"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPLeaveCompanyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPLeaveCompanyResponse(r, false)
+}
+func decodeHTTPLeaveCompanyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Employee)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPLeaveCompanyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.LeaveCompanyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("LeaveCompanyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/employees:leave"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPreviewUsersResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewUsersResponse(r, false)
+}
+func decodeHTTPPreviewUsersResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.ImportReport)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewUsersZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewUsersRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewUsersZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/users:preview"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPImportUsersResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPImportUsersResponse(r, false)
+}
+func decodeHTTPImportUsersResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.ImportReport)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPImportUsersZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ImportUsersRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ImportUsersZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/users:import"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPEnterApplicationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPEnterApplicationResponse(r, false)
+}
+func decodeHTTPEnterApplicationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.LogonUser)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPEnterApplicationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.EnterApplicationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("EnterApplicationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/applications:enter"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPBeginAuthenticationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPBeginAuthenticationResponse(r, false)
+}
+func decodeHTTPBeginAuthenticationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuthenticationStep)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPBeginAuthenticationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.BeginAuthenticationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("BeginAuthenticationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:begin"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPVerifyAuthenticationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPVerifyAuthenticationResponse(r, false)
+}
+func decodeHTTPVerifyAuthenticationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuthenticationStep)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPVerifyAuthenticationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.VerifyAuthenticationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("VerifyAuthenticationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:verify"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPCompleteAuthenticationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCompleteAuthenticationResponse(r, false)
+}
+func decodeHTTPCompleteAuthenticationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.LogonUser)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCompleteAuthenticationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CompleteAuthenticationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CompleteAuthenticationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:complete"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPCancelAuthenticationResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPCancelAuthenticationResponse(r, false)
+}
+func decodeHTTPCancelAuthenticationResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPCancelAuthenticationZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.CancelAuthenticationRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("CancelAuthenticationZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:cancel"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetMySessionsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetMySessionsResponse(r, false)
+}
+func decodeHTTPGetMySessionsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.SessionDirectory)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetMySessionsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetMySessionsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetMySessionsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/sessions"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPRevokeSessionResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRevokeSessionResponse(r, false)
+}
+func decodeHTTPRevokeSessionResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRevokeSessionZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RevokeSessionRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RevokeSessionZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/sessions:revoke"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSwitchCompanyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSwitchCompanyResponse(r, false)
+}
+func decodeHTTPSwitchCompanyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.LogonUser)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSwitchCompanyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SwitchCompanyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SwitchCompanyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/sessions:switch_company"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPOpenWorkItemResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPOpenWorkItemResponse(r, false)
+}
+func decodeHTTPOpenWorkItemResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.WorkItem)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPOpenWorkItemZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.OpenWorkItemRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("OpenWorkItemZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/work_items:open"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPClaimWorkItemResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPClaimWorkItemResponse(r, false)
+}
+func decodeHTTPClaimWorkItemResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.WorkItem)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPClaimWorkItemZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ClaimWorkItemRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ClaimWorkItemZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/work_items:claim"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPReleaseWorkItemResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPReleaseWorkItemResponse(r, false)
+}
+func decodeHTTPReleaseWorkItemResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.WorkItem)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPReleaseWorkItemZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ReleaseWorkItemRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ReleaseWorkItemZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/work_items:release"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSubmitWorkItemResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSubmitWorkItemResponse(r, false)
+}
+func decodeHTTPSubmitWorkItemResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.WorkItem)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSubmitWorkItemZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SubmitWorkItemRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SubmitWorkItemZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/work_items:submit"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetWorkItemResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetWorkItemResponse(r, false)
+}
+func decodeHTTPGetWorkItemResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.WorkItem)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetWorkItemZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetWorkItemRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetWorkItemZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/work_items:get"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPBeginStepUpResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPBeginStepUpResponse(r, false)
+}
+func decodeHTTPBeginStepUpResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.StepUpChallenge)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPBeginStepUpZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.BeginStepUpRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("BeginStepUpZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:begin_step_up"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPVerifyStepUpResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPVerifyStepUpResponse(r, false)
+}
+func decodeHTTPVerifyStepUpResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.StepUpProof)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPVerifyStepUpZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.VerifyStepUpRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("VerifyStepUpZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:verify_step_up"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPreviewAgentAccessResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewAgentAccessResponse(r, false)
+}
+func decodeHTTPPreviewAgentAccessResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AgentDirectory)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewAgentAccessZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewAgentAccessRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewAgentAccessZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/agent_access:preview"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSetAgentAccessResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSetAgentAccessResponse(r, false)
+}
+func decodeHTTPSetAgentAccessResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AgentDirectory)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSetAgentAccessZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SetAgentAccessRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SetAgentAccessZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory/agent_access:set"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPListMyAgentsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPListMyAgentsResponse(r, false)
+}
+func decodeHTTPListMyAgentsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AgentDirectory)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPListMyAgentsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ListMyAgentsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ListMyAgentsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/agents"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPIssueAgentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPIssueAgentResponse(r, false)
+}
+func decodeHTTPIssueAgentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.IssuedAgent)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPIssueAgentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.IssueAgentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("IssueAgentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/agents:issue"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPRotateAgentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRotateAgentResponse(r, false)
+}
+func decodeHTTPRotateAgentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.IssuedAgent)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRotateAgentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RotateAgentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RotateAgentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/agents:rotate"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPRevokeAgentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRevokeAgentResponse(r, false)
+}
+func decodeHTTPRevokeAgentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRevokeAgentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RevokeAgentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RevokeAgentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/agents:revoke"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPRevokeAllCredentialsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRevokeAllCredentialsResponse(r, false)
+}
+func decodeHTTPRevokeAllCredentialsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(core.Null)
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRevokeAllCredentialsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RevokeAllCredentialsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RevokeAllCredentialsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/credentials:revoke_all"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPProbeAgentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPProbeAgentResponse(r, false)
+}
+func decodeHTTPProbeAgentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AgentProbe)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPProbeAgentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ProbeAgentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ProbeAgentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/agents:probe"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSaveDataPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSaveDataPolicyResponse(r, false)
+}
+func decodeHTTPSaveDataPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DataPolicyState)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSaveDataPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SaveDataPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SaveDataPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/data_policies:save"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPGetDataPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPGetDataPolicyResponse(r, false)
+}
+func decodeHTTPGetDataPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DataPolicyState)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPGetDataPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetDataPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetDataPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/data_policies:get"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPreviewDataPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewDataPolicyResponse(r, false)
+}
+func decodeHTTPPreviewDataPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DataPreview)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewDataPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewDataPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewDataPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/data_policies:preview"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPublishDataPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPublishDataPolicyResponse(r, false)
+}
+func decodeHTTPPublishDataPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DataPolicyState)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPublishDataPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PublishDataPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PublishDataPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/data_policies:publish"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPDisableDataPolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDisableDataPolicyResponse(r, false)
+}
+func decodeHTTPDisableDataPolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DataPolicyState)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDisableDataPolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DisableDataPolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DisableDataPolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/data_policies:disable"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPResolveKnowledgeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPResolveKnowledgeResponse(r, false)
+}
+func decodeHTTPResolveKnowledgeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.KnowledgeGrant)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPResolveKnowledgeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ResolveKnowledgeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ResolveKnowledgeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/knowledge:resolve_knowledge"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPResolveKnowledgeAgentResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPResolveKnowledgeAgentResponse(r, false)
+}
+func decodeHTTPResolveKnowledgeAgentResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.KnowledgeGrant)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPResolveKnowledgeAgentZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ResolveKnowledgeAgentRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ResolveKnowledgeAgentZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/knowledge:resolve_knowledge_agent"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPDelegateKnowledgeTaskResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDelegateKnowledgeTaskResponse(r, false)
+}
+func decodeHTTPDelegateKnowledgeTaskResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.KnowledgeGrant)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDelegateKnowledgeTaskZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DelegateKnowledgeTaskRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DelegateKnowledgeTaskZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/knowledge:delegate_knowledge_task"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPResolveKnowledgeTaskResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPResolveKnowledgeTaskResponse(r, false)
+}
+func decodeHTTPResolveKnowledgeTaskResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.KnowledgeGrant)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPResolveKnowledgeTaskZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ResolveKnowledgeTaskRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ResolveKnowledgeTaskZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/knowledge:resolve_knowledge_task"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSendCodeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSendCodeResponse(r, false)
+}
+func decodeHTTPSendCodeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuthenticationStep)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSendCodeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SendCodeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SendCodeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/authentication:send_code"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPBeginSecurityFactorResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPBeginSecurityFactorResponse(r, false)
+}
+func decodeHTTPBeginSecurityFactorResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuthenticationStep)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPBeginSecurityFactorZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.BeginSecurityFactorRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("BeginSecurityFactorZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/security:begin"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPIssueRecoveryCodesResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPIssueRecoveryCodesResponse(r, false)
+}
+func decodeHTTPIssueRecoveryCodesResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.RecoveryCodes)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPIssueRecoveryCodesZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.IssueRecoveryCodesRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("IssueRecoveryCodesZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/me/security:recovery_codes"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPApproveRecoveryResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPApproveRecoveryResponse(r, false)
+}
+func decodeHTTPApproveRecoveryResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.RecoveryCodes)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPApproveRecoveryZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ApproveRecoveryRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ApproveRecoveryZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/recovery:approve"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPManagedDirectoryResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPManagedDirectoryResponse(r, false)
+}
+func decodeHTTPManagedDirectoryResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectorySnapshot)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPManagedDirectoryZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ManagedDirectoryRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ManagedDirectoryZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory:managed"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPDirectoryHistoryResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDirectoryHistoryResponse(r, false)
+}
+func decodeHTTPDirectoryHistoryResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectorySnapshot)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDirectoryHistoryZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DirectoryHistoryRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DirectoryHistoryZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory:history"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPreviewDirectoryChangeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewDirectoryChangeResponse(r, false)
+}
+func decodeHTTPPreviewDirectoryChangeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectoryChangeResult)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewDirectoryChangeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewDirectoryChangeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewDirectoryChangeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory:preview_change"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPApplyDirectoryChangeResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPApplyDirectoryChangeResponse(r, false)
+}
+func decodeHTTPApplyDirectoryChangeResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.DirectoryChangeResult)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPApplyDirectoryChangeZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ApplyDirectoryChangeRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ApplyDirectoryChangeZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/directory:apply_change"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPInspectCatalogResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPInspectCatalogResponse(r, false)
+}
+func decodeHTTPInspectCatalogResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.CatalogImpact)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPInspectCatalogZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.InspectCatalogRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("InspectCatalogZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies:inspect"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPRevisePolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPRevisePolicyResponse(r, false)
+}
+func decodeHTTPRevisePolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.Policy)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPRevisePolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.RevisePolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("RevisePolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies:revise"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPSimulatePolicyResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPSimulatePolicyResponse(r, false)
+}
+func decodeHTTPSimulatePolicyResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AccessDecision)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPSimulatePolicyZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.SimulatePolicyRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("SimulatePolicyZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/policies:simulate"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPQueryAuditResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPQueryAuditResponse(r, false)
+}
+func decodeHTTPQueryAuditResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuditPage)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPQueryAuditZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.QueryAuditRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("QueryAuditZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/audit:query_audit"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPExportAuditResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPExportAuditResponse(r, false)
+}
+func decodeHTTPExportAuditResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.AuditPage)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPExportAuditZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.ExportAuditRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("ExportAuditZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/audit:export_audit"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPurgeAuditResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPurgeAuditResponse(r, false)
+}
+func decodeHTTPPurgeAuditResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.SecurityResult)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPurgeAuditZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PurgeAuditRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PurgeAuditZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/audit:purge_audit"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	for key := range values {
+		if key != "envelope" {
+			return fmt.Errorf("unexpected request query")
+		}
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPBatchRevokeAgentsResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPBatchRevokeAgentsResponse(r, false)
+}
+func decodeHTTPBatchRevokeAgentsResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(auth.SecurityResult)
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPBatchRevokeAgentsZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.BatchRevokeAgentsRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("BatchRevokeAgentsZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/auth/v1/agents:batch_revoke_agents"
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	body, err := jsoniter.Marshal(req.GetInput())
+	if err != nil {
+		return fmt.Errorf("invalid request body")
+	}
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+
+	setRequestBody(r, body)
 
 	return nil
 }
@@ -820,7 +5354,7 @@ func setRequestPath(r *http.Request, path string) error {
 func setRequestBody(r *http.Request, body []byte) {
 	r.Body = io.NopCloser(bytes.NewReader(body))
 	r.ContentLength = int64(len(body))
-	r.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(body)), nil }
+	r.GetBody = nil
 }
 
 func addQueryValue(values url.Values, key string, value interface{}) error {
@@ -841,7 +5375,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	}
 	encoded, err := jsoniter.Marshal(value)
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid query value")
 	}
 	if bytes.Equal(encoded, []byte("null")) {
 		return nil
@@ -849,7 +5383,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	var text string
 	if len(encoded) > 0 && encoded[0] == '"' {
 		if err := jsoniter.Unmarshal(encoded, &text); err != nil {
-			return err
+			return fmt.Errorf("invalid query value")
 		}
 	} else {
 		text = string(encoded)
@@ -864,12 +5398,56 @@ type HTTPError struct {
 	Body       string
 }
 
-func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d: %s", e.StatusCode, e.Body) }
+func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d", e.StatusCode) }
 
-func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEmpty bool) error {
+type httpPage struct {
+	count *int32
+	token *string
+}
+
+// Read the token only. Never issue a request to an address from a Link header.
+func httpNextToken(header http.Header) (string, error) {
+	var result string
+	for _, links := range header.Values("Link") {
+		for _, link := range strings.Split(links, ",") {
+			path, params, ok := strings.Cut(strings.TrimSpace(link), ">")
+			if !ok || !strings.HasPrefix(path, "<") {
+				continue
+			}
+			for _, param := range strings.Split(params, ";") {
+				key, value, _ := strings.Cut(strings.TrimSpace(param), "=")
+				if !strings.EqualFold(key, "rel") || !strings.EqualFold(strings.Trim(value, "\""), "next") {
+					continue
+				}
+				ref, err := url.Parse(path[1:])
+				if err != nil {
+					return "", fmt.Errorf("invalid HTTP page link")
+				}
+				query, err := url.ParseQuery(ref.RawQuery)
+				if err != nil {
+					return "", fmt.Errorf("invalid HTTP page link")
+				}
+				tokens := query["next-page-token"]
+				if len(tokens) == 0 {
+					tokens = query["page_token"]
+				}
+				if len(tokens) == 0 {
+					continue
+				}
+				if len(tokens) != 1 || result != "" {
+					return "", fmt.Errorf("ambiguous HTTP page token")
+				}
+				result = tokens[0]
+			}
+		}
+	}
+	return result, nil
+}
+
+func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEmpty bool, page *httpPage) error {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		return err
+		return fmt.Errorf("cannot read HTTP response")
 	}
 	if r.StatusCode < 200 || r.StatusCode >= 300 {
 		if len(body) > 8192 {
@@ -883,10 +5461,14 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 		}
 		return fmt.Errorf("HTTP %d: empty response body", r.StatusCode)
 	}
+	count, token := "0", ""
 	if enveloped {
-		var envelope struct{ Data jsoniter.RawMessage }
+		var envelope struct {
+			Data                      jsoniter.RawMessage
+			TotalCount, NextPageToken jsoniter.RawMessage
+		}
 		if err := jsoniter.Unmarshal(body, &envelope); err != nil {
-			return err
+			return fmt.Errorf("invalid HTTP response")
 		}
 		if len(envelope.Data) == 0 {
 			if allowEmpty {
@@ -895,9 +5477,40 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 			return fmt.Errorf("HTTP response envelope has no data")
 		}
 		body = envelope.Data
+
+		if len(envelope.TotalCount) != 0 {
+			count = string(envelope.TotalCount)
+		}
+		if page != nil && len(envelope.NextPageToken) != 0 {
+			if err := jsoniter.Unmarshal(envelope.NextPageToken, &token); err != nil {
+				return fmt.Errorf("invalid HTTP page token")
+			}
+		}
+	} else if page != nil {
+		values := r.Header.Values("X-Total-Count")
+		if len(values) > 1 {
+			return fmt.Errorf("ambiguous HTTP total count")
+		}
+		if len(values) == 1 {
+			count = values[0]
+		}
+		if token, err = httpNextToken(r.Header); err != nil {
+			return err
+		}
+
 	}
 	if err := jsoniter.Unmarshal(body, target); err != nil {
-		return fmt.Errorf("decode HTTP response: %w", err)
+		return fmt.Errorf("invalid HTTP response")
 	}
+
+	if page != nil {
+		n, err := strconv.ParseUint(count, 10, 31)
+		if err != nil {
+			return fmt.Errorf("invalid HTTP total count")
+		}
+		*page.count = int32(n)
+		*page.token = token
+	}
+
 	return nil
 }

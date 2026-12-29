@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+
 	"strings"
 
 	httptransport "github.com/go-kit/kit/transport/http"
@@ -34,10 +35,10 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 	}
 	base, err := url.Parse(instance)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	if (base.Scheme != "http" && base.Scheme != "https") || base.Host == "" || base.Fragment != "" {
-		return nil, fmt.Errorf("invalid HTTP base URL %q", instance)
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	clientOptions := []httptransport.ClientOption{
 		httptransport.SetClient(config.httpClient),
@@ -70,6 +71,22 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 		clientOptions...,
 	).Endpoint())
 
+	endpoints.PreviewFileEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPPreviewFileZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPPreviewFileResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
+	endpoints.DownloadFileEndpoint = config.wrap(httptransport.NewClient(
+		"GET", base, EncodeHTTPDownloadFileZeroRequest,
+		func(_ context.Context, response *http.Response) (interface{}, error) {
+			return decodeHTTPDownloadFileResponse(response, config.enveloped)
+		},
+		clientOptions...,
+	).Endpoint())
+
 	return endpoints, nil
 }
 
@@ -96,7 +113,33 @@ func EncodeHTTPGetFileZeroRequest(_ context.Context, r *http.Request, request in
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func EncodeHTTPGetFileOneRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.GetFileRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("GetFileOne: invalid request type %T", request)
+	}
+	escapedPath := "/armory/file/v1/files/{name}"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{name}", url.PathEscape(fmt.Sprint(req.GetName())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -125,14 +168,17 @@ func EncodeHTTPCreateFileZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetFile())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -162,18 +208,143 @@ func EncodeHTTPBatchCreateFileZeroRequest(_ context.Context, r *http.Request, re
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetFiles())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
 	setRequestBody(r, body)
+
+	return nil
+}
+
+func DecodeHTTPPreviewFileResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPPreviewFileResponse(r, false)
+}
+func decodeHTTPPreviewFileResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(file.RecordContent)
+	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPPreviewFileZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewFileRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewFileZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/file/v1/records/{record_id}/versions/{version}/preview"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{record_id}", url.PathEscape(fmt.Sprint(req.GetRecordId())))
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{version}", url.PathEscape(fmt.Sprint(req.GetVersion())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func EncodeHTTPPreviewFileOneRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.PreviewFileRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("PreviewFileOne: invalid request type %T", request)
+	}
+	escapedPath := "/armory/file/v1/records/{record_id}/versions/{version}/preview"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{record_id}", url.PathEscape(fmt.Sprint(req.GetRecordId())))
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{version}", url.PathEscape(fmt.Sprint(req.GetVersion())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func DecodeHTTPDownloadFileResponse(_ context.Context, r *http.Response) (interface{}, error) {
+	return decodeHTTPDownloadFileResponse(r, false)
+}
+func decodeHTTPDownloadFileResponse(r *http.Response, enveloped bool) (interface{}, error) {
+	response := new(file.RecordContent)
+	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+func EncodeHTTPDownloadFileZeroRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DownloadFileRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DownloadFileZero: invalid request type %T", request)
+	}
+	escapedPath := "/armory/file/v1/records/{record_id}/versions/{version}/download"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{record_id}", url.PathEscape(fmt.Sprint(req.GetRecordId())))
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{version}", url.PathEscape(fmt.Sprint(req.GetVersion())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
+
+	return nil
+}
+
+func EncodeHTTPDownloadFileOneRequest(_ context.Context, r *http.Request, request interface{}) error {
+	req, ok := request.(*pb.DownloadFileRequest)
+	if !ok || req == nil {
+		return fmt.Errorf("DownloadFileOne: invalid request type %T", request)
+	}
+	escapedPath := "/armory/file/v1/records/{record_id}/versions/{version}/download"
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{record_id}", url.PathEscape(fmt.Sprint(req.GetRecordId())))
+
+	escapedPath = strings.ReplaceAll(escapedPath, "{version}", url.PathEscape(fmt.Sprint(req.GetVersion())))
+
+	if err := setRequestPath(r, escapedPath); err != nil {
+		return err
+	}
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	r.URL.RawQuery = values.Encode()
+	r.Header.Set("Accept", "application/json")
 
 	return nil
 }
@@ -192,7 +363,7 @@ func setRequestPath(r *http.Request, path string) error {
 func setRequestBody(r *http.Request, body []byte) {
 	r.Body = io.NopCloser(bytes.NewReader(body))
 	r.ContentLength = int64(len(body))
-	r.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(body)), nil }
+	r.GetBody = nil
 }
 
 func addQueryValue(values url.Values, key string, value interface{}) error {
@@ -213,7 +384,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	}
 	encoded, err := jsoniter.Marshal(value)
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid query value")
 	}
 	if bytes.Equal(encoded, []byte("null")) {
 		return nil
@@ -221,7 +392,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	var text string
 	if len(encoded) > 0 && encoded[0] == '"' {
 		if err := jsoniter.Unmarshal(encoded, &text); err != nil {
-			return err
+			return fmt.Errorf("invalid query value")
 		}
 	} else {
 		text = string(encoded)
@@ -236,12 +407,12 @@ type HTTPError struct {
 	Body       string
 }
 
-func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d: %s", e.StatusCode, e.Body) }
+func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d", e.StatusCode) }
 
 func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEmpty bool) error {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		return err
+		return fmt.Errorf("cannot read HTTP response")
 	}
 	if r.StatusCode < 200 || r.StatusCode >= 300 {
 		if len(body) > 8192 {
@@ -255,10 +426,11 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 		}
 		return fmt.Errorf("HTTP %d: empty response body", r.StatusCode)
 	}
+
 	if enveloped {
 		var envelope struct{ Data jsoniter.RawMessage }
 		if err := jsoniter.Unmarshal(body, &envelope); err != nil {
-			return err
+			return fmt.Errorf("invalid HTTP response")
 		}
 		if len(envelope.Data) == 0 {
 			if allowEmpty {
@@ -267,9 +439,11 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 			return fmt.Errorf("HTTP response envelope has no data")
 		}
 		body = envelope.Data
+
 	}
 	if err := jsoniter.Unmarshal(body, target); err != nil {
-		return fmt.Errorf("decode HTTP response: %w", err)
+		return fmt.Errorf("invalid HTTP response")
 	}
+
 	return nil
 }

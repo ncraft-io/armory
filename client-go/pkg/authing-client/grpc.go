@@ -71,13 +71,13 @@ func newGrpc(conn grpc.ClientConnInterface, config clientConfig) *Endpoints {
 		return response, nil
 	})
 
-	endpoints.ActiveUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.ActiveUserRequest)
+	endpoints.ActivateAccountEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ActivateAccountRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("ActiveUser: invalid request type %T", request)
+			return nil, fmt.Errorf("ActivateAccount: invalid request type %T", request)
 		}
 		var response *auth.LogonUser
-		response, err := remote.ActiveUser(config.grpcContext(ctx), req, config.grpcOptions...)
+		response, err := remote.ActivateAccount(config.grpcContext(ctx), req, config.grpcOptions...)
 		if err != nil {
 			return nil, err
 		}
@@ -123,26 +123,26 @@ func newGrpc(conn grpc.ClientConnInterface, config clientConfig) *Endpoints {
 		return response, nil
 	})
 
-	endpoints.UpdatePasswordEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.UpdatePasswordRequest)
+	endpoints.ChangePasswordEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ChangePasswordRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("UpdatePassword: invalid request type %T", request)
+			return nil, fmt.Errorf("ChangePassword: invalid request type %T", request)
 		}
 		var response *core.Null
-		response, err := remote.UpdatePassword(config.grpcContext(ctx), req, config.grpcOptions...)
+		response, err := remote.ChangePassword(config.grpcContext(ctx), req, config.grpcOptions...)
 		if err != nil {
 			return nil, err
 		}
 		return response, nil
 	})
 
-	endpoints.LoginEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
-		req, ok := request.(*pb.LoginRequest)
+	endpoints.SignInEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SignInRequest)
 		if !ok || req == nil {
-			return nil, fmt.Errorf("Login: invalid request type %T", request)
+			return nil, fmt.Errorf("SignIn: invalid request type %T", request)
 		}
 		var response *auth.LogonUser
-		response, err := remote.Login(config.grpcContext(ctx), req, config.grpcOptions...)
+		response, err := remote.SignIn(config.grpcContext(ctx), req, config.grpcOptions...)
 		if err != nil {
 			return nil, err
 		}
@@ -156,6 +156,1189 @@ func newGrpc(conn grpc.ClientConnInterface, config clientConfig) *Endpoints {
 		}
 		var response *core.Null
 		response, err := remote.Logout(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SetUserStatusEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SetUserStatusRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SetUserStatus: invalid request type %T", request)
+		}
+		var response *auth.User
+		response, err := remote.SetUserStatus(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RefreshSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RefreshSessionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RefreshSession: invalid request type %T", request)
+		}
+		var response *auth.LogonUser
+		response, err := remote.RefreshSession(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetCurrentUserEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetCurrentUserRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetCurrentUser: invalid request type %T", request)
+		}
+		var response *auth.User
+		response, err := remote.GetCurrentUser(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CheckAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CheckAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CheckAccess: invalid request type %T", request)
+		}
+		var response *auth.AccessDecision
+		response, err := remote.CheckAccess(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CreateRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateRole: invalid request type %T", request)
+		}
+		var response *auth.Role
+		response, err := remote.CreateRole(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.UpdateRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateRole: invalid request type %T", request)
+		}
+		var response *auth.Role
+		response, err := remote.UpdateRole(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetRole: invalid request type %T", request)
+		}
+		var response *auth.Role
+		response, err := remote.GetRole(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListRolesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListRolesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListRoles: invalid request type %T", request)
+		}
+		var response *pb.ListRolesResponse
+		response, err := remote.ListRoles(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DeleteRoleEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteRoleRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteRole: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.DeleteRole(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CreatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreatePolicy: invalid request type %T", request)
+		}
+		var response *auth.Policy
+		response, err := remote.CreatePolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.UpdatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdatePolicy: invalid request type %T", request)
+		}
+		var response *auth.Policy
+		response, err := remote.UpdatePolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetPolicy: invalid request type %T", request)
+		}
+		var response *auth.Policy
+		response, err := remote.GetPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListPoliciesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListPoliciesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListPolicies: invalid request type %T", request)
+		}
+		var response *pb.ListPoliciesResponse
+		response, err := remote.ListPolicies(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DeletePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeletePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeletePolicy: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.DeletePolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CreateBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateBinding: invalid request type %T", request)
+		}
+		var response *auth.Binding
+		response, err := remote.CreateBinding(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.UpdateBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateBinding: invalid request type %T", request)
+		}
+		var response *auth.Binding
+		response, err := remote.UpdateBinding(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetBinding: invalid request type %T", request)
+		}
+		var response *auth.Binding
+		response, err := remote.GetBinding(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListBindingsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListBindingsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListBindings: invalid request type %T", request)
+		}
+		var response *pb.ListBindingsResponse
+		response, err := remote.ListBindings(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DeleteBindingEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteBindingRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteBinding: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.DeleteBinding(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CreateResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateResource: invalid request type %T", request)
+		}
+		var response *auth.Resource
+		response, err := remote.CreateResource(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.UpdateResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateResource: invalid request type %T", request)
+		}
+		var response *auth.Resource
+		response, err := remote.UpdateResource(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetResource: invalid request type %T", request)
+		}
+		var response *auth.Resource
+		response, err := remote.GetResource(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListResourcesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListResourcesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListResources: invalid request type %T", request)
+		}
+		var response *pb.ListResourcesResponse
+		response, err := remote.ListResources(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DeleteResourceEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteResourceRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteResource: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.DeleteResource(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CreateGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CreateGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CreateGroup: invalid request type %T", request)
+		}
+		var response *auth.Group
+		response, err := remote.CreateGroup(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.UpdateGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.UpdateGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("UpdateGroup: invalid request type %T", request)
+		}
+		var response *auth.Group
+		response, err := remote.UpdateGroup(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetGroup: invalid request type %T", request)
+		}
+		var response *auth.Group
+		response, err := remote.GetGroup(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListGroupsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListGroupsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListGroups: invalid request type %T", request)
+		}
+		var response *pb.ListGroupsResponse
+		response, err := remote.ListGroups(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DeleteGroupEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DeleteGroupRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DeleteGroup: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.DeleteGroup(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveIdentityDomainEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveIdentityDomainRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveIdentityDomain: invalid request type %T", request)
+		}
+		var response *auth.IdentityDomain
+		response, err := remote.SaveIdentityDomain(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveOrgUnitEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveOrgUnitRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveOrgUnit: invalid request type %T", request)
+		}
+		var response *auth.OrgUnit
+		response, err := remote.SaveOrgUnit(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveEmployeeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveEmployeeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveEmployee: invalid request type %T", request)
+		}
+		var response *auth.Employee
+		response, err := remote.SaveEmployee(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SavePositionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SavePositionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SavePosition: invalid request type %T", request)
+		}
+		var response *auth.Position
+		response, err := remote.SavePosition(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveAssignmentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAssignmentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAssignment: invalid request type %T", request)
+		}
+		var response *auth.Assignment
+		response, err := remote.SaveAssignment(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveApplicationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveApplicationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveApplication: invalid request type %T", request)
+		}
+		var response *auth.Application
+		response, err := remote.SaveApplication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveAdmissionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAdmissionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAdmission: invalid request type %T", request)
+		}
+		var response *auth.Admission
+		response, err := remote.SaveAdmission(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveDelegationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveDelegationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveDelegation: invalid request type %T", request)
+		}
+		var response *auth.Delegation
+		response, err := remote.SaveDelegation(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveAttributeDefinitionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveAttributeDefinitionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveAttributeDefinition: invalid request type %T", request)
+		}
+		var response *auth.AttributeDefinition
+		response, err := remote.SaveAttributeDefinition(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetDirectory: invalid request type %T", request)
+		}
+		var response *auth.DirectorySnapshot
+		response, err := remote.GetDirectory(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetMyDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMyDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMyDirectory: invalid request type %T", request)
+		}
+		var response *auth.DirectorySnapshot
+		response, err := remote.GetMyDirectory(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PreviewScopeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewScopeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewScope: invalid request type %T", request)
+		}
+		var response *auth.ScopePreview
+		response, err := remote.PreviewScope(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.LeaveCompanyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.LeaveCompanyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("LeaveCompany: invalid request type %T", request)
+		}
+		var response *auth.Employee
+		response, err := remote.LeaveCompany(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PreviewUsersEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewUsersRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewUsers: invalid request type %T", request)
+		}
+		var response *auth.ImportReport
+		response, err := remote.PreviewUsers(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ImportUsersEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ImportUsersRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ImportUsers: invalid request type %T", request)
+		}
+		var response *auth.ImportReport
+		response, err := remote.ImportUsers(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.EnterApplicationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.EnterApplicationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("EnterApplication: invalid request type %T", request)
+		}
+		var response *auth.LogonUser
+		response, err := remote.EnterApplication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.BeginAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginAuthentication: invalid request type %T", request)
+		}
+		var response *auth.AuthenticationStep
+		response, err := remote.BeginAuthentication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.VerifyAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.VerifyAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("VerifyAuthentication: invalid request type %T", request)
+		}
+		var response *auth.AuthenticationStep
+		response, err := remote.VerifyAuthentication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CompleteAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CompleteAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CompleteAuthentication: invalid request type %T", request)
+		}
+		var response *auth.LogonUser
+		response, err := remote.CompleteAuthentication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.CancelAuthenticationEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.CancelAuthenticationRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("CancelAuthentication: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.CancelAuthentication(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetMySessionsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetMySessionsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetMySessions: invalid request type %T", request)
+		}
+		var response *auth.SessionDirectory
+		response, err := remote.GetMySessions(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RevokeSessionEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeSessionRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeSession: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.RevokeSession(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SwitchCompanyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SwitchCompanyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SwitchCompany: invalid request type %T", request)
+		}
+		var response *auth.LogonUser
+		response, err := remote.SwitchCompany(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.OpenWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.OpenWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("OpenWorkItem: invalid request type %T", request)
+		}
+		var response *auth.WorkItem
+		response, err := remote.OpenWorkItem(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ClaimWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ClaimWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ClaimWorkItem: invalid request type %T", request)
+		}
+		var response *auth.WorkItem
+		response, err := remote.ClaimWorkItem(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ReleaseWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ReleaseWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ReleaseWorkItem: invalid request type %T", request)
+		}
+		var response *auth.WorkItem
+		response, err := remote.ReleaseWorkItem(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SubmitWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SubmitWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SubmitWorkItem: invalid request type %T", request)
+		}
+		var response *auth.WorkItem
+		response, err := remote.SubmitWorkItem(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetWorkItemEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetWorkItemRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetWorkItem: invalid request type %T", request)
+		}
+		var response *auth.WorkItem
+		response, err := remote.GetWorkItem(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.BeginStepUpEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginStepUpRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginStepUp: invalid request type %T", request)
+		}
+		var response *auth.StepUpChallenge
+		response, err := remote.BeginStepUp(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.VerifyStepUpEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.VerifyStepUpRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("VerifyStepUp: invalid request type %T", request)
+		}
+		var response *auth.StepUpProof
+		response, err := remote.VerifyStepUp(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PreviewAgentAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewAgentAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewAgentAccess: invalid request type %T", request)
+		}
+		var response *auth.AgentDirectory
+		response, err := remote.PreviewAgentAccess(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SetAgentAccessEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SetAgentAccessRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SetAgentAccess: invalid request type %T", request)
+		}
+		var response *auth.AgentDirectory
+		response, err := remote.SetAgentAccess(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ListMyAgentsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ListMyAgentsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ListMyAgents: invalid request type %T", request)
+		}
+		var response *auth.AgentDirectory
+		response, err := remote.ListMyAgents(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.IssueAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.IssueAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("IssueAgent: invalid request type %T", request)
+		}
+		var response *auth.IssuedAgent
+		response, err := remote.IssueAgent(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RotateAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RotateAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RotateAgent: invalid request type %T", request)
+		}
+		var response *auth.IssuedAgent
+		response, err := remote.RotateAgent(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RevokeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeAgent: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.RevokeAgent(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RevokeAllCredentialsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevokeAllCredentialsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevokeAllCredentials: invalid request type %T", request)
+		}
+		var response *core.Null
+		response, err := remote.RevokeAllCredentials(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ProbeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ProbeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ProbeAgent: invalid request type %T", request)
+		}
+		var response *auth.AgentProbe
+		response, err := remote.ProbeAgent(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SaveDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SaveDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SaveDataPolicy: invalid request type %T", request)
+		}
+		var response *auth.DataPolicyState
+		response, err := remote.SaveDataPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.GetDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.GetDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("GetDataPolicy: invalid request type %T", request)
+		}
+		var response *auth.DataPolicyState
+		response, err := remote.GetDataPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PreviewDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewDataPolicy: invalid request type %T", request)
+		}
+		var response *auth.DataPreview
+		response, err := remote.PreviewDataPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PublishDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PublishDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PublishDataPolicy: invalid request type %T", request)
+		}
+		var response *auth.DataPolicyState
+		response, err := remote.PublishDataPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DisableDataPolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DisableDataPolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DisableDataPolicy: invalid request type %T", request)
+		}
+		var response *auth.DataPolicyState
+		response, err := remote.DisableDataPolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ResolveKnowledgeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledge: invalid request type %T", request)
+		}
+		var response *auth.KnowledgeGrant
+		response, err := remote.ResolveKnowledge(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ResolveKnowledgeAgentEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeAgentRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledgeAgent: invalid request type %T", request)
+		}
+		var response *auth.KnowledgeGrant
+		response, err := remote.ResolveKnowledgeAgent(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DelegateKnowledgeTaskEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DelegateKnowledgeTaskRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DelegateKnowledgeTask: invalid request type %T", request)
+		}
+		var response *auth.KnowledgeGrant
+		response, err := remote.DelegateKnowledgeTask(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ResolveKnowledgeTaskEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ResolveKnowledgeTaskRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ResolveKnowledgeTask: invalid request type %T", request)
+		}
+		var response *auth.KnowledgeGrant
+		response, err := remote.ResolveKnowledgeTask(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SendCodeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SendCodeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SendCode: invalid request type %T", request)
+		}
+		var response *auth.AuthenticationStep
+		response, err := remote.SendCode(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.BeginSecurityFactorEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BeginSecurityFactorRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BeginSecurityFactor: invalid request type %T", request)
+		}
+		var response *auth.AuthenticationStep
+		response, err := remote.BeginSecurityFactor(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.IssueRecoveryCodesEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.IssueRecoveryCodesRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("IssueRecoveryCodes: invalid request type %T", request)
+		}
+		var response *auth.RecoveryCodes
+		response, err := remote.IssueRecoveryCodes(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ApproveRecoveryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ApproveRecoveryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ApproveRecovery: invalid request type %T", request)
+		}
+		var response *auth.RecoveryCodes
+		response, err := remote.ApproveRecovery(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ManagedDirectoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ManagedDirectoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ManagedDirectory: invalid request type %T", request)
+		}
+		var response *auth.DirectorySnapshot
+		response, err := remote.ManagedDirectory(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.DirectoryHistoryEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.DirectoryHistoryRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("DirectoryHistory: invalid request type %T", request)
+		}
+		var response *auth.DirectorySnapshot
+		response, err := remote.DirectoryHistory(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PreviewDirectoryChangeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PreviewDirectoryChangeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PreviewDirectoryChange: invalid request type %T", request)
+		}
+		var response *auth.DirectoryChangeResult
+		response, err := remote.PreviewDirectoryChange(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ApplyDirectoryChangeEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ApplyDirectoryChangeRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ApplyDirectoryChange: invalid request type %T", request)
+		}
+		var response *auth.DirectoryChangeResult
+		response, err := remote.ApplyDirectoryChange(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.InspectCatalogEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.InspectCatalogRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("InspectCatalog: invalid request type %T", request)
+		}
+		var response *auth.CatalogImpact
+		response, err := remote.InspectCatalog(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.RevisePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.RevisePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("RevisePolicy: invalid request type %T", request)
+		}
+		var response *auth.Policy
+		response, err := remote.RevisePolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.SimulatePolicyEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.SimulatePolicyRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("SimulatePolicy: invalid request type %T", request)
+		}
+		var response *auth.AccessDecision
+		response, err := remote.SimulatePolicy(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.QueryAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.QueryAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("QueryAudit: invalid request type %T", request)
+		}
+		var response *auth.AuditPage
+		response, err := remote.QueryAudit(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.ExportAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.ExportAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("ExportAudit: invalid request type %T", request)
+		}
+		var response *auth.AuditPage
+		response, err := remote.ExportAudit(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.PurgeAuditEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.PurgeAuditRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("PurgeAudit: invalid request type %T", request)
+		}
+		var response *auth.SecurityResult
+		response, err := remote.PurgeAudit(config.grpcContext(ctx), req, config.grpcOptions...)
+		if err != nil {
+			return nil, err
+		}
+		return response, nil
+	})
+
+	endpoints.BatchRevokeAgentsEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		req, ok := request.(*pb.BatchRevokeAgentsRequest)
+		if !ok || req == nil {
+			return nil, fmt.Errorf("BatchRevokeAgents: invalid request type %T", request)
+		}
+		var response *auth.SecurityResult
+		response, err := remote.BatchRevokeAgents(config.grpcContext(ctx), req, config.grpcOptions...)
 		if err != nil {
 			return nil, err
 		}

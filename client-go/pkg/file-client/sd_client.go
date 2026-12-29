@@ -170,6 +170,19 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		}
 		return e(ctx, request)
 	})
+
+	// Mutating RPCs and proof consumption are never replayed by discovery.
+	singleAttempt := call
+	if retryEnabled {
+		dispatch := singleAttempt
+		singleAttempt = func(ctx context.Context, request interface{}) (interface{}, error) {
+			ctx, cancel := context.WithTimeout(ctx, timeout)
+			defer cancel()
+			return dispatch(ctx, request)
+		}
+	}
+	_ = singleAttempt
+
 	if retryEnabled {
 		call = lb.Retry(retries, timeout, balancer)
 	}
@@ -192,7 +205,7 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateFileEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.CreateFileEndpoint }, request: request})
 	})
 
 	c.BatchCreateFileEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
@@ -202,7 +215,27 @@ func newDiscoveryClient(ctx context.Context, instancer kitsd.Instancer, transpor
 		if closed {
 			return nil, fmt.Errorf("discovery client is closed")
 		}
-		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateFileEndpoint }, request: request})
+		return singleAttempt(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.BatchCreateFileEndpoint }, request: request})
+	})
+
+	c.PreviewFileEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.PreviewFileEndpoint }, request: request})
+	})
+
+	c.DownloadFileEndpoint = config.wrap(func(ctx context.Context, request interface{}) (interface{}, error) {
+		c.mu.Lock()
+		closed := c.closed
+		c.mu.Unlock()
+		if closed {
+			return nil, fmt.Errorf("discovery client is closed")
+		}
+		return call(ctx, discoveryRequest{selectEndpoint: func(e *Endpoints) endpoint.Endpoint { return e.DownloadFileEndpoint }, request: request})
 	})
 
 	return c, nil

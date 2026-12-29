@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"strconv"
 	"strings"
 
 	httptransport "github.com/go-kit/kit/transport/http"
@@ -35,10 +36,10 @@ func newHTTP(instance string, config clientConfig) (*Endpoints, error) {
 	}
 	base, err := url.Parse(instance)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	if (base.Scheme != "http" && base.Scheme != "https") || base.Host == "" || base.Fragment != "" {
-		return nil, fmt.Errorf("invalid HTTP base URL %q", instance)
+		return nil, fmt.Errorf("invalid HTTP base URL")
 	}
 	clientOptions := []httptransport.ClientOption{
 		httptransport.SetClient(config.httpClient),
@@ -311,7 +312,7 @@ func DecodeHTTPListDatabasesResponse(_ context.Context, r *http.Response) (inter
 }
 func decodeHTTPListDatabasesResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListDatabasesResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -327,7 +328,10 @@ func EncodeHTTPListDatabasesZeroRequest(_ context.Context, r *http.Request, requ
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -368,7 +372,7 @@ func DecodeHTTPCreateTableResponse(_ context.Context, r *http.Response) (interfa
 }
 func decodeHTTPCreateTableResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.Table)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -386,14 +390,17 @@ func EncodeHTTPCreateTableZeroRequest(_ context.Context, r *http.Request, reques
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetTable())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -407,7 +414,7 @@ func DecodeHTTPUpdateTableResponse(_ context.Context, r *http.Response) (interfa
 }
 func decodeHTTPUpdateTableResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -427,7 +434,10 @@ func EncodeHTTPUpdateTableZeroRequest(_ context.Context, r *http.Request, reques
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "force", req.GetForce()); err != nil {
 		return err
@@ -438,7 +448,7 @@ func EncodeHTTPUpdateTableZeroRequest(_ context.Context, r *http.Request, reques
 
 	body, err := jsoniter.Marshal(req.GetTable())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -452,7 +462,7 @@ func DecodeHTTPGetTableResponse(_ context.Context, r *http.Response) (interface{
 }
 func decodeHTTPGetTableResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.Table)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -472,7 +482,10 @@ func EncodeHTTPGetTableZeroRequest(_ context.Context, r *http.Request, request i
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -485,7 +498,7 @@ func DecodeHTTPListTablesResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPListTablesResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListTablesResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -503,7 +516,10 @@ func EncodeHTTPListTablesZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -544,7 +560,7 @@ func DecodeHTTPDeleteTableResponse(_ context.Context, r *http.Response) (interfa
 }
 func decodeHTTPDeleteTableResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -564,7 +580,10 @@ func EncodeHTTPDeleteTableZeroRequest(_ context.Context, r *http.Request, reques
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "force", req.GetForce()); err != nil {
 		return err
@@ -581,7 +600,7 @@ func DecodeHTTPSyncTableResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPSyncTableResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.Table)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -601,7 +620,10 @@ func EncodeHTTPSyncTableZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -614,7 +636,7 @@ func DecodeHTTPCreateColumnResponse(_ context.Context, r *http.Response) (interf
 }
 func decodeHTTPCreateColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.Column)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -634,14 +656,17 @@ func EncodeHTTPCreateColumnZeroRequest(_ context.Context, r *http.Request, reque
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetColumn())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -655,7 +680,7 @@ func DecodeHTTPUpdateColumnResponse(_ context.Context, r *http.Response) (interf
 }
 func decodeHTTPUpdateColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -677,14 +702,17 @@ func EncodeHTTPUpdateColumnZeroRequest(_ context.Context, r *http.Request, reque
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetColumn())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -698,7 +726,7 @@ func DecodeHTTPGetColumnResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPGetColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.Column)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -720,7 +748,10 @@ func EncodeHTTPGetColumnZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -733,7 +764,7 @@ func DecodeHTTPDeleteColumnResponse(_ context.Context, r *http.Response) (interf
 }
 func decodeHTTPDeleteColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -755,7 +786,10 @@ func EncodeHTTPDeleteColumnZeroRequest(_ context.Context, r *http.Request, reque
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -768,7 +802,7 @@ func DecodeHTTPListColumnsResponse(_ context.Context, r *http.Response) (interfa
 }
 func decodeHTTPListColumnsResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListColumnsResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -788,7 +822,10 @@ func EncodeHTTPListColumnsZeroRequest(_ context.Context, r *http.Request, reques
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -829,7 +866,7 @@ func DecodeHTTPBatchCreateColumnsResponse(_ context.Context, r *http.Response) (
 }
 func decodeHTTPBatchCreateColumnsResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -849,14 +886,17 @@ func EncodeHTTPBatchCreateColumnsZeroRequest(_ context.Context, r *http.Request,
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetColumns())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -870,7 +910,7 @@ func DecodeHTTPBatchUpdateColumnResponse(_ context.Context, r *http.Response) (i
 }
 func decodeHTTPBatchUpdateColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -890,14 +930,17 @@ func EncodeHTTPBatchUpdateColumnZeroRequest(_ context.Context, r *http.Request, 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetColumns())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -911,7 +954,7 @@ func DecodeHTTPBatchDeleteColumnResponse(_ context.Context, r *http.Response) (i
 }
 func decodeHTTPBatchDeleteColumnResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -931,7 +974,10 @@ func EncodeHTTPBatchDeleteColumnZeroRequest(_ context.Context, r *http.Request, 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "ids", req.GetIds()); err != nil {
 		return err
@@ -948,7 +994,7 @@ func DecodeHTTPCreateRowResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPCreateRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Object)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -968,14 +1014,17 @@ func EncodeHTTPCreateRowZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetRow())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -989,7 +1038,7 @@ func DecodeHTTPUpdateRowResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPUpdateRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1011,14 +1060,21 @@ func EncodeHTTPUpdateRowZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "update_mask", req.GetUpdateMask()); err != nil {
+		return err
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetRow())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1032,7 +1088,7 @@ func DecodeHTTPGetRowResponse(_ context.Context, r *http.Response) (interface{},
 }
 func decodeHTTPGetRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Object)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1054,7 +1110,10 @@ func EncodeHTTPGetRowZeroRequest(_ context.Context, r *http.Request, request int
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -1067,7 +1126,7 @@ func DecodeHTTPBatchGetRowResponse(_ context.Context, r *http.Response) (interfa
 }
 func decodeHTTPBatchGetRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.BatchGetRowResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1087,7 +1146,10 @@ func EncodeHTTPBatchGetRowZeroRequest(_ context.Context, r *http.Request, reques
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "ids", req.GetIds()); err != nil {
 		return err
@@ -1104,7 +1166,7 @@ func DecodeHTTPDeleteRowResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPDeleteRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1126,7 +1188,10 @@ func EncodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -1139,7 +1204,7 @@ func DecodeHTTPListRowResponse(_ context.Context, r *http.Response) (interface{}
 }
 func decodeHTTPListRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListRowResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1159,7 +1224,10 @@ func EncodeHTTPListRowZeroRequest(_ context.Context, r *http.Request, request in
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -1204,7 +1272,7 @@ func DecodeHTTPGetRowStatResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPGetRowStatResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Object)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1224,7 +1292,10 @@ func EncodeHTTPGetRowStatZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "filter", req.GetFilter()); err != nil {
 		return err
@@ -1245,7 +1316,7 @@ func DecodeHTTPExportRowResponse(_ context.Context, r *http.Response) (interface
 }
 func decodeHTTPExportRowResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ExportRowResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1265,7 +1336,10 @@ func EncodeHTTPExportRowZeroRequest(_ context.Context, r *http.Request, request 
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -1321,7 +1395,10 @@ func EncodeHTTPExportRowOneRequest(_ context.Context, r *http.Request, request i
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -1362,7 +1439,7 @@ func DecodeHTTPBatchCreateRowsResponse(_ context.Context, r *http.Response) (int
 }
 func decodeHTTPBatchCreateRowsResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.BatchCreateRowsResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1382,14 +1459,17 @@ func EncodeHTTPBatchCreateRowsZeroRequest(_ context.Context, r *http.Request, re
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetRows())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1403,7 +1483,7 @@ func DecodeHTTPBatchUpdateRowsResponse(_ context.Context, r *http.Response) (int
 }
 func decodeHTTPBatchUpdateRowsResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.BatchUpdateRowsResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1423,14 +1503,21 @@ func EncodeHTTPBatchUpdateRowsZeroRequest(_ context.Context, r *http.Request, re
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
+
+	if err := addQueryValue(values, "update_mask", req.GetUpdateMask()); err != nil {
+		return err
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetRows())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1444,7 +1531,7 @@ func DecodeHTTPBatchDeleteRowsResponse(_ context.Context, r *http.Response) (int
 }
 func decodeHTTPBatchDeleteRowsResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1464,7 +1551,10 @@ func EncodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request, re
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "ids", req.GetIds()); err != nil {
 		return err
@@ -1481,7 +1571,7 @@ func DecodeHTTPCreateDbQueryResponse(_ context.Context, r *http.Response) (inter
 }
 func decodeHTTPCreateDbQueryResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.DbQuery)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1499,14 +1589,17 @@ func EncodeHTTPCreateDbQueryZeroRequest(_ context.Context, r *http.Request, requ
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetQuery())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1520,7 +1613,7 @@ func DecodeHTTPUpdateDbQueryResponse(_ context.Context, r *http.Response) (inter
 }
 func decodeHTTPUpdateDbQueryResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1540,14 +1633,17 @@ func EncodeHTTPUpdateDbQueryZeroRequest(_ context.Context, r *http.Request, requ
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
 	body, err := jsoniter.Marshal(req.GetQuery())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1561,7 +1657,7 @@ func DecodeHTTPGetDbQueryResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPGetDbQueryResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(unitable.DbQuery)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1581,7 +1677,10 @@ func EncodeHTTPGetDbQueryZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "effective", req.GetEffective()); err != nil {
 		return err
@@ -1598,7 +1697,7 @@ func DecodeHTTPListDbQueriesResponse(_ context.Context, r *http.Response) (inter
 }
 func decodeHTTPListDbQueriesResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.ListDbQueriesResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1616,7 +1715,10 @@ func EncodeHTTPListDbQueriesZeroRequest(_ context.Context, r *http.Request, requ
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "effective", req.GetEffective()); err != nil {
 		return err
@@ -1661,7 +1763,7 @@ func DecodeHTTPDeleteDbQueryResponse(_ context.Context, r *http.Response) (inter
 }
 func decodeHTTPDeleteDbQueryResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(core.Null)
-	if err := decodeHTTPResponse(r, response, enveloped, true); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, true, nil); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1681,7 +1783,10 @@ func EncodeHTTPDeleteDbQueryZeroRequest(_ context.Context, r *http.Request, requ
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
@@ -1694,7 +1799,7 @@ func DecodeHTTPRunDbQueryResponse(_ context.Context, r *http.Response) (interfac
 }
 func decodeHTTPRunDbQueryResponse(r *http.Response, enveloped bool) (interface{}, error) {
 	response := new(pb.RunDbQueryResponse)
-	if err := decodeHTTPResponse(r, response, enveloped, false); err != nil {
+	if err := decodeHTTPResponse(r, response, enveloped, false, &httpPage{&response.TotalCount, &response.NextPageToken}); err != nil {
 		return nil, err
 	}
 	return response, nil
@@ -1714,7 +1819,10 @@ func EncodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request, request
 	if err := setRequestPath(r, escapedPath); err != nil {
 		return err
 	}
-	values := r.URL.Query()
+	values, queryErr := url.ParseQuery(r.URL.RawQuery)
+	if queryErr != nil {
+		return fmt.Errorf("invalid request query")
+	}
 
 	if err := addQueryValue(values, "field_mask", req.GetFieldMask()); err != nil {
 		return err
@@ -1749,7 +1857,7 @@ func EncodeHTTPRunDbQueryZeroRequest(_ context.Context, r *http.Request, request
 
 	body, err := jsoniter.Marshal(req.GetParameters())
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid request body")
 	}
 	r.Header.Set("Content-Type", "application/json; charset=utf-8")
 
@@ -1772,7 +1880,7 @@ func setRequestPath(r *http.Request, path string) error {
 func setRequestBody(r *http.Request, body []byte) {
 	r.Body = io.NopCloser(bytes.NewReader(body))
 	r.ContentLength = int64(len(body))
-	r.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(body)), nil }
+	r.GetBody = nil
 }
 
 func addQueryValue(values url.Values, key string, value interface{}) error {
@@ -1793,7 +1901,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	}
 	encoded, err := jsoniter.Marshal(value)
 	if err != nil {
-		return err
+		return fmt.Errorf("invalid query value")
 	}
 	if bytes.Equal(encoded, []byte("null")) {
 		return nil
@@ -1801,7 +1909,7 @@ func addQueryValue(values url.Values, key string, value interface{}) error {
 	var text string
 	if len(encoded) > 0 && encoded[0] == '"' {
 		if err := jsoniter.Unmarshal(encoded, &text); err != nil {
-			return err
+			return fmt.Errorf("invalid query value")
 		}
 	} else {
 		text = string(encoded)
@@ -1816,12 +1924,56 @@ type HTTPError struct {
 	Body       string
 }
 
-func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d: %s", e.StatusCode, e.Body) }
+func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d", e.StatusCode) }
 
-func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEmpty bool) error {
+type httpPage struct {
+	count *int32
+	token *string
+}
+
+// Read the token only. Never issue a request to an address from a Link header.
+func httpNextToken(header http.Header) (string, error) {
+	var result string
+	for _, links := range header.Values("Link") {
+		for _, link := range strings.Split(links, ",") {
+			path, params, ok := strings.Cut(strings.TrimSpace(link), ">")
+			if !ok || !strings.HasPrefix(path, "<") {
+				continue
+			}
+			for _, param := range strings.Split(params, ";") {
+				key, value, _ := strings.Cut(strings.TrimSpace(param), "=")
+				if !strings.EqualFold(key, "rel") || !strings.EqualFold(strings.Trim(value, "\""), "next") {
+					continue
+				}
+				ref, err := url.Parse(path[1:])
+				if err != nil {
+					return "", fmt.Errorf("invalid HTTP page link")
+				}
+				query, err := url.ParseQuery(ref.RawQuery)
+				if err != nil {
+					return "", fmt.Errorf("invalid HTTP page link")
+				}
+				tokens := query["next-page-token"]
+				if len(tokens) == 0 {
+					tokens = query["page_token"]
+				}
+				if len(tokens) == 0 {
+					continue
+				}
+				if len(tokens) != 1 || result != "" {
+					return "", fmt.Errorf("ambiguous HTTP page token")
+				}
+				result = tokens[0]
+			}
+		}
+	}
+	return result, nil
+}
+
+func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEmpty bool, page *httpPage) error {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		return err
+		return fmt.Errorf("cannot read HTTP response")
 	}
 	if r.StatusCode < 200 || r.StatusCode >= 300 {
 		if len(body) > 8192 {
@@ -1835,10 +1987,14 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 		}
 		return fmt.Errorf("HTTP %d: empty response body", r.StatusCode)
 	}
+	count, token := "0", ""
 	if enveloped {
-		var envelope struct{ Data jsoniter.RawMessage }
+		var envelope struct {
+			Data                      jsoniter.RawMessage
+			TotalCount, NextPageToken jsoniter.RawMessage
+		}
 		if err := jsoniter.Unmarshal(body, &envelope); err != nil {
-			return err
+			return fmt.Errorf("invalid HTTP response")
 		}
 		if len(envelope.Data) == 0 {
 			if allowEmpty {
@@ -1847,9 +2003,40 @@ func decodeHTTPResponse(r *http.Response, target interface{}, enveloped, allowEm
 			return fmt.Errorf("HTTP response envelope has no data")
 		}
 		body = envelope.Data
+
+		if len(envelope.TotalCount) != 0 {
+			count = string(envelope.TotalCount)
+		}
+		if page != nil && len(envelope.NextPageToken) != 0 {
+			if err := jsoniter.Unmarshal(envelope.NextPageToken, &token); err != nil {
+				return fmt.Errorf("invalid HTTP page token")
+			}
+		}
+	} else if page != nil {
+		values := r.Header.Values("X-Total-Count")
+		if len(values) > 1 {
+			return fmt.Errorf("ambiguous HTTP total count")
+		}
+		if len(values) == 1 {
+			count = values[0]
+		}
+		if token, err = httpNextToken(r.Header); err != nil {
+			return err
+		}
+
 	}
 	if err := jsoniter.Unmarshal(body, target); err != nil {
-		return fmt.Errorf("decode HTTP response: %w", err)
+		return fmt.Errorf("invalid HTTP response")
 	}
+
+	if page != nil {
+		n, err := strconv.ParseUint(count, 10, 31)
+		if err != nil {
+			return fmt.Errorf("invalid HTTP total count")
+		}
+		*page.count = int32(n)
+		*page.token = token
+	}
+
 	return nil
 }
