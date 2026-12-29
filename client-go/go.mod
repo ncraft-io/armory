@@ -5,9 +5,9 @@ go 1.26.0
 require (
 	github.com/go-kit/kit v0.13.0
 	github.com/json-iterator/go v1.1.12
-	github.com/mojo-lang/mojo/go v0.1.1-0.20261229091939-b9c6dea1ba53
-	github.com/ncraft-io/armory/go v0.0.0-20261229113908-9bc42b6950df
-	github.com/ncraft-io/ncraft/go v0.0.0-20261229091056-fdad5885915d
+	github.com/mojo-lang/mojo/go v0.1.1-0.20261229120918-44a769c0a4d6
+	github.com/ncraft-io/armory/go v0.0.0-20261229121001-f520b23e2ac3
+	github.com/ncraft-io/ncraft/go v0.0.0-20261229120659-3c05137541b1
 	google.golang.org/grpc v1.83.2
 )
 
