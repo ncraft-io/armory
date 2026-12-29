@@ -3,8 +3,6 @@
 
 package io.ncraft.armory.auth.v1.factory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -15,66 +13,64 @@ import org.mojolang.mojo.core.ErrorException;
 import org.mojolang.mojo.core.ErrorCodes;
 import org.mojolang.mojo.core.Pagination;
 import io.ncraft.armory.auth.*;
-import io.ncraft.armory.auth.v1.AuthingHttp;
+import io.ncraft.armory.auth.v1.*;
 
 @Component
 public class AuthingHttpFallbackFactory implements FallbackFactory<AuthingHttp> {
-    private static final Logger log = LoggerFactory.getLogger(AuthingHttpFallbackFactory.class);
 
     @Override
     public AuthingHttp create(Throwable throwable) {
         return new AuthingHttp() {
-            
+
             @Override
             public Result<User> createUser(String domain, User user) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to create_user."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to create_user."));
             }
-            
+
             @Override
             public Result<BatchCreateUsersResponse> batchCreateUsers(String domain, List<User> users) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to batch_create_users."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to batch_create_users."));
             }
-            
+
             @Override
             public Result<Null> updateUser(String domain, String id, User user) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to update_user."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to update_user."));
             }
-            
+
             @Override
             public Result<LogonUser> activeUser(String domain, String id, String resetPassword, String passcode) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to active_user."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to active_user."));
             }
-            
+
             @Override
             public Result<User> getUser(String id) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to get_user."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to get_user."));
             }
-            
+
             @Override
             public Pagination<User> listUser(String domain, int pageSize, String pageToken, int skip, String filter, String order, String fieldMask, boolean unique) {
-                 return Pagination.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to list_user."));
+                return Pagination.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to list_user."));
             }
-            
+
             @Override
             public Result<Null> deleteUser(String id) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to delete_user."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to delete_user."));
             }
-            
+
             @Override
             public Result<Null> updatePassword(String domain, String id, String oldPassword, String newPassword) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to update_password."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to update_password."));
             }
-            
+
             @Override
             public Result<LogonUser> login(String user, String captcha, String password, String otp, String type, String domain) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to login."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to login."));
             }
-            
+
             @Override
             public Result<Null> logout(String user) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to logout."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to logout."));
             }
-            
         };
     }
 }

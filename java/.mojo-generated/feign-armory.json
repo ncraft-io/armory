@@ -1,0 +1,14 @@
+[
+  "src/main/java/io/ncraft/armory/auth/v1/AuthingHttp.java",
+  "src/main/java/io/ncraft/armory/auth/v1/FeignClientConfig.java",
+  "src/main/java/io/ncraft/armory/auth/v1/constant/ServiceNameConstants.java",
+  "src/main/java/io/ncraft/armory/auth/v1/factory/AuthingHttpFallbackFactory.java",
+  "src/main/java/io/ncraft/armory/file/v1/FeignClientConfig.java",
+  "src/main/java/io/ncraft/armory/file/v1/FileHttp.java",
+  "src/main/java/io/ncraft/armory/file/v1/constant/ServiceNameConstants.java",
+  "src/main/java/io/ncraft/armory/file/v1/factory/FileHttpFallbackFactory.java",
+  "src/main/java/io/ncraft/armory/unitable/v1/FeignClientConfig.java",
+  "src/main/java/io/ncraft/armory/unitable/v1/UnitableHttp.java",
+  "src/main/java/io/ncraft/armory/unitable/v1/constant/ServiceNameConstants.java",
+  "src/main/java/io/ncraft/armory/unitable/v1/factory/UnitableHttpFallbackFactory.java"
+]

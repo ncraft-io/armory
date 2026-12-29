@@ -4,11 +4,8 @@
 package io.ncraft.armory.unitable.v1.constant;
 
 public class ServiceNameConstants {
-
-    
     /**
      * service id of Unitable
      */
     public static final String SERVICE_UNITABLE = "armory.unitable.v1.Unitable";
-    
 }

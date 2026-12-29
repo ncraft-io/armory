@@ -16,22 +16,20 @@ import io.ncraft.armory.file.*;
 import io.ncraft.armory.file.v1.constant.ServiceNameConstants;
 import io.ncraft.armory.file.v1.factory.FileHttpFallbackFactory;
 
-
 @Component
 @FeignClient(contextId = "fileHttpClient", value = ServiceNameConstants.SERVICE_FILE, fallbackFactory = FileHttpFallbackFactory.class, configuration = FeignClientConfig.class)
 @ConditionalOnMissingClass("io.ncraft.armory.file.service.FileHttpImpl")
 public interface FileHttp {
-    
+
     @ResponseBody
     @GetMapping("/armory/file/v1/files/{name}")
     Result<BinaryFile> getFile(@PathVariable("name") String name);
-    
+
     @ResponseBody
     @PostMapping("/armory/file/v1/files")
     Result<BinaryFile> createFile(@RequestBody BinaryFile file);
-    
+
     @ResponseBody
     @PostMapping("/armory/file/v1/files:batch")
     Result<BatchCreateFileResponse> batchCreateFile(@RequestBody List<BinaryFile> files);
-    
 }

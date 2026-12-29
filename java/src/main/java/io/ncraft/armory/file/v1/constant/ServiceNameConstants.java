@@ -4,11 +4,8 @@
 package io.ncraft.armory.file.v1.constant;
 
 public class ServiceNameConstants {
-
-    
     /**
      * service id of File
      */
     public static final String SERVICE_FILE = "armory.file.v1.File";
-    
 }

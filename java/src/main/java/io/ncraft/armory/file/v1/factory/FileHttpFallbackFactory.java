@@ -3,8 +3,6 @@
 
 package io.ncraft.armory.file.v1.factory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -15,31 +13,29 @@ import org.mojolang.mojo.core.ErrorException;
 import org.mojolang.mojo.core.ErrorCodes;
 import org.mojolang.mojo.core.Pagination;
 import io.ncraft.armory.file.*;
-import io.ncraft.armory.file.v1.FileHttp;
+import io.ncraft.armory.file.v1.*;
 
 @Component
 public class FileHttpFallbackFactory implements FallbackFactory<FileHttp> {
-    private static final Logger log = LoggerFactory.getLogger(FileHttpFallbackFactory.class);
 
     @Override
     public FileHttp create(Throwable throwable) {
         return new FileHttp() {
-            
+
             @Override
             public Result<BinaryFile> getFile(String name) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to get_file."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to get_file."));
             }
-            
+
             @Override
             public Result<BinaryFile> createFile(BinaryFile file) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to create_file."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to create_file."));
             }
-            
+
             @Override
             public Result<BatchCreateFileResponse> batchCreateFile(List<BinaryFile> files) {
-                 return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to batch_create_file."));
+                return Result.fail(new ErrorException(ErrorCodes.INTERNAL_ERROR, "failed to batch_create_file."));
             }
-            
         };
     }
 }
