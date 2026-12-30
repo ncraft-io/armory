@@ -997,6 +997,10 @@ components:
             type: string
           title: mojo.core.Array
           type: array
+        deleteRows:
+          description: 当前行的独立删除权限，默认关闭
+          title: mojo.core.Bool
+          type: boolean
         deny:
           title: mojo.core.Bool
           type: boolean

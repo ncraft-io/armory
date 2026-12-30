@@ -42,6 +42,7 @@ type DataRule {
     update_fields: [String] @10
     export_fields: [String] @11
     stat_fields: [String] @12
+    delete_rows: Bool @13 //< 当前行的独立删除权限，默认关闭
 }
 
 /// 只允许可重建的单表投影和可选的等值参数。关联须核验双方的行和字段。

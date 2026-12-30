@@ -157,12 +157,13 @@ interface Unitable {
     @iam.dynamic("unitable.columns.v1")
     batch_get_row(database: String @1, table: String @2, ids: [String] @3) -> [Object]
 
-    /// 删除指定某一行
+    /// 删除指定某一行。受控表须提供当前正整数修订号，未受控表沿用无版本请求。
     @http.delete("/armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}")
     @iam.access("resolver")
     @iam.credential("session")
     @iam.requirement("unitable.table/row.delete")
-    delete_row(database: String @1, table: String @2, id: String @3)
+    @iam.capabilities("rows,fields,mask,delete")
+    delete_row(database: String @1, table: String @2, id: String @3, revision: Int64 @4)
 
     /// 查询行
     @http.get("/armory/unitable/v1/databases/{database}/tables/{table}/rows")
@@ -230,12 +231,13 @@ interface Unitable {
     @iam.dynamic("unitable.columns.v2")
     batch_update_rows(database: String @1,table: String @2, rows: [Object] @4 @http.body, update_mask: FieldMask @5) -> [Object]
 
-    /// 批量删除行
+    /// 批量删除行。受控表按 ids 与 revisions 的顺序逐项配对，最多 100 项，任一失败整批回滚。
     @http.delete("/armory/unitable/v1/databases/{database}/tables/{table}/rows:batch")
     @iam.access("resolver")
     @iam.credential("session")
     @iam.requirement("unitable.table/row.delete")
-    batch_delete_rows(database: String @1, table: String @2, ids: [String] @3)
+    @iam.capabilities("rows,fields,mask,delete")
+    batch_delete_rows(database: String @1, table: String @2, ids: [String] @3, revisions: [Int64] @4)
 
     /// 保存数据库中的预定义查询；保存前验证 SQL、参数及结果列。
     @entity("DbQuery")

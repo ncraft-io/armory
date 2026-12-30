@@ -1698,7 +1698,7 @@ PUT /armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}
 #### 返回对象
 对象为空
 
-## 删除指定某一行
+## 删除指定某一行。受控表须提供当前正整数修订号，未受控表沿用无版本请求。
 
 ### 请求路径
 ```http
@@ -1714,6 +1714,12 @@ DELETE /armory/unitable/v1/databases/{database}/tables/{table}/rows/{id}
 | `database` | `string` |  |  |
 | `table` | `string` |  |  |
 | `id` | `string` |  |  |
+
+
+#### Query 参数
+| 参数名 | 参数类型 | 格式类型 | 是否必须 | 默认值 | 说明 |
+|---|---|---|---|---|---|
+| `revision` | `integer` | `Int64` | 否 |  |  |
 
 
 ### 返回值
@@ -1820,7 +1826,7 @@ POST /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch
 | `Array<mojo.core.Object>` |  |
 
 
-## 批量删除行
+## 批量删除行。受控表按 ids 与 revisions 的顺序逐项配对，最多 100 项，任一失败整批回滚。
 
 ### 请求路径
 ```http
@@ -1841,6 +1847,7 @@ DELETE /armory/unitable/v1/databases/{database}/tables/{table}/rows:batch
 | 参数名 | 参数类型 | 格式类型 | 是否必须 | 默认值 | 说明 |
 |---|---|---|---|---|---|
 | `ids` | `Array<string>` |  | 否 |  |  |
+| `revisions` | `Array<integer>` |  | 否 |  |  |
 
 
 ### 返回值

@@ -1,6 +1,7 @@
 | field | type | format | required | default | description |
 |---|---|---|---|---|---|
 | `createFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 | `deny` | `boolean` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `filterFields` | `Array<string>` |  | N |  |

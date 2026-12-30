@@ -175,6 +175,7 @@ message DeleteRowRequest {
     string database = 1;
     string table = 2;
     string id = 3;
+    int64 revision = 4;
 }
 
 message ListRowRequest {
@@ -247,6 +248,7 @@ message BatchDeleteRowsRequest {
     string database = 1;
     string table = 2;
     repeated string ids = 3;
+    repeated int64 revisions = 4;
 }
 
 message CreateDbQueryRequest {

@@ -1015,6 +1015,7 @@ POST /armory/auth/v1/data_policies:disable
 | `updateFields` | `Array<string>` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `statFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 
 
 #### `armory.auth.DataValue`
@@ -1122,6 +1123,7 @@ POST /armory/auth/v1/data_policies:get
 | `updateFields` | `Array<string>` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `statFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 
 
 #### `armory.auth.DataValue`
@@ -1276,6 +1278,7 @@ POST /armory/auth/v1/data_policies:publish
 | `updateFields` | `Array<string>` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `statFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 
 
 #### `armory.auth.DataValue`
@@ -1364,6 +1367,7 @@ POST /armory/auth/v1/data_policies:save
 | `updateFields` | `Array<string>` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `statFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 
 
 #### `armory.auth.DataValue`
@@ -1453,6 +1457,7 @@ POST /armory/auth/v1/data_policies:save
 | `updateFields` | `Array<string>` |  | N |  |
 | `exportFields` | `Array<string>` |  | N |  |
 | `statFields` | `Array<string>` |  | N |  |
+| `deleteRows` | `boolean` |  | N |  | 当前行的独立删除权限，默认关闭 |
 
 
 #### `armory.auth.DataValue`

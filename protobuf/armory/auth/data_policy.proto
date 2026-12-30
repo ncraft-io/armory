@@ -48,6 +48,7 @@ message DataRule {
     repeated string update_fields = 10;
     repeated string export_fields = 11;
     repeated string stat_fields = 12;
+    bool delete_rows = 13;
 }
 
 message DataQuery {

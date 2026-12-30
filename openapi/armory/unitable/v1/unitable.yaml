@@ -997,6 +997,10 @@ components:
             type: string
           title: mojo.core.Array
           type: array
+        deleteRows:
+          description: 当前行的独立删除权限，默认关闭
+          title: mojo.core.Bool
+          type: boolean
         deny:
           title: mojo.core.Bool
           type: boolean
@@ -3647,10 +3651,16 @@ paths:
         schema:
           title: mojo.core.String
           type: string
+      - in: query
+        name: revision
+        schema:
+          format: Int64
+          title: mojo.core.Int64
+          type: integer
       responses:
         "200":
           description: OK
-      summary: 删除指定某一行
+      summary: 删除指定某一行。受控表须提供当前正整数修订号，未受控表沿用无版本请求。
     get:
       description: ""
       operationId: get_row
@@ -3742,10 +3752,19 @@ paths:
             type: string
           title: mojo.core.Array
           type: array
+      - in: query
+        name: revisions
+        schema:
+          items:
+            format: Int64
+            title: mojo.core.Int64
+            type: integer
+          title: mojo.core.Array
+          type: array
       responses:
         "200":
           description: OK
-      summary: 批量删除行
+      summary: 批量删除行。受控表按 ids 与 revisions 的顺序逐项配对，最多 100 项，任一失败整批回滚。
     get:
       description: ""
       operationId: batch_get_row

@@ -11,6 +11,11 @@
                 "type": "string"
             }
         },
+        "deleteRows": {
+            "title": "mojo.core.Bool",
+            "description": "当前行的独立删除权限，默认关闭",
+            "type": "boolean"
+        },
         "deny": {
             "title": "mojo.core.Bool",
             "type": "boolean"
