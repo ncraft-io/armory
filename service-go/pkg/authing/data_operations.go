@@ -15,7 +15,12 @@ import (
 const dataMapping = "unitable.columns.v2"
 
 func operationFields(r scope.Rule) map[string][]string {
-	return map[string][]string{"row.create": r.Create, "row.update": r.Update, "row.stat": r.Aggregate, "row.export": r.Export}
+	ops := map[string][]string{"row.create": r.Create, "row.update": r.Update, "row.stat": r.Aggregate, "row.export": r.Export}
+	if r.Delete {
+		// Required visible keys for an independent row operation, never patch rights.
+		ops["row.delete"] = []string{"id", "revision"}
+	}
+	return ops
 }
 
 func validOperations(mapping string, fields scope.Schema, r scope.Rule, actions []string) bool {
@@ -25,6 +30,11 @@ func validOperations(mapping string, fields scope.Schema, r scope.Rule, actions 
 		}
 		if mapping != dataMapping || !slices.Contains(actions, action) {
 			return false
+		}
+		if action == "row.delete" {
+			if f := fields["revision"]; f.Column != "revision" || f.Type != "integer" || f.Many {
+				return false
+			}
 		}
 		if action == "row.update" || action == "row.create" {
 			if fields["revision"].Column == "" {
@@ -81,7 +91,11 @@ func validTemplates(v *auth.DataPolicyDraft, fields scope.Schema) bool {
 // Keep row denials intact. Stripping an operation-only deny must not turn
 // it into a denial of every operation on the row.
 func forOperation(r scope.Rule, action string) (scope.Rule, bool) {
-	before := len(r.Create) + len(r.Update) + len(r.Export) + len(r.Aggregate)
+	hasOperation := func() bool { return r.Delete || len(r.Create)+len(r.Update)+len(r.Export)+len(r.Aggregate) > 0 }
+	before := hasOperation()
+	if action != "row.delete" {
+		r.Delete = false
+	}
 	if action != "row.create" {
 		r.Create = nil
 	}
@@ -94,7 +108,7 @@ func forOperation(r scope.Rule, action string) (scope.Rule, bool) {
 	if action != "row.stat" {
 		r.Aggregate = nil
 	}
-	return r, before == 0 || len(r.Create)+len(r.Update)+len(r.Export)+len(r.Aggregate)+len(r.Filter)+len(r.Sort)+len(r.Mask)+len(r.Read)+len(r.Hide) > 0
+	return r, !before || hasOperation() || len(r.Filter)+len(r.Sort)+len(r.Mask)+len(r.Read)+len(r.Hide) > 0
 }
 
 // DataAccess is an in-process handoff. Query mappings are pinned to their
@@ -108,7 +122,7 @@ type DataAccess struct {
 func (m *Manager) DataAccess(ctx context.Context, resource, action, database, name string) (*DataAccess, error) {
 	var result *DataAccess
 	err := m.sessionTransaction(ctx, true, func(tx *gorm.DB, p *Principal, d *Directory) error {
-		if p.Session.Application == "" || !slices.Contains([]string{"row.read", "row.create", "row.update", "row.stat", "row.export"}, action) {
+		if p.Session.Application == "" || !slices.Contains([]string{"row.read", "row.create", "row.update", "row.delete", "row.stat", "row.export"}, action) {
 			return scopeDenied()
 		}
 		var records []DataPolicyRecord
@@ -182,7 +196,7 @@ func (m *Manager) DataAccess(ctx context.Context, resource, action, database, na
 // guarded row batch. Unrelated hooks, arbitrary SQL and non-transactional writes
 // cannot participate in this protocol.
 func (m *Manager) WithDataWrite(ctx context.Context, resource, action, digest string, data *gorm.DB, mutate func(*gorm.DB, *scope.Plan, *Principal) error) error {
-	if action != "row.create" && action != "row.update" || data == nil || (data.Dialector.Name() != "sqlite" && data.Dialector.Name() != "postgres") || m.DB.Dialector.Name() != "sqlite" || mutate == nil {
+	if action != "row.create" && action != "row.update" && action != "row.delete" || data == nil || (data.Dialector.Name() != "sqlite" && data.Dialector.Name() != "postgres") || m.DB.Dialector.Name() != "sqlite" || mutate == nil {
 		return scopeDenied()
 	}
 	pool, err := data.DB()

@@ -3,6 +3,8 @@ package handlers
 import (
 	"context"
 	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mojo-lang/mojo/go/pkg/mojo/core"
@@ -209,6 +211,34 @@ func validDataParameters(request any, params url.Values, template *auth.DataQuer
 			return false
 		}
 		if key == "envelope" && len(values) == 1 && (values[0] == "true" || values[0] == "false") {
+			continue
+		}
+		// A version and its ID must have the same position on the wire
+		// and after decoding. Reject alternative encodings and extra keys.
+		switch in := request.(type) {
+		case *pb.DeleteRowRequest:
+			if key != "revision" || len(values) != 1 || values[0] != strconv.FormatInt(in.Revision, 10) {
+				return false
+			}
+			continue
+		case *pb.BatchDeleteRowsRequest:
+			switch key {
+			case "ids":
+				if !slices.Equal(values, in.Ids) {
+					return false
+				}
+			case "revisions":
+				if len(values) != len(in.Revisions) {
+					return false
+				}
+				for i, v := range in.Revisions {
+					if values[i] != strconv.FormatInt(v, 10) {
+						return false
+					}
+				}
+			default:
+				return false
+			}
 			continue
 		}
 		if len(values) != 1 && key != "stats" {

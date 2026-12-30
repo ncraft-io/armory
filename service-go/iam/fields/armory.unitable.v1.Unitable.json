@@ -451,7 +451,12 @@
     {
       "rpc": "/armory.unitable.v1.Unitable/batch_delete_rows",
       "requirement": "unitable.table/row.delete",
-      "capabilities": [],
+      "capabilities": [
+        "delete",
+        "fields",
+        "mask",
+        "rows"
+      ],
       "fields": [
         {
           "direction": "request",
@@ -485,6 +490,18 @@
           ],
           "jsonPath": "ids",
           "type": "mojo.core.Array\u003cmojo.core.String\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "revisions",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "revisions",
+          "type": "mojo.core.Array\u003cmojo.core.Int64\u003e",
           "many": true,
           "sensitive": false,
           "registered": false
@@ -3610,7 +3627,12 @@
     {
       "rpc": "/armory.unitable.v1.Unitable/delete_row",
       "requirement": "unitable.table/row.delete",
-      "capabilities": [],
+      "capabilities": [
+        "delete",
+        "fields",
+        "mask",
+        "rows"
+      ],
       "fields": [
         {
           "direction": "request",
@@ -3644,6 +3666,18 @@
           ],
           "jsonPath": "id",
           "type": "mojo.core.String",
+          "many": false,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
+          "path": "revision",
+          "numbers": [
+            4
+          ],
+          "jsonPath": "revision",
+          "type": "mojo.core.Int64",
           "many": false,
           "sensitive": false,
           "registered": false

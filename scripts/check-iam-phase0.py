@@ -65,6 +65,8 @@ def field_contract(method, phase3):
         return "unitable.columns.v1", read
     if not phase3:
         return None
+    if method in {"delete_row", "batch_delete_rows"}:
+        return None, {"rows", "fields", "mask", "delete"}
     if method in {"preview_file", "download_file"}:
         return None, {"rows", "fields", method.split("_")[0]}
     v2 = {

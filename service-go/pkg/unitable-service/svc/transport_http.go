@@ -1769,6 +1769,11 @@ func DecodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request) (interfa
 		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}
 
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Revision, "revision")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
 	err = mjhttp.UnmarshalPathParam(pathParams, &req.Table, "table")
 	if err != nil && !core.IsNotFoundError(err) {
 		return nil, core.NewInvalidArgumentError("invalid request parameter")
@@ -2336,6 +2341,11 @@ func DecodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request) (i
 	}
 
 	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Ids, "ids")
+	if err != nil && !core.IsNotFoundError(err) {
+		return nil, core.NewInvalidArgumentError("invalid request parameter")
+	}
+
+	err = mjhttp.UnmarshalQueryParam(queryParams, &req.Revisions, "revisions")
 	if err != nil && !core.IsNotFoundError(err) {
 		return nil, core.NewInvalidArgumentError("invalid request parameter")
 	}

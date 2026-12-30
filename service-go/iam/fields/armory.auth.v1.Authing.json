@@ -8987,6 +8987,20 @@
         },
         {
           "direction": "response",
+          "path": "draft.rules.delete_rows",
+          "numbers": [
+            1,
+            8,
+            13
+          ],
+          "jsonPath": "draft.rules.deleteRows",
+          "type": "mojo.core.Bool",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
           "path": "draft.mapping",
           "numbers": [
             1,
@@ -9686,6 +9700,20 @@
           ],
           "jsonPath": "published.rules.statFields",
           "type": "mojo.core.Array\u003cmojo.core.String\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "published.rules.delete_rows",
+          "numbers": [
+            2,
+            8,
+            13
+          ],
+          "jsonPath": "published.rules.deleteRows",
+          "type": "mojo.core.Bool",
           "many": true,
           "sensitive": false,
           "registered": false
@@ -12232,6 +12260,20 @@
         },
         {
           "direction": "response",
+          "path": "draft.rules.delete_rows",
+          "numbers": [
+            1,
+            8,
+            13
+          ],
+          "jsonPath": "draft.rules.deleteRows",
+          "type": "mojo.core.Bool",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
           "path": "draft.mapping",
           "numbers": [
             1,
@@ -12931,6 +12973,20 @@
           ],
           "jsonPath": "published.rules.statFields",
           "type": "mojo.core.Array\u003cmojo.core.String\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "published.rules.delete_rows",
+          "numbers": [
+            2,
+            8,
+            13
+          ],
+          "jsonPath": "published.rules.deleteRows",
+          "type": "mojo.core.Bool",
           "many": true,
           "sensitive": false,
           "registered": false
@@ -26198,6 +26254,20 @@
         },
         {
           "direction": "response",
+          "path": "draft.rules.delete_rows",
+          "numbers": [
+            1,
+            8,
+            13
+          ],
+          "jsonPath": "draft.rules.deleteRows",
+          "type": "mojo.core.Bool",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
           "path": "draft.mapping",
           "numbers": [
             1,
@@ -26897,6 +26967,20 @@
           ],
           "jsonPath": "published.rules.statFields",
           "type": "mojo.core.Array\u003cmojo.core.String\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "published.rules.delete_rows",
+          "numbers": [
+            2,
+            8,
+            13
+          ],
+          "jsonPath": "published.rules.deleteRows",
+          "type": "mojo.core.Bool",
           "many": true,
           "sensitive": false,
           "registered": false
@@ -32618,6 +32702,20 @@
         },
         {
           "direction": "request",
+          "path": "input.rules.delete_rows",
+          "numbers": [
+            1,
+            8,
+            13
+          ],
+          "jsonPath": "input.rules.deleteRows",
+          "type": "mojo.core.Bool",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "request",
           "path": "input.mapping",
           "numbers": [
             1,
@@ -33323,6 +33421,20 @@
         },
         {
           "direction": "response",
+          "path": "draft.rules.delete_rows",
+          "numbers": [
+            1,
+            8,
+            13
+          ],
+          "jsonPath": "draft.rules.deleteRows",
+          "type": "mojo.core.Bool",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
           "path": "draft.mapping",
           "numbers": [
             1,
@@ -34022,6 +34134,20 @@
           ],
           "jsonPath": "published.rules.statFields",
           "type": "mojo.core.Array\u003cmojo.core.String\u003e",
+          "many": true,
+          "sensitive": false,
+          "registered": false
+        },
+        {
+          "direction": "response",
+          "path": "published.rules.delete_rows",
+          "numbers": [
+            2,
+            8,
+            13
+          ],
+          "jsonPath": "published.rules.deleteRows",
+          "type": "mojo.core.Bool",
           "many": true,
           "sensitive": false,
           "registered": false

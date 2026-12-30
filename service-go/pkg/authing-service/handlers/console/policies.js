@@ -102,9 +102,13 @@ function validateDraft(draft) {
         !q.relatedTable || !Array.isArray(q.relatedFields) || !q.relatedFields.length)) throw Error('请同时填写关联键、目标表和结果字段。')
   }
   for (const r of draft.rules) {
-    onlyKeys(r,['policyId','deny','when',...Object.keys(dataActions)])
+    onlyKeys(r,['policyId','deny','when','deleteRows',...Object.keys(dataActions)])
     if (r.policyId!==undefined && typeof r.policyId!=='string' || !r.deny && !r.policyId?.trim() || r.deny!==undefined && typeof r.deny!=='boolean') throw Error('请填写动作策略编号并核对规则类型。')
-    if (!r.deny && !Object.keys(dataActions).some(k=>r[k]?.length)) throw Error('允许规则需要勾选字段权限。')
+    if (r.deleteRows!==undefined && typeof r.deleteRows!=='boolean') throw Error('删除整行应为布尔值。')
+    if (r.deleteRows && (!v2 || !draft.columns.some(c=>c.key==='revision' && c.valueType==='integer' && !c.many))) {
+      throw Error('删除整行需要 v2 映射和单值整数列 revision。')
+    }
+    if (!r.deny && !r.deleteRows && !Object.keys(dataActions).some(k=>r[k]?.length)) throw Error('允许规则需要选择字段权限或删除整行。')
     if (r.when) validateExpression(r.when,[...subjectFields,...draft.columns])
     for (const k of Object.keys(dataActions)) {
       if (!v2 && Object.hasOwn(v2Actions,k) && r[k]?.length) throw Error('新建、更新、导出和统计权限需要 v2 映射。')
@@ -174,7 +178,8 @@ function expressionEditor(parent,expr,fields,dirty,depth=0) {
 function ruleEditor(parent,rule,columns,remove,dirty) {
   const source=field('引用的动作策略编号','rulePolicyId','text',rule.policyId||'',{placeholder:'须有 row.read 权限'})
   const effect=choice('规则类型','effect',[['allow','允许'],['deny','明确拒绝']],rule.deny?'deny':'allow')
-  parent.append(controls(source,effect,action('移除规则',remove,'warn')))
+  const deletion=choice('删除整行','deleteRows',[['no','不涉及删除'],['yes','对匹配行应用本规则']],rule.deleteRows?'yes':'no')
+  parent.append(controls(source,effect,deletion,action('移除规则',remove,'warn')))
   const condition=node('div',undefined,'condition')
   parent.append(condition)
   const readWhen=expressionEditor(condition,rule.when,[...subjectFields,...columns],dirty)
@@ -193,6 +198,7 @@ function ruleEditor(parent,rule,columns,remove,dirty) {
   parent.append(wrapper)
   return ()=>{
     const value={policyId:source.lastChild.value.trim(),deny:effect.lastChild.value==='deny',when:readWhen()}
+    if (deletion.lastChild.value==='yes') value.deleteRows=true
     for (const {key,op,check} of flags) if (check.checked) (value[op]??=[]).push(key)
     return value
   }
@@ -243,7 +249,8 @@ function dataPolicies(version) {
     columns.append(queries,node('p','填写名称 name、投影 fields 和生效定义摘要 definitionDigest。可选 parameter 与关联 relationKey、relatedTable、relatedFields。'))
     base.append(columns)
     const rules=section('行与字段规则',output)
-    rules.append(node('p','允许规则需引用现有动作策略。字段权限只在行条件满足时生效。拒绝规则留空策略编号时适用于所有人，不选字段时拒绝整行。'))
+    rules.append(node('p','允许规则需引用现有动作策略。字段权限只在行条件满足时生效。拒绝规则留空策略编号时适用于所有人，未选任何权限时拒绝整行。'))
+    rules.append(node('p','删除整行默认关闭。允许删除时，引用的策略须同时授予 row.read 和 row.delete，且匹配行的 id 和 revision 必须可读且未脱敏。仅拒绝删除时，请选择删除整行并留空所有字段权限。'))
     const edit=node('div')
     rules.append(edit)
     const ruleInputs=new Map()

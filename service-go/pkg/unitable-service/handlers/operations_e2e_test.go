@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"os"
 	"testing"
 	"time"
 
@@ -52,7 +53,7 @@ func TestDataOperations(t *testing.T) {
 	cols = append(cols, &unitable.Column{Name: "extra", Type: "string"})
 	table, err := server.CreateTable(context.Background(), &pb.CreateTableRequest{Database: "test", Table: &unitable.Table{Name: name, JsonStyle: "lowerCamel", Columns: cols}})
 	requireOK(t, err)
-	actions := []string{"row.read", "row.create", "row.update", "row.export", "row.stat", "row.hook"}
+	actions := []string{"row.read", "row.create", "row.update", "row.delete", "row.export", "row.stat", "row.hook"}
 	policy := &auth.Policy{Id: "lookup", Domain: "d", Revision: 1, Effect: auth.Policy_EFFECT_ALLOW}
 	for _, act := range actions {
 		policy.Permissions = append(policy.Permissions, &auth.Permission{Resource: resource, Action: act})
@@ -69,6 +70,7 @@ func TestDataOperations(t *testing.T) {
 		&auth.Admission{Id: "allow", Domain: "d", CompanyId: "A", Application: "docs", Environment: "prod", SubjectType: "company", SubjectId: "A"},
 		&auth.Resource{Id: resource, Kind: "table", Domain: "d", Application: "docs", Environment: "prod", Actions: actions},
 		&auth.Resource{Id: query, Kind: "query", Domain: "d", Application: "docs", Environment: "prod", Actions: []string{"run"}},
+		&auth.Policy{Id: "only-read", Domain: "d", Revision: 1, Effect: auth.Policy_EFFECT_ALLOW, Permissions: []*auth.Permission{{Resource: resource, Action: "row.read"}}},
 		policy,
 		&auth.Role{Id: "review", Domain: "d", PolicyIds: []string{"lookup"}},
 		&auth.Binding{Id: "b", Domain: "d", SubjectType: "user", SubjectId: "alice", EmployeeId: "employee", CompanyId: "A", Resource: "*", RoleId: "review", RoleCeiling: []string{"review"}, Application: "docs", Environment: "prod"},
@@ -83,8 +85,14 @@ func TestDataOperations(t *testing.T) {
 	dataQuery := &auth.DataQuery{Name: "review_items", Fields: []string{"id", "title", "department_id"}, RelationKey: "department_id", RelatedTable: name, RelatedFields: []string{"id", "title"}, DefinitionDigest: DataQueryDigest(server.configuredQuery("test", "review_items"))}
 	draft := &auth.DataPolicyDraft{
 		PolicyId: "ops", Domain: "d", Application: "docs", Environment: "prod", Resource: resource, Mapping: "unitable.columns.v2", Columns: policyCols, Queries: []*auth.DataQuery{dataQuery},
-		Rules: []*auth.DataRule{{PolicyId: "lookup", Read: []string{"id", "revision", "title", "department_id"}, Mask: []string{"phone"}, FilterFields: []string{"title"}, StatFields: []string{"title", "phone", "revision"}, CreateFields: []string{"project_id", "applicable_disciplines", "model_allowed", "title", "phone"}, UpdateFields: []string{"title", "phone"}, ExportFields: []string{"id", "phone"}}},
+		Rules: []*auth.DataRule{{PolicyId: "lookup", Read: []string{"id", "revision", "title", "department_id"}, Mask: []string{"phone"}, FilterFields: []string{"title"}, StatFields: []string{"title", "phone", "revision"}, CreateFields: []string{"project_id", "applicable_disciplines", "model_allowed", "title", "phone"}, UpdateFields: []string{"title", "phone"}, DeleteRows: true, ExportFields: []string{"id", "phone"}}},
 	}
+	// The read rule cannot borrow the separate lookup policy's delete action.
+	draft.Rules = append(draft.Rules, &auth.DataRule{PolicyId: "only-read", DeleteRows: true})
+	if _, err := iam.SaveDataPolicy(admin, &api.SaveDataPolicyRequest{Input: draft}); !core.IsInvalidArgumentError(err) {
+		t.Fatalf("delete was not checked on its own action policy: %v", err)
+	}
+	draft.Rules = draft.Rules[:1]
 	state, err := iam.SaveDataPolicy(admin, &api.SaveDataPolicyRequest{Input: draft})
 	requireOK(t, err)
 	challenge, err := iam.BeginStepUp(admin, &api.BeginStepUpRequest{Input: &auth.StepUpTarget{Operation: "publish_policy", Application: "docs", Target: "ops@1"}})
@@ -97,10 +105,19 @@ func TestDataOperations(t *testing.T) {
 	requireOK(t, err)
 	ctx := testauth.Context(app.Token)
 	db := synchro.GetDataDB("test")
+	if os.Getenv("ARMORY_TEST_PG_SOCKET") != "" {
+		business := privatePostgres(t)
+		requireOK(t, business.Exec(`CREATE TABLE scope_operations(id text PRIMARY KEY,company_id text,project_id text,applicable_disciplines jsonb,model_allowed boolean,revision bigint,title text,status text,reviewer_id text,phone text,department_id text,extra text)`).Error)
+		original := db.DB
+		db.DB = business
+		t.Cleanup(func() { db.DB = original })
+	}
 	for _, r := range [][]string{{"1", "A", "draft", "employee", "2"}, {"2", "B", "draft", "employee", ""}, {"3", "A", "published", "employee", "1"}, {"4", "A", "draft", "other", "1"}} {
 		requireOK(t, db.Table(table.Name).Create(map[string]any{"id": r[0], "company_id": r[1], "status": r[2], "reviewer_id": r[3], "department_id": r[4], "title": "name" + r[0], "phone": "private", "extra": "new", "revision": 1, "model_allowed": false, "project_id": "P", "applicable_disciplines": `["structure"]`}).Error)
 	}
 	endpoints := svc.Endpoints{
+		DeleteRowEndpoint:       svc.MakeDeleteRowEndpoint(server),
+		BatchDeleteRowsEndpoint: svc.MakeBatchDeleteRowsEndpoint(server),
 		UpdateRowEndpoint:       svc.MakeUpdateRowEndpoint(server),
 		BatchUpdateRowsEndpoint: svc.MakeBatchUpdateRowsEndpoint(server),
 		CreateRowEndpoint:       svc.MakeCreateRowEndpoint(server),
@@ -193,9 +210,25 @@ func TestDataOperations(t *testing.T) {
 	if h.Pending() != pending {
 		t.Fatal("rejected batch enqueued SQL hook")
 	}
-	requireOK(t, db.Exec("CREATE TRIGGER unsafe_op AFTER UPDATE ON "+name+" BEGIN UPDATE "+name+" SET title='side_effect'; END").Error)
+	if db.Dialector.Name() == "postgres" {
+		requireOK(t, db.Exec("CREATE FUNCTION reject_side_effect() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'unexpected trigger'; END $$").Error)
+		requireOK(t, db.Exec("CREATE TRIGGER unsafe_op AFTER UPDATE OR DELETE ON "+name+" FOR EACH ROW EXECUTE FUNCTION reject_side_effect()").Error)
+	} else {
+		requireOK(t, db.Exec("CREATE TRIGGER unsafe_op AFTER UPDATE ON "+name+" BEGIN UPDATE "+name+" SET title='side_effect'; END").Error)
+	}
 	deny(save("1", patch("1")))
-	requireOK(t, db.Exec("DROP TRIGGER unsafe_op").Error)
+	remove := func(id string, rev int64) error {
+		_, err := endpoints.DeleteRow(ctx, &pb.DeleteRowRequest{Database: "test", Table: name, Id: id, Revision: rev})
+		return err
+	}
+	if err := remove("1", 1); !core.IsPermissionDeniedError(err) {
+		t.Fatalf("trigger not rejected: %v", err)
+	}
+	if db.Dialector.Name() == "postgres" {
+		requireOK(t, db.Exec("DROP TRIGGER unsafe_op ON "+name).Error)
+	} else {
+		requireOK(t, db.Exec("DROP TRIGGER unsafe_op").Error)
+	}
 	requireOK(t, db.Table(name).Where("revision=1 AND title<>'side_effect'").Count(&count).Error)
 	if count != 4 {
 		t.Fatal("side effect after denied update")
@@ -225,10 +258,13 @@ func TestDataOperations(t *testing.T) {
 		t.Fatal("wrong creation receipt")
 	}
 
-	requireOK(t, db.Table(name).Where("id=? AND company_id='A' AND model_allowed=0 AND reviewer_id='employee' AND status='draft'", created.GetString("id")).Count(&count).Error)
+	requireOK(t, db.Table(name).Where("id=? AND company_id='A' AND NOT model_allowed AND reviewer_id='employee' AND status='draft'", created.GetString("id")).Count(&count).Error)
 	if count != 1 {
 		t.Fatal("bad creation defaults")
 	}
+	t.Run("versioned delete", func(t *testing.T) {
+		verifyScopedDelete(t, ctx, endpoints, db.DB, name, created.GetString("id"), app.Token)
+	})
 	// A page opened by the old reviewer cannot be saved after reassignment.
 	requireOK(t, db.Table(name).Where("id='4'").Updates(map[string]any{"reviewer_id": "employee", "revision": 2}).Error)
 	if err := save("4", patch("4")); !core.IsAlreadyExistsError(err) {
@@ -241,12 +277,22 @@ func TestDataOperations(t *testing.T) {
 	if count != 1 {
 		t.Fatal("published record overwritten")
 	}
+	// A validated request cannot reuse its old plan after the qualification
+	// changes, even if the new qualification still covers this project.
+	previous, err := m.DataAccess(verified, resource, "row.delete", "test", "")
+	requireOK(t, err)
+	qualification.Revision++
+	requireOK(t, m.DB.Transaction(func(tx *gorm.DB) error { return authing.SyncQualification(tx, qualification) }))
+	stale := &readScope{resource: resource, action: "row.delete", manager: m, plan: previous.Plan}
+	_, err = server.deleteScoped(verified, stale, "test", name, []string{"1"}, []int64{3})
+	deny(err)
 	task, err = NewRevisionTask(verified, m, "test", name, "1", 3)
 	requireOK(t, err)
 	requireOK(t, task(worker))
 	requireOK(t, m.DB.Delete(&auth.Binding{}, "id=?", "b").Error)
 	deny(task(worker))
 	deny(save("1", patch("1").SetInt64("revision", 3)))
+	deny(remove("1", 3))
 	_, err = run()
 	deny(err)
 	_, err = endpoints.ExportRow(ctx, &pb.ExportRowRequest{Database: "test", Table: name})

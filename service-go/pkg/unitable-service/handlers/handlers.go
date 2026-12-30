@@ -271,6 +271,16 @@ func (s unitableServer) DeleteRow(ctx context.Context, in *pb.DeleteRowRequest) 
 	}
 	in = proto.Clone(in).(*pb.DeleteRowRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		if len(in.ProtoReflect().GetUnknown()) != 0 {
+			return nil, badRead()
+		}
+		return s.deleteScoped(ctx, approved, in.Database, in.Table, []string{in.Id}, []int64{in.Revision})
+	}
+	// Never silently discard a caller's concurrency precondition.
+	if in.Revision != 0 {
+		return nil, unsupportedScope()
+	}
 	if len(in.Id) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row id")
 	}
@@ -596,6 +606,16 @@ func (s unitableServer) BatchDeleteRows(ctx context.Context, in *pb.BatchDeleteR
 	}
 	in = proto.Clone(in).(*pb.BatchDeleteRowsRequest)
 	in.Table = tableName
+	if approved := restrictedRead(ctx); approved != nil {
+		if len(in.ProtoReflect().GetUnknown()) != 0 {
+			return nil, badRead()
+		}
+		return s.deleteScoped(ctx, approved, in.Database, in.Table, in.Ids, in.Revisions)
+	}
+	// Never silently discard a caller's concurrency precondition.
+	if len(in.Revisions) != 0 {
+		return nil, unsupportedScope()
+	}
 	if len(in.Ids) == 0 {
 		return nil, core.NewInvalidArgumentError("not set the row ids")
 	}

@@ -322,7 +322,7 @@ func definitions(tx *gorm.DB, d *Directory, v *auth.DataPolicyDraft) (scope.Sche
 		}
 		item := scope.Rule{
 			Deny: r.Deny, Read: r.Read, Hide: r.Hide, Mask: r.Mask, Filter: r.FilterFields, Sort: r.SortFields,
-			Create: r.CreateFields, Update: r.UpdateFields, Export: r.ExportFields, Aggregate: r.StatFields,
+			Create: r.CreateFields, Update: r.UpdateFields, Delete: r.DeleteRows, Export: r.ExportFields, Aggregate: r.StatFields,
 		}
 		if !validOperations(v.Mapping, fields, item, resource.Actions) {
 			return nil, nil, invalidScope()

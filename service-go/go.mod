@@ -9,10 +9,10 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/json-iterator/go v1.1.12
-	github.com/mojo-lang/mojo/go v0.1.1-0.20261229223847-af9cbeceb3c0
-	github.com/ncraft-io/armory/client-go v0.0.0-20261229223957-3b0f36ff91a6
-	github.com/ncraft-io/armory/go v0.0.0-20261229223924-6a7b38f5f75b
-	github.com/ncraft-io/ncraft/go v0.0.0-20261229223720-f27eec93ed9b
+	github.com/mojo-lang/mojo/go v0.1.1-0.20261230021350-2b8e2df35007
+	github.com/ncraft-io/armory/client-go v0.0.0-20261230021449-ed2b2b44737d
+	github.com/ncraft-io/armory/go v0.0.0-20261230021420-02311b21f0d8
+	github.com/ncraft-io/ncraft/go v0.0.0-20261230021054-eb64d5f37867
 	github.com/opentracing/opentracing-go v1.2.1-0.20220228012449-10b1cf09e00b
 	github.com/pkg/errors v0.9.1
 	github.com/pquerna/otp v1.5.0

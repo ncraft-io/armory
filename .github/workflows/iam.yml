@@ -33,5 +33,5 @@ jobs:
       - name: Exercise quotas, failure recovery, migration and data scopes
         run: |
           promtool check rules deploy/iam/alerts.yml
-          python3 scripts/verify-iam-p0.py --race --p1
+          python3 scripts/verify-iam-p0.py --race --p1 --p2
           python3 scripts/verify-iam-postgres.py

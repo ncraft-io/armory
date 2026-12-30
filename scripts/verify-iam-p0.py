@@ -1,4 +1,4 @@
-"""IAM cutover and optional P1 fault and load tests. Only synthetic SQLite databases and loopback endpoints."""
+"""IAM cutover and optional P1 fault/load and P2 data operation tests. Only synthetic SQLite databases and loopback endpoints."""
 
 import argparse
 import json
@@ -42,13 +42,25 @@ P1 = {
 }
 
 
-def verify(race, p1=False):
+P2 = {
+    "pkg/authing": ["TestDeleteOperationPolicy"],
+    "pkg/unitable-service/handlers": [
+        "TestDataOperations", "TestDeleteVersionTransport", "TestDeleteQueryParameters",
+        "TestDeleteLegacyCompatibility",
+    ],
+}
+
+
+def verify(race, p1=False, p2=False):
     tests = {name: entries.copy() for name, entries in TESTS.items()}
-    if p1:
-        for name, entries in P1.items():
-            tests.setdefault(name, []).extend(entries)
+    for enabled, group in [(p1, P1), (p2, P2)]:
+        if enabled:
+            for name, entries in group.items():
+                tests.setdefault(name, []).extend(entries)
     expected = {(path, test) for path, names in tests.items() for test in names}
     pattern = "^(" + "|".join(sorted(name for _, name in expected)) + ")$"
+    if p2:
+        expected.add(("pkg/unitable-service/handlers", "TestDataOperations/versioned_delete"))
     cmd = ["go", "test", "-mod=readonly", "-count=1", "-json"]
     if race:
         cmd.append("-race")
@@ -76,5 +88,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--race", action="store_true")
     parser.add_argument("--p1", action="store_true", help="include vendor, quota, monitoring and file tests")
+    parser.add_argument("--p2", action="store_true", help="include versioned delete and batch rollback tests")
     args = parser.parse_args()
-    verify(args.race, args.p1)
+    verify(args.race, args.p1, args.p2)

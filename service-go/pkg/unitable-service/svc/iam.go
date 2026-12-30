@@ -57,12 +57,16 @@ func IAMDataRequirements(method string) (mapping string, capabilities []string, 
 	switch method {
 	case "batch_create_rows":
 		return "unitable.columns.v2", []string{"create", "fields", "mask", "rows"}, true
+	case "batch_delete_rows":
+		return "", []string{"delete", "fields", "mask", "rows"}, true
 	case "batch_get_row":
 		return "unitable.columns.v1", []string{"count", "fields", "filter", "mask", "rows", "sort"}, true
 	case "batch_update_rows":
 		return "unitable.columns.v2", []string{"fields", "mask", "rows", "update"}, true
 	case "create_row":
 		return "unitable.columns.v2", []string{"create", "fields", "mask", "rows"}, true
+	case "delete_row":
+		return "", []string{"delete", "fields", "mask", "rows"}, true
 	case "export_row":
 		return "unitable.columns.v2", []string{"count", "export", "fields", "filter", "mask", "rows", "sort"}, true
 	case "get_row":

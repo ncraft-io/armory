@@ -353,12 +353,16 @@ func (s unitableServer) IAM(options map[string]interface{}) (*credential.Enforce
 			"get_row_stat":      {"aggregate", "count", "fields", "filter", "rows"},
 			"create_row":        {"create", "fields", "mask", "rows"},
 			"batch_create_rows": {"create", "fields", "mask", "rows"},
+			"delete_row":        {"delete", "fields", "mask", "rows"},
+			"batch_delete_rows": {"delete", "fields", "mask", "rows"},
 			"update_row":        {"fields", "mask", "rows", "update"},
 			"batch_update_rows": {"fields", "mask", "rows", "update"},
 		}[method.Name]
 		required := "unitable.columns.v2"
 		if method.Name == "get_row" || method.Name == "batch_get_row" {
 			required = "unitable.columns.v1"
+		} else if method.Name == "delete_row" || method.Name == "batch_delete_rows" {
+			required = "" // Scalar identifiers and versions have no dynamic Object payload.
 		}
 		supported := append(scope.Capabilities(), "query", "relation")
 		if declared != (expected != nil) || declared && (mapping != required || !slices.Equal(capabilities, expected) || slices.ContainsFunc(capabilities, func(k string) bool { return !slices.Contains(supported, k) })) {

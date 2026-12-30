@@ -160,6 +160,26 @@ async function run() {
     assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0)
     await button('退出')
     await login('admin')
+    stage='versioned delete rule'
+    await button('数据策略')
+    const deletion=page.locator('[name="deleteRows"]').first()
+    assert.equal(await deletion.inputValue(),'no')
+    await deletion.selectOption('yes')
+    await button('编辑或导入 JSON')
+    const source=dialog.locator('[name="draftJSON"]')
+    const draft=JSON.parse(await source.inputValue())
+    assert.equal(draft.rules[0].deleteRows,true)
+    draft.policyId='delete-draft'
+    draft.resource='table:test.sample'
+    draft.rules[0].policyId='reader'
+    await source.fill(JSON.stringify(draft))
+    await button('载入编辑器',dialog)
+    await wait('删除整行需要 v2 映射和单值整数列 revision。')
+    await button('关闭',dialog)
+    await deletion.selectOption('no')
+    await button('编辑或导入 JSON')
+    assert.equal(JSON.parse(await source.inputValue()).rules[0].deleteRows,undefined)
+    await button('关闭',dialog)
     stage='policy draft'
     await button('角色与策略')
     await button('新建策略草稿')

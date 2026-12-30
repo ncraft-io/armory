@@ -118,7 +118,39 @@ func (cols *readColumns) change(fields scope.Schema, row *core.Object, id string
 }
 
 func (s unitableServer) writeScoped(ctx context.Context, access *readScope, database, name, id string, rows []*core.Object, create bool, mask *core.FieldMask) ([]*core.Object, error) {
-	if access.manager == nil || access.resource != "table:"+database+"."+name || create && access.action != "row.create" || !create && access.action != "row.update" || len(rows) == 0 || len(rows) > 100 {
+	if create && access.action != "row.create" || !create && access.action != "row.update" || len(rows) == 0 || len(rows) > 100 {
+		return nil, unsupportedScope()
+	}
+	return s.applyScoped(ctx, access, database, name, scopedBatch{id: id, rows: rows, create: create, mask: mask})
+}
+
+func (s unitableServer) deleteScoped(ctx context.Context, access *readScope, database, name string, ids []string, revisions []int64) (*core.Null, error) {
+	if access.action != "row.delete" {
+		return nil, unsupportedScope()
+	}
+	if len(ids) == 0 || len(ids) > scope.MaxDeleteBatch || len(ids) != len(revisions) {
+		return nil, badRead()
+	}
+	targets := make([]scope.DeleteTarget, len(ids))
+	for i, id := range ids {
+		targets[i] = scope.DeleteTarget{ID: id, Revision: revisions[i]}
+	}
+	if _, err := s.applyScoped(ctx, access, database, name, scopedBatch{deletes: targets}); err != nil {
+		return nil, err
+	}
+	return &core.Null{}, nil
+}
+
+type scopedBatch struct {
+	id      string
+	rows    []*core.Object
+	create  bool
+	mask    *core.FieldMask
+	deletes []scope.DeleteTarget
+}
+
+func (s unitableServer) applyScoped(ctx context.Context, access *readScope, database, name string, batch scopedBatch) ([]*core.Object, error) {
+	if access.manager == nil || access.resource != "table:"+database+"."+name {
 		return nil, unsupportedScope()
 	}
 	table, err := s.getTable(ctx, database, name)
@@ -139,12 +171,12 @@ func (s unitableServer) writeScoped(ctx context.Context, access *readScope, data
 	}
 	var changes []scope.Mutation
 	seen := map[string]bool{}
-	for _, row := range rows {
-		c, err := aliases.change(fields, row, id, create)
+	for _, row := range batch.rows {
+		c, err := aliases.change(fields, row, batch.id, batch.create)
 		if err != nil {
 			return nil, dataFailure(err)
 		}
-		if mask != nil {
+		if mask := batch.mask; mask != nil {
 			if len(mask.Paths) == 0 || len(mask.Paths) != len(c.Patch) || len(mask.ProtoReflect().GetUnknown()) > 0 {
 				return nil, unsupportedScope()
 			}
@@ -201,14 +233,19 @@ func (s unitableServer) writeScoped(ctx context.Context, access *readScope, data
 		system := map[string]string{"company_id": p.Session.CompanyID, "status": "draft", "reviewer_id": p.Session.EmployeeID}
 		guard := func(before, after scope.Facts) error {
 			for k, value := range system {
-				if fields[k].Column != "" && (!slices.Equal(after[k].Values, []string{value}) || before != nil && !slices.Equal(before[k].Values, []string{value})) {
+				if fields[k].Column != "" && (after != nil && !slices.Equal(after[k].Values, []string{value}) || before != nil && !slices.Equal(before[k].Values, []string{value})) {
 					return scope.ErrDenied
 				}
 			}
 			return nil
 		}
+		if len(batch.deletes) > 0 {
+			if err := plan.DeleteBatch(tx, name, batch.deletes, func(row scope.Facts) error { return guard(row, nil) }); err != nil {
+				return err
+			}
+		}
 		for _, c := range changes {
-			if create {
+			if batch.create {
 				c.Initial = scope.Facts{}
 				for k, value := range system {
 					if fields[k].Column != "" {

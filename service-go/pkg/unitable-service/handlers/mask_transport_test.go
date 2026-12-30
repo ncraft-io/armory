@@ -78,3 +78,42 @@ func TestWriteMaskAmbiguity(t *testing.T) {
 		}
 	}
 }
+
+func TestDeleteVersionTransport(t *testing.T) {
+	const revision int64 = 9007199254740993
+	for _, req := range []proto.Message{
+		&pb.DeleteRowRequest{Database: "d", Table: "t", Id: "a", Revision: revision},
+		&pb.BatchDeleteRowsRequest{Database: "d", Table: "t", Ids: []string{"a"}, Revisions: []int64{revision}},
+		&pb.BatchDeleteRowsRequest{Database: "d", Table: "t", Ids: []string{"b", "a"}, Revisions: []int64{2, revision}},
+	} {
+		encode, decode, grpcDecode := client.EncodeHTTPDeleteRowZeroRequest, svc.DecodeHTTPDeleteRowZeroRequest, svc.DecodeGRPCDeleteRowRequest
+		if _, ok := req.(*pb.BatchDeleteRowsRequest); ok {
+			encode, decode, grpcDecode = client.EncodeHTTPBatchDeleteRowsZeroRequest, svc.DecodeHTTPBatchDeleteRowsZeroRequest, svc.DecodeGRPCBatchDeleteRowsRequest
+		}
+		ctx := t.Context()
+		r := httptest.NewRequest(http.MethodDelete, "http://localhost/", nil)
+		if err := encode(ctx, r, req); err != nil {
+			t.Fatal(err)
+		}
+		r = mux.SetURLVars(r, map[string]string{"database": "d", "table": "t", "id": "a"})
+		actual, err := decode(ctx, r)
+		if err != nil {
+			t.Fatalf("decode %s: %v", r.URL.RawQuery, err)
+		}
+		raw, err := proto.Marshal(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		remote := req.ProtoReflect().New().Interface()
+		if err := proto.Unmarshal(raw, remote); err != nil {
+			t.Fatal(err)
+		}
+		rpc, err := grpcDecode(ctx, remote)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !proto.Equal(req, actual.(proto.Message)) || !proto.Equal(req, rpc.(proto.Message)) {
+			t.Fatalf("ID/revision pairs changed: HTTP %v RPC %v", actual, rpc)
+		}
+	}
+}

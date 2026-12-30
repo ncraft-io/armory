@@ -1,5 +1,6 @@
 """Test IAM against a disposable PostgreSQL cluster with no TCP listener."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -21,8 +22,19 @@ def verify(arc):
         try:
             env.update(GOWORK="off", ARMORY_TEST_PG_SOCKET=d)
             run = ["go", "test", "-mod=readonly", "-count=1", "-v", "-run"]
-            subprocess.run([*run, "^(TestPostgresScope|TestPublishedScopeAcrossServices)$", "./pkg/unitable-service/handlers"],
-                           env=env, cwd=root / "service-go", check=True)
+            expected = {"TestPostgresScope", "TestPublishedScopeAcrossServices", "TestDataOperations"}
+            pattern = "^(" + "|".join(sorted(expected)) + ")$"
+            result = subprocess.run([*run, pattern, "-json", "./pkg/unitable-service/handlers"],
+                                    env=env, cwd=root / "service-go", text=True, stdout=subprocess.PIPE)
+            expected.add("TestDataOperations/versioned_delete")
+            for line in result.stdout.splitlines():
+                event = json.loads(line)
+                if event["Action"] == "pass":
+                    expected.discard(event.get("Test"))
+                if "Output" in event:
+                    print(event["Output"], end="")
+            if result.returncode or expected:
+                raise SystemExit(f"Failed, missing or skipped PostgreSQL gates: {sorted(expected)}")
             if arc:
                 binary = Path(d) / "arcknowledge"
                 subprocess.run(["go", "build", "-mod=readonly", "-o", binary, "./service-go/cmd/api"],
