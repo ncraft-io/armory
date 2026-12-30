@@ -1193,6 +1193,10 @@ func EncodeHTTPDeleteRowZeroRequest(_ context.Context, r *http.Request, request 
 		return fmt.Errorf("invalid request query")
 	}
 
+	if err := addQueryValue(values, "revision", req.GetRevision()); err != nil {
+		return err
+	}
+
 	r.URL.RawQuery = values.Encode()
 	r.Header.Set("Accept", "application/json")
 
@@ -1557,6 +1561,10 @@ func EncodeHTTPBatchDeleteRowsZeroRequest(_ context.Context, r *http.Request, re
 	}
 
 	if err := addQueryValue(values, "ids", req.GetIds()); err != nil {
+		return err
+	}
+
+	if err := addQueryValue(values, "revisions", req.GetRevisions()); err != nil {
 		return err
 	}
 
